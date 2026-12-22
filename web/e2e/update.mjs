@@ -11,7 +11,7 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSy
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 
 const [oldExe, newExe, signer] = process.argv.slice(2).map((p) => resolve(p));
 const win = process.platform === "win32";
@@ -92,8 +92,9 @@ const post = (p, b) => fetch(origin + p, { method: "POST", headers: { "content-t
 const update = async () => (await get("/api/status")).update;
 
 async function start(env = {}) {
-  rmSync(app, { recursive: true, force: true });
-  rmSync(home, { recursive: true, force: true });
+  // Windows frees the files of an ended program a moment later.
+  rmSync(app, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
+  rmSync(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 });
   rmSync(linkFile, { force: true });
   mkdirSync(app);
   copyFileSync(oldExe, exe);
@@ -108,7 +109,7 @@ async function start(env = {}) {
 function stop() {
   if (win) {
     try {
-      execFileSync("powershell", ["-NoProfile", "-Command", `Get-Process dockmo* | Where-Object { $_.Path -like '${root}*' } | Stop-Process -Force`], { stdio: "ignore" });
+      execFileSync("powershell", ["-NoProfile", "-Command", `Get-Process dockmo* | Where-Object { $_.Path -like '*${basename(root)}*' } | Stop-Process -Force`], { stdio: "ignore" });
     } catch {}
   } else {
     try {
