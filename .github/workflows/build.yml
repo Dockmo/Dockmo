@@ -129,7 +129,9 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ matrix.name }}
-          path: dockmo-*.*
+          path: |
+            dockmo-*.zip
+            dockmo-*.tar.gz
 
   checksums:
     needs: build
@@ -175,5 +177,17 @@ jobs:
           # Always a draft: it has to be signed on the maintainer's computer
           # (scripts/sign-release.mjs) before it is published, or installed
           # copies won't hear about it.
-          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Dockmo ${TAG#v}" --notes-file "$NOTES" --draft
+          FILES=$(find dist -maxdepth 1 -type f \( -name 'dockmo-*' -o -name SHA256SUMS \) | sort)
+          echo "$FILES"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null | grep -qx true; then
+            # A draft left by an earlier try: refresh its files and notes. An
+            # update list signed for the old files no longer fits.
+            for f in dockmo-update.json dockmo-update.json.minisig; do
+              gh release delete-asset "$TAG" "$f" --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
+            done
+            gh release upload "$TAG" $FILES --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Dockmo ${TAG#v}" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" $FILES --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Dockmo ${TAG#v}" --notes-file "$NOTES" --draft
+          fi
