@@ -10,7 +10,7 @@
 Launch apps, mute your mic, watch your CPU, skip the song, run your stream.<br>
 One tap, on a screen you already own. Free, open source and offline.
 
-[Install](#install) · [Features](#what-you-can-do-with-it) · [Privacy](#private-by-design) · [FAQ](#faq) · [Docs](#documentation)
+[Download](https://github.com/Dockmo/Dockmo/releases/latest) · [Install](#install) · [Features](#what-you-can-do-with-it) · [Privacy](#private-by-design) · [FAQ](#faq) · [Docs](#documentation)
 
 <img src="docs/images/dock.png" alt="A phone in landscape showing a Dockmo page with a clock, CPU and memory gauges, now playing, shortcuts and volume" width="800">
 
@@ -66,7 +66,32 @@ a small local API, and add-ons can bring their own widgets. See the
 
 ## Install
 
-There are no ready-made downloads yet, so for now you build Dockmo from source.
+**[Download the latest release](https://github.com/Dockmo/Dockmo/releases/latest)**
+and pick the file for your computer:
+
+| Your computer | File ending in |
+|---|---|
+| Windows (most PCs) | `windows-x64.zip` |
+| Windows on ARM | `windows-arm64.zip` |
+| Mac with Apple silicon (M1 or newer) | `macos-arm64.tar.gz` |
+| Mac with an Intel chip | `macos-x64.tar.gz` |
+| Linux PC | `linux-x64.tar.gz` |
+| Linux on 64-bit ARM | `linux-arm64.tar.gz` |
+
+Unpack it and run `dockmo` (`dockmo.exe` on Windows). There is no installer.
+
+**Your computer will warn you the first time**, because the downloads aren't code-signed yet:
+
+- **Windows:** if you see "Windows protected your PC", click **More info**, then **Run anyway**.
+- **macOS:** if you see "dockmo Not Opened", click **Done**. Then open System Settings > Privacy & Security, scroll down and click **Open Anyway**.
+- **Linux:** the download needs GTK 3, which most desktops already have. The tray icon also needs `libayatana-appindicator3-1` (the Debian and Ubuntu package name).
+
+If your firewall asks, allow Dockmo on private networks so your phone can reach it.
+To check a download, compare it with `SHA256SUMS` on the release page.
+
+<details>
+<summary><b>Build from source</b></summary>
+
 You need [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22.6 or newer.
 
 On Debian or Ubuntu, install these first:
@@ -91,6 +116,8 @@ For a computer without a desktop, leave out the tray icon:
 ```sh
 cargo run --release -p dockmo --no-default-features -- --no-tray
 ```
+
+</details>
 
 ## Connect your phone
 
