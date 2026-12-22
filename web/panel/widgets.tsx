@@ -398,8 +398,14 @@ function Media({ w }: Props) {
   }
   useNow(1000);
   const pos = np?.position_s != null ? np.position_s + (np.playing ? (Date.now() - got.current) / 1000 : 0) : null;
+  const [err, setErr] = useState("");
+  const run = async (id: string) => {
+    const r = await action(id);
+    const detail = String((r.data as { detail?: string } | undefined)?.detail ?? "");
+    setErr(r.ok ? "" : detail.includes("ermission") ? t("w.input.macPermission") : t("w.input.failed"));
+  };
   const btn = (id: string, icon: string, label: string) => (
-    <button class="btn round" onClick={() => void action(id)} aria-label={label}>
+    <button class="btn round" onClick={() => void run(id)} aria-label={label}>
       <Icon name={icon} size={28} />
     </button>
   );
@@ -421,6 +427,7 @@ function Media({ w }: Props) {
         {btn("media.play_pause", np?.playing ? "pause" : "play", np?.playing ? t("w.pause") : t("w.media.play"))}
         {btn("media.next", "next", t("w.media.next"))}
       </div>
+      {err ? <div class="input-note bad" role="status">{err}</div> : null}
     </div>
   );
 }

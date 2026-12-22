@@ -1,8 +1,9 @@
 //! Media: now playing, play/pause/next/previous, master volume and mute.
 //!
-//! - Controls: Linux via MPRIS; macOS by telling Spotify or Music (only if
-//!   already running); Windows via the system media session. Media keys are
-//!   the fallback everywhere.
+//! - Controls: Linux via MPRIS; macOS by telling Spotify or Music if one is
+//!   playing, else the media key, which macOS hands to whatever played last
+//!   (a browser tab, for example); Windows via the system media session.
+//!   Media keys are the fallback everywhere.
 //! - Now playing: Linux via MPRIS (D-Bus); macOS by asking Music and Spotify
 //!   with AppleScript; Windows via the system media session.
 //! - Volume: Linux via wpctl (PipeWire), pactl (PulseAudio) or amixer (ALSA);
@@ -46,18 +47,62 @@ pub fn command(cmd: MediaCmd) -> Result<()> {
         return Ok(());
     }
     #[cfg(target_os = "macos")]
-    if macos::command(cmd).is_ok() {
+    if macos::command(cmd, "playing") {
         return Ok(());
     }
     #[cfg(windows)]
     if crate::win::command(cmd).is_ok() {
         return Ok(());
     }
-    input::press_combo(match cmd {
+    let sent = input::press_combo(match cmd {
         MediaCmd::PlayPause => "media_play_pause",
         MediaCmd::Next => "media_next",
         MediaCmd::Prev => "media_prev",
-    })
+    });
+    // The media key needs the Accessibility permission. Without it, a paused
+    // music app can still be told directly.
+    #[cfg(target_os = "macos")]
+    if sent.is_err() && macos::command(cmd, "paused") {
+        return Ok(());
+    }
+    sent
+}
+
+/// Picks the player a command goes to from `(id, state)` pairs: one that is
+/// playing, else the one used last (so play resumes what pause stopped), else
+/// the first paused one.
+#[cfg(any(target_os = "linux", windows, test))]
+pub(crate) fn pick_player<'a>(
+    players: &'a [(String, PlayState)],
+    last: Option<&str>,
+) -> Option<&'a str> {
+    let find = |want: PlayState| players.iter().filter(move |(_, s)| *s == want);
+    find(PlayState::Playing)
+        .next()
+        .or_else(|| find(PlayState::Paused).find(|(id, _)| Some(id.as_str()) == last))
+        .or_else(|| find(PlayState::Paused).next())
+        .map(|(id, _)| id.as_str())
+}
+
+#[cfg(any(target_os = "linux", windows, test))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PlayState {
+    Playing,
+    Paused,
+    Other,
+}
+
+/// The player that was last seen playing or given a command.
+#[cfg(any(target_os = "linux", windows))]
+pub(crate) static LAST_PLAYER: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+/// [`pick_player`] with the remembered player, remembering the new pick.
+#[cfg(any(target_os = "linux", windows))]
+pub(crate) fn pick_and_remember(players: &[(String, PlayState)]) -> Option<String> {
+    let mut last = LAST_PLAYER.lock().unwrap_or_else(|e| e.into_inner());
+    let id = pick_player(players, last.as_deref())?.to_string();
+    *last = Some(id.clone());
+    Some(id)
 }
 
 pub fn now_playing() -> Option<NowPlaying> {
@@ -250,13 +295,19 @@ mod linux {
             .unwrap_or_default()
     }
 
-    /// The playing player, else the first paused one.
     fn active(conn: &Connection) -> Option<String> {
-        let ps = players(conn);
-        ps.iter()
-            .find(|p| status(conn, p) == "Playing")
-            .or_else(|| ps.iter().find(|p| status(conn, p) == "Paused"))
-            .cloned()
+        let ps: Vec<_> = players(conn)
+            .into_iter()
+            .map(|p| {
+                let state = match status(conn, &p).as_str() {
+                    "Playing" => PlayState::Playing,
+                    "Paused" => PlayState::Paused,
+                    _ => PlayState::Other,
+                };
+                (p, state)
+            })
+            .collect();
+        pick_and_remember(&ps)
     }
 
     pub fn now_playing() -> Option<NowPlaying> {
@@ -359,44 +410,30 @@ mod macos {
         parse_mac_volume(&run("osascript", &["-e", "get volume settings"])?)
     }
 
-    /// Tells the first running player that isn't stopped (Spotify, then
-    /// Music), falling back to any running one for play/pause. Never launches an app. Needs the one-time Automation consent.
-    pub fn command(cmd: MediaCmd) -> Result<()> {
+    /// Tells Spotify or Music, whichever is in `state` ("playing" or
+    /// "paused"). False if neither is, so a music app that is merely open
+    /// doesn't take commands meant for a browser. Never launches an app.
+    /// Needs the one-time Automation consent.
+    pub fn command(cmd: MediaCmd, state: &str) -> bool {
         let verb = match cmd {
             MediaCmd::PlayPause => "playpause",
             MediaCmd::Next => "next track",
             MediaCmd::Prev => "previous track",
         };
-        // First a player that isn't stopped; then, for play/pause only, any
-        // running one (so play works from a fresh start).
-        let passes: &[bool] = if cmd == MediaCmd::PlayPause {
-            &[true, false]
-        } else {
-            &[true]
-        };
-        for &skip_stopped in passes {
-            let guard = if skip_stopped {
-                "if player state is stopped then return \"no\"\n"
-            } else {
-                ""
-            };
-            for app in ["Spotify", "Music"] {
-                let script = format!(
-                    "if application \"{app}\" is running then\n\
-                     tell application \"{app}\"\n\
-                     {guard}\
-                     {verb}\n\
-                     return \"ok\"\n\
-                     end tell\n\
-                     end if\n\
-                     return \"no\""
-                );
-                if run("osascript", &["-e", &script]).as_deref() == Some("ok") {
-                    return Ok(());
-                }
-            }
-        }
-        Err("no running Spotify or Music".into())
+        ["Spotify", "Music"].iter().any(|app| {
+            let script = format!(
+                "if application \"{app}\" is running then\n\
+                 tell application \"{app}\"\n\
+                 if player state is {state} then\n\
+                 {verb}\n\
+                 return \"ok\"\n\
+                 end if\n\
+                 end tell\n\
+                 end if\n\
+                 return \"no\""
+            );
+            run("osascript", &["-e", &script]).as_deref() == Some("ok")
+        })
     }
 
     pub fn now_playing() -> Option<NowPlaying> {
@@ -440,6 +477,29 @@ mod macos {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn picks_the_right_player() {
+        use PlayState::*;
+        let list = |a, b| vec![("music".to_string(), a), ("browser".to_string(), b)];
+        // A paused music app never takes commands from a playing browser.
+        assert_eq!(pick_player(&list(Paused, Playing), None), Some("browser"));
+        assert_eq!(
+            pick_player(&list(Paused, Playing), Some("music")),
+            Some("browser")
+        );
+        // Play resumes what pause stopped.
+        assert_eq!(
+            pick_player(&list(Paused, Paused), Some("browser")),
+            Some("browser")
+        );
+        assert_eq!(pick_player(&list(Paused, Paused), None), Some("music"));
+        assert_eq!(
+            pick_player(&list(Paused, Other), Some("browser")),
+            Some("music")
+        );
+        assert_eq!(pick_player(&list(Other, Other), Some("browser")), None);
+    }
 
     #[test]
     fn wpctl() {

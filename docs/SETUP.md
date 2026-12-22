@@ -104,7 +104,7 @@ a macro (a list of steps with short delays). The phone only sends which
 button was pressed. Key combos need extra permission on some systems:
 
 - **macOS:** System Settings > Privacy & Security > Accessibility, turn on
-  Dockmo.
+  Dockmo. Play/pause for YouTube and other browser media needs this too.
 - **Linux (Wayland):** some desktops block simulated key presses.
 
 The **Look and feel** tab sets the theme, accent color, larger text, high
