@@ -1,0 +1,20 @@
+{
+ "id": "dev",
+ "name": "Dev",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "system", "kind": "system", "x": 0, "y": 0, "w": 2, "h": 1, "config": {} },
+  { "id": "cpu", "kind": "cpu", "x": 2, "y": 0, "w": 1, "h": 1, "config": {"style": "gauge"} },
+  { "id": "ram", "kind": "ram", "x": 3, "y": 0, "w": 1, "h": 1, "config": {"style": "gauge"} },
+  { "id": "net", "kind": "network", "x": 4, "y": 0, "w": 2, "h": 1, "config": {"style": "chart"} },
+  { "id": "procs", "kind": "processes", "x": 0, "y": 1, "w": 3, "h": 3, "config": {} },
+  { "id": "term", "kind": "shortcut", "x": 3, "y": 1, "w": 1, "h": 1, "config": {"label": "Terminal", "icon": "terminal", "action": {"type": "keys", "keys": "mod+`"}} },
+  { "id": "run", "kind": "shortcut", "x": 4, "y": 1, "w": 1, "h": 1, "config": {"label": "Run/Debug", "icon": "play", "action": {"type": "keys", "keys": "f5"}} },
+  { "id": "stop", "kind": "shortcut", "x": 5, "y": 1, "w": 1, "h": 1, "config": {"label": "Stop", "icon": "close", "action": {"type": "keys", "keys": "shift+f5"}} },
+  { "id": "build", "kind": "shortcut", "x": 3, "y": 2, "w": 1, "h": 1, "config": {"label": "Build", "icon": "bolt", "action": {"type": "keys", "keys": "mod+shift+b"}} },
+  { "id": "palette", "kind": "shortcut", "x": 4, "y": 2, "w": 1, "h": 1, "config": {"label": "Cmd palette", "icon": "search", "action": {"type": "keys", "keys": "mod+shift+p"}} },
+  { "id": "git", "kind": "shortcut", "x": 5, "y": 2, "w": 1, "h": 1, "config": {"label": "Git", "icon": "app", "action": {"type": "keys", "keys": "ctrl+shift+g"}} },
+  { "id": "clock", "kind": "clock", "x": 3, "y": 3, "w": 3, "h": 1, "config": {"seconds": false} }
+ ]
+}

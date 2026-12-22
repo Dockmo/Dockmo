@@ -1,0 +1,12 @@
+{
+ "id": "control",
+ "name": "Control",
+ "cols": 6,
+ "rows": 6,
+ "widgets": [
+  { "id": "mixer", "kind": "mixer", "x": 0, "y": 0, "w": 4, "h": 3, "config": {} },
+  { "id": "mic", "kind": "mic", "x": 4, "y": 0, "w": 2, "h": 2, "config": { "ptt": true } },
+  { "id": "devices", "kind": "audio_devices", "x": 4, "y": 2, "w": 2, "h": 4, "config": {} },
+  { "id": "procs", "kind": "processes", "x": 0, "y": 3, "w": 4, "h": 3, "config": {} }
+ ]
+}

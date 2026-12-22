@@ -1,0 +1,13 @@
+{
+ "id": "stream",
+ "name": "Stream",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "obs", "kind": "obs", "x": 0, "y": 0, "w": 4, "h": 2, "config": {"label": "OBS", "show_scenes": true} },
+  { "id": "mic", "kind": "mic", "x": 4, "y": 0, "w": 2, "h": 2, "config": {"ptt": true} },
+  { "id": "mixer", "kind": "mixer", "x": 0, "y": 2, "w": 4, "h": 2, "config": {} },
+  { "id": "clock", "kind": "clock", "x": 4, "y": 2, "w": 2, "h": 1, "config": {"seconds": false} },
+  { "id": "stopwatch", "kind": "stopwatch", "x": 4, "y": 3, "w": 2, "h": 1, "config": {} }
+ ]
+}

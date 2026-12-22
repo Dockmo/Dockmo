@@ -1,0 +1,435 @@
+//! Panel layout: pages of widgets on a grid. Stored on the PC as
+//! layout.json. The phone gets a *public* copy: shortcut details (URLs, app
+//! paths, key combos, macro steps) never leave the PC; the phone only learns
+//! a label, icon, colour and image, and presses by widget ID.
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+
+pub const MAX_PAGES: usize = 30;
+pub const MAX_WIDGETS: usize = 64;
+pub const MAX_GRID: u8 = 12;
+pub const MAX_IMAGE_BYTES: usize = 256 * 1024;
+pub const MAX_LAYOUT_BYTES: usize = 8 * 1024 * 1024;
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Layout {
+    #[serde(default = "one")]
+    pub version: u32,
+    pub pages: Vec<Page>,
+    #[serde(default)]
+    pub home: String,
+    #[serde(default)]
+    pub settings: PanelSettings,
+}
+
+fn one() -> u32 {
+    1
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Page {
+    pub id: String,
+    pub name: String,
+    #[serde(default = "four")]
+    pub cols: u8,
+    #[serde(default = "six")]
+    pub rows: u8,
+    #[serde(default)]
+    pub widgets: Vec<Widget>,
+}
+
+fn four() -> u8 {
+    4
+}
+fn six() -> u8 {
+    6
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Widget {
+    pub id: String,
+    pub kind: String,
+    pub x: u8,
+    pub y: u8,
+    pub w: u8,
+    pub h: u8,
+    #[serde(default)]
+    pub config: Map<String, Value>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct PanelSettings {
+    /// auto (follow phone), dark, black (AMOLED), light
+    pub theme: String,
+    /// Visual style: classic, haze, instrument, sunday (web/shared/looks.css).
+    pub look: String,
+    /// Return to the home page after this many seconds without touch; 0 = off.
+    pub idle_home_s: u32,
+    pub night_dim: bool,
+    /// "HH:MM" local time on the phone.
+    pub night_from: String,
+    pub night_to: String,
+    /// 0.05 .. 1.0 brightness while dimmed.
+    pub night_level: f32,
+    /// Move content by a few pixels every few minutes (OLED burn-in).
+    pub pixel_shift: bool,
+    pub large_text: bool,
+    pub high_contrast: bool,
+    /// Accent colour, "#rrggbb", or "" for the style's own.
+    pub accent: String,
+    /// Starter profile the layout came from (web/templates/profiles.json),
+    /// "" = not picked yet (the PC page offers the picker).
+    pub profile: String,
+    /// Seconds of visible countdown before an automatic page switch (idle
+    /// return, push API). 0 = switch at once.
+    pub switch_countdown_s: u8,
+}
+
+impl Default for PanelSettings {
+    fn default() -> Self {
+        Self {
+            theme: "auto".into(),
+            look: "haze".into(),
+            idle_home_s: 0,
+            night_dim: false,
+            night_from: "22:00".into(),
+            night_to: "07:00".into(),
+            night_level: 0.35,
+            pixel_shift: true,
+            large_text: false,
+            high_contrast: false,
+            accent: String::new(),
+            profile: String::new(),
+            switch_countdown_s: 3,
+        }
+    }
+}
+
+/// Visual styles the panel knows (web/shared/look.ts).
+pub const LOOKS: &[&str] = &["haze", "instrument", "sunday", "classic"];
+
+/// Widget kinds the panel knows. Anything else is refused on save.
+pub const KINDS: &[&str] = &[
+    "clock",
+    "analog_clock",
+    "world_clock",
+    "date",
+    "timer",
+    "stopwatch",
+    "pomodoro",
+    "cpu",
+    "ram",
+    "gpu",
+    "disk",
+    "network",
+    "ping",
+    "system",
+    "shortcut",
+    "media",
+    "volume",
+    "text",
+    "trackpad",
+    "keyboard",
+    "numpad",
+    "dictation",
+    "obs",
+    "mixer",
+    "mic",
+    "audio_devices",
+    "processes",
+    "ai_sessions",
+    "ai_usage",
+    "ai_prompts",
+    "value",
+    "addon",
+    "ai_limits",
+    "word_clock",
+    "night_clock",
+    "countdown",
+    "time_progress",
+    "prayer_times",
+    "quick_timer",
+    "counter",
+    "breathing",
+    "quotes",
+    "notes",
+    "checklist",
+    "photo_frame",
+    "agenda",
+    "radio",
+    "sun_moon",
+    "air_quality",
+    "weather",
+    "news",
+    "rates",
+    "ha_entity",
+    "mqtt",
+    "printer",
+    "jellyfin",
+    "sites",
+    "github",
+    "gitea",
+    "containers",
+    "wol",
+    "osc",
+];
+
+/// Config keys the phone may see, per kind. Everything else stays on the PC.
+fn public_keys(kind: &str) -> &'static [&'static str] {
+    match kind {
+        "shortcut" => &["label", "icon", "color", "image", "hold"],
+        "clock" | "date" => &["format", "seconds", "label", "hour12"],
+        "analog_clock" => &["label", "seconds"],
+        "world_clock" => &["zones", "hour12"],
+        "timer" | "stopwatch" => &["label", "minutes"],
+        "pomodoro" => &["focus_min", "break_min", "long_break_min", "rounds"],
+        "cpu" | "ram" | "gpu" | "disk" | "network" | "ping" | "system" => {
+            &["style", "label", "index"]
+        }
+        "media" | "volume" | "mixer" | "audio_devices" => &["style"],
+        "mic" => &["ptt"],
+        "processes" => &["count"],
+        "text" => &["text", "size", "align"],
+        "trackpad" => &["speed", "natural_scroll", "buttons"],
+        "keyboard" => &["layout"],
+        "numpad" => &["label"],
+        "dictation" => &["label"],
+        "obs" => &["label", "show_scenes"],
+        "ai_sessions" => &["label", "tools", "max"],
+        "ai_usage" => &["tool", "style", "size"],
+        "ai_limits" => &["tools", "size"],
+        "ai_prompts" => &["label"],
+        "value" => &["label", "source", "unit", "decimals", "style", "max"],
+        "addon" => &["addon", "widget"],
+        "word_clock" => &["label"],
+        "night_clock" => &["seconds", "hour12", "label"],
+        "countdown" => &["label", "target"],
+        "time_progress" => &["label", "bars"],
+        "prayer_times" => &["label", "lat", "lon", "method", "asr", "hour12"],
+        "quick_timer" => &["presets", "label"],
+        "counter" => &["label", "step", "goal"],
+        "breathing" => &["pattern", "label"],
+        "quotes" => &["interval_s", "label"],
+        "notes" | "checklist" => &["label"],
+        "photo_frame" => &["interval_s", "fit"],
+        "agenda" => &["label", "days", "max"],
+        "radio" => &["label"],
+        "sun_moon" => &["label", "lat", "lon", "hour12"],
+        "weather" | "air_quality" | "news" | "rates" => &["label", "max"],
+        // Entity IDs, MQTT topics, payloads, MACs and OSC addresses stay on the PC.
+        "ha_entity" | "mqtt" | "osc" => &["label", "icon", "color", "style", "unit"],
+        "printer" => &["label", "printer"],
+        "jellyfin" | "sites" | "containers" => &["label", "max"],
+        "github" | "gitea" => &["label", "show"],
+        "wol" => &["label", "icon", "color"],
+        _ => &[],
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct LayoutError(pub String);
+
+impl std::fmt::Display for LayoutError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+fn valid_id(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 32
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+}
+
+fn err<T>(m: impl Into<String>) -> Result<T, LayoutError> {
+    Err(LayoutError(m.into()))
+}
+
+impl Layout {
+    pub fn from_json(s: &str) -> Result<Self, LayoutError> {
+        if s.len() > MAX_LAYOUT_BYTES {
+            return err("layout too large");
+        }
+        let l: Layout = serde_json::from_str(s).map_err(|e| LayoutError(e.to_string()))?;
+        l.validate()?;
+        Ok(l)
+    }
+
+    pub fn validate(&self) -> Result<(), LayoutError> {
+        if self.pages.is_empty() || self.pages.len() > MAX_PAGES {
+            return err("need 1 to 30 pages");
+        }
+        let mut page_ids = std::collections::HashSet::new();
+        for p in &self.pages {
+            if !valid_id(&p.id) || !page_ids.insert(p.id.as_str()) {
+                return err(format!("bad or duplicate page id {:?}", p.id));
+            }
+            if p.name.chars().count() > 40 {
+                return err("page name too long");
+            }
+            if p.cols == 0 || p.rows == 0 || p.cols > MAX_GRID || p.rows > MAX_GRID {
+                return err("grid must be 1..12 by 1..12");
+            }
+            if p.widgets.len() > MAX_WIDGETS {
+                return err("too many widgets on a page");
+            }
+            let mut ids = std::collections::HashSet::new();
+            for w in &p.widgets {
+                if !valid_id(&w.id) || !ids.insert(w.id.as_str()) {
+                    return err(format!("bad or duplicate widget id {:?}", w.id));
+                }
+                if !KINDS.contains(&w.kind.as_str()) {
+                    return err(format!("unknown widget kind {:?}", w.kind));
+                }
+                if w.w == 0
+                    || w.h == 0
+                    || w.x as u16 + w.w as u16 > p.cols as u16
+                    || w.y as u16 + w.h as u16 > p.rows as u16
+                {
+                    return err(format!("widget {} is outside the grid", w.id));
+                }
+                for (k, v) in &w.config {
+                    if k == "image" {
+                        let s = v.as_str().unwrap_or("");
+                        if !s.is_empty()
+                            && (!s.starts_with("data:image/")
+                                || s.len() > MAX_IMAGE_BYTES * 4 / 3 + 64)
+                        {
+                            return err("image must be a data:image URL under 256 KB");
+                        }
+                        if s.starts_with("data:image/svg") {
+                            return err("SVG images are not allowed (they can contain scripts)");
+                        }
+                    } else if let Value::String(s) = v {
+                        if s.len() > 4096 {
+                            return err(format!("config value {k} too long"));
+                        }
+                    }
+                }
+            }
+        }
+        if !self.home.is_empty() && !page_ids.contains(self.home.as_str()) {
+            return err("home page does not exist");
+        }
+        let s = &self.settings;
+        if !["auto", "dark", "black", "light"].contains(&s.theme.as_str()) {
+            return err("bad theme");
+        }
+        if !LOOKS.contains(&s.look.as_str()) {
+            return err("bad style");
+        }
+        if !s.profile.is_empty() && (s.profile.len() > 32 || !valid_id(&s.profile)) {
+            return err("bad profile");
+        }
+        if s.switch_countdown_s > 30 {
+            return err("countdown must be 0..30 s");
+        }
+        if !(0.05..=1.0).contains(&s.night_level) {
+            return err("night level must be 0.05..1");
+        }
+        Ok(())
+    }
+
+    pub fn widget(&self, page: &str, id: &str) -> Option<&Widget> {
+        self.pages
+            .iter()
+            .find(|p| p.id == page)?
+            .widgets
+            .iter()
+            .find(|w| w.id == id)
+    }
+
+    /// The copy sent to phones: only public config keys.
+    pub fn public(&self) -> Layout {
+        let mut l = self.clone();
+        for p in &mut l.pages {
+            for w in &mut p.widgets {
+                let keys = public_keys(&w.kind);
+                w.config
+                    .retain(|k, _| k == "hide_empty" || keys.contains(&k.as_str()));
+            }
+        }
+        l
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn sample() -> Layout {
+        serde_json::from_value(json!({
+            "pages": [{
+                "id": "home", "name": "Home", "cols": 4, "rows": 6,
+                "widgets": [
+                    {"id": "c", "kind": "clock", "x": 0, "y": 0, "w": 4, "h": 2},
+                    {"id": "s", "kind": "shortcut", "x": 0, "y": 2, "w": 1, "h": 1,
+                     "config": {"label": "Mail", "action": {"type": "url", "url": "https://mail.example"}}}
+                ]
+            }],
+            "home": "home"
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn valid_sample() {
+        assert!(sample().validate().is_ok());
+    }
+
+    #[test]
+    fn public_copy_hides_actions() {
+        let p = sample().public();
+        let s = serde_json::to_string(&p).unwrap();
+        assert!(!s.contains("mail.example"));
+        assert!(s.contains("Mail"));
+    }
+
+    #[test]
+    fn rejects_bad_layouts() {
+        let mut l = sample();
+        l.pages[0].widgets[0].w = 5;
+        assert!(l.validate().is_err());
+        let mut l = sample();
+        l.pages[0].widgets[1].id = "c".into();
+        assert!(l.validate().is_err());
+        let mut l = sample();
+        l.pages[0].widgets[0].kind = "iframe".into();
+        assert!(l.validate().is_err());
+        let mut l = sample();
+        l.pages[0].widgets[1].config.insert(
+            "image".into(),
+            json!("data:image/svg+xml,<svg onload=alert(1)>"),
+        );
+        assert!(l.validate().is_err());
+        let mut l = sample();
+        l.pages[0].widgets[1]
+            .config
+            .insert("image".into(), json!("https://tracker.example/x.png"));
+        assert!(l.validate().is_err());
+        let mut l = sample();
+        l.home = "nope".into();
+        assert!(l.validate().is_err());
+        let mut l = sample();
+        l.settings.theme = "neon".into();
+        assert!(l.validate().is_err());
+        let mut l = sample();
+        l.settings.look = "vaporwave".into();
+        assert!(l.validate().is_err());
+        let mut l = sample();
+        l.settings.look = "instrument".into();
+        assert!(l.validate().is_ok());
+    }
+
+    #[test]
+    fn widget_lookup() {
+        let l = sample();
+        assert_eq!(l.widget("home", "s").unwrap().kind, "shortcut");
+        assert!(l.widget("home", "zz").is_none());
+        assert!(l.widget("x", "s").is_none());
+    }
+}

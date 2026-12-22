@@ -1,0 +1,164 @@
+{
+ "id": "home",
+ "name": "Home",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  {
+   "id": "clock",
+   "kind": "clock",
+   "x": 0,
+   "y": 0,
+   "w": 3,
+   "h": 2,
+   "config": {
+    "seconds": false
+   }
+  },
+  {
+   "id": "media",
+   "kind": "media",
+   "x": 3,
+   "y": 0,
+   "w": 3,
+   "h": 2,
+   "config": {}
+  },
+  {
+   "id": "cpu",
+   "kind": "cpu",
+   "x": 0,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "style": "gauge"
+   }
+  },
+  {
+   "id": "ram",
+   "kind": "ram",
+   "x": 1,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "style": "gauge"
+   }
+  },
+  {
+   "id": "net",
+   "kind": "network",
+   "x": 2,
+   "y": 2,
+   "w": 2,
+   "h": 1,
+   "config": {}
+  },
+  {
+   "id": "vol",
+   "kind": "volume",
+   "x": 4,
+   "y": 2,
+   "w": 2,
+   "h": 1,
+   "config": {}
+  },
+  {
+   "id": "prev",
+   "kind": "shortcut",
+   "x": 0,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Previous",
+    "icon": "prev",
+    "action": {
+     "type": "media",
+     "cmd": "prev"
+    }
+   }
+  },
+  {
+   "id": "play",
+   "kind": "shortcut",
+   "x": 1,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Play/Pause",
+    "icon": "play",
+    "action": {
+     "type": "media",
+     "cmd": "play_pause"
+    }
+   }
+  },
+  {
+   "id": "next",
+   "kind": "shortcut",
+   "x": 2,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Next",
+    "icon": "next",
+    "action": {
+     "type": "media",
+     "cmd": "next"
+    }
+   }
+  },
+  {
+   "id": "voldown",
+   "kind": "shortcut",
+   "x": 3,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Volume -",
+    "icon": "vol-down",
+    "action": {
+     "type": "volume",
+     "cmd": "down"
+    }
+   }
+  },
+  {
+   "id": "volup",
+   "kind": "shortcut",
+   "x": 4,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Volume +",
+    "icon": "vol-up",
+    "action": {
+     "type": "volume",
+     "cmd": "up"
+    }
+   }
+  },
+  {
+   "id": "mute",
+   "kind": "shortcut",
+   "x": 5,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Mute",
+    "icon": "mute",
+    "action": {
+     "type": "volume",
+     "cmd": "mute"
+    }
+   }
+  }
+ ]
+}

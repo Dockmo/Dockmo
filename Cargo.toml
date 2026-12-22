@@ -1,0 +1,39 @@
+[workspace]
+resolver = "2"
+members = ["crates/dockmo", "crates/dockmo-core", "crates/dockmo-platform", "crates/dockmo-server"]
+
+[workspace.package]
+version = "0.1.0-dev"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/dockmo/dockmo"
+publish = false
+rust-version = "1.90"
+
+[workspace.dependencies]
+dockmo-core = { path = "crates/dockmo-core" }
+dockmo-server = { path = "crates/dockmo-server" }
+dockmo-platform = { path = "crates/dockmo-platform" }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio", "ws", "query"] }
+hyper = { version = "1.13", features = ["server", "http1"] }
+hyper-util = { version = "0.1.22", features = ["tokio"] }
+tower-service = "0.3.3"
+tokio = { version = "1.55", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "fs"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12", "logging"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+rcgen = { version = "0.13.2", default-features = false, features = ["crypto", "pem", "ring"] }
+ring = "0.17.14"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+toml = { version = "0.8", default-features = false, features = ["parse", "display"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "ansi"] }
+if-addrs = "0.13.4"
+qrcode = { version = "0.14.1", default-features = false, features = ["svg"] }
+base64 = "0.22"
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
+opt-level = "s"

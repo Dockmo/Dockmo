@@ -1,0 +1,325 @@
+{
+ "id": "shortcuts",
+ "name": "Shortcuts",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  {
+   "id": "prev",
+   "kind": "shortcut",
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Previous",
+    "icon": "prev",
+    "action": {
+     "type": "media",
+     "cmd": "prev"
+    }
+   }
+  },
+  {
+   "id": "play",
+   "kind": "shortcut",
+   "x": 1,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Play/Pause",
+    "icon": "play",
+    "action": {
+     "type": "media",
+     "cmd": "play_pause"
+    }
+   }
+  },
+  {
+   "id": "next",
+   "kind": "shortcut",
+   "x": 2,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Next",
+    "icon": "next",
+    "action": {
+     "type": "media",
+     "cmd": "next"
+    }
+   }
+  },
+  {
+   "id": "voldown",
+   "kind": "shortcut",
+   "x": 3,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Volume -",
+    "icon": "vol-down",
+    "action": {
+     "type": "volume",
+     "cmd": "down"
+    }
+   }
+  },
+  {
+   "id": "volup",
+   "kind": "shortcut",
+   "x": 4,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Volume +",
+    "icon": "vol-up",
+    "action": {
+     "type": "volume",
+     "cmd": "up"
+    }
+   }
+  },
+  {
+   "id": "mute",
+   "kind": "shortcut",
+   "x": 5,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Mute",
+    "icon": "mute",
+    "action": {
+     "type": "volume",
+     "cmd": "mute"
+    }
+   }
+  },
+  {
+   "id": "copy",
+   "kind": "shortcut",
+   "x": 0,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Copy",
+    "icon": "copy",
+    "action": {
+     "type": "keys",
+     "keys": "mod+c"
+    }
+   }
+  },
+  {
+   "id": "paste",
+   "kind": "shortcut",
+   "x": 1,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Paste",
+    "icon": "paste",
+    "action": {
+     "type": "keys",
+     "keys": "mod+v"
+    }
+   }
+  },
+  {
+   "id": "undo",
+   "kind": "shortcut",
+   "x": 2,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Undo",
+    "icon": "undo",
+    "action": {
+     "type": "keys",
+     "keys": "mod+z"
+    }
+   }
+  },
+  {
+   "id": "redo",
+   "kind": "shortcut",
+   "x": 3,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Redo",
+    "icon": "redo",
+    "action": {
+     "type": "keys",
+     "keys": "mod+shift+z"
+    }
+   }
+  },
+  {
+   "id": "save",
+   "kind": "shortcut",
+   "x": 4,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Save",
+    "icon": "save",
+    "action": {
+     "type": "keys",
+     "keys": "mod+s"
+    }
+   }
+  },
+  {
+   "id": "find",
+   "kind": "shortcut",
+   "x": 5,
+   "y": 1,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Find",
+    "icon": "search",
+    "action": {
+     "type": "keys",
+     "keys": "mod+f"
+    }
+   }
+  },
+  {
+   "id": "newtab",
+   "kind": "shortcut",
+   "x": 0,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "New tab",
+    "icon": "plus",
+    "action": {
+     "type": "keys",
+     "keys": "mod+t"
+    }
+   }
+  },
+  {
+   "id": "closetab",
+   "kind": "shortcut",
+   "x": 1,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Close tab",
+    "icon": "close",
+    "action": {
+     "type": "keys",
+     "keys": "mod+w"
+    }
+   }
+  },
+  {
+   "id": "reopen",
+   "kind": "shortcut",
+   "x": 2,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Reopen tab",
+    "icon": "undo",
+    "action": {
+     "type": "keys",
+     "keys": "mod+shift+t"
+    }
+   }
+  },
+  {
+   "id": "prevtab",
+   "kind": "shortcut",
+   "x": 3,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Prev tab",
+    "icon": "left",
+    "action": {
+     "type": "keys",
+     "keys": "ctrl+shift+tab"
+    }
+   }
+  },
+  {
+   "id": "nexttab",
+   "kind": "shortcut",
+   "x": 4,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Next tab",
+    "icon": "right",
+    "action": {
+     "type": "keys",
+     "keys": "ctrl+tab"
+    }
+   }
+  },
+  {
+   "id": "refresh",
+   "kind": "shortcut",
+   "x": 5,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Reload",
+    "icon": "refresh",
+    "action": {
+     "type": "keys",
+     "keys": "f5"
+    }
+   }
+  },
+  {
+   "id": "browser",
+   "kind": "shortcut",
+   "x": 0,
+   "y": 3,
+   "w": 2,
+   "h": 1,
+   "config": {
+    "label": "Browser",
+    "icon": "globe",
+    "action": {
+     "type": "url",
+     "url": "https://"
+    }
+   }
+  },
+  {
+   "id": "note",
+   "kind": "text",
+   "x": 2,
+   "y": 3,
+   "w": 4,
+   "h": 1,
+   "config": {
+    "text": "Edit these in Dockmo settings > Layout",
+    "size": "small",
+    "align": "center"
+   }
+  }
+ ]
+}

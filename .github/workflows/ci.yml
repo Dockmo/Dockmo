@@ -1,0 +1,149 @@
+# Checks on every push and pull request: Linux only, to stay inside the free
+# Actions minutes while the repo is private. The full 6-target build is in
+# build.yml (manual or on tags).
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: System libraries for the tray icon
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libayatana-appindicator3-dev libxdo-dev
+      - name: Rust toolchain (from rust-toolchain.toml)
+        run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Web
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Rust format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Tests
+        run: cargo test --locked
+      - name: Headless build
+        run: cargo build --locked -p dockmo --no-default-features
+      - name: End-to-end (Chromium, WebKit, Firefox)
+        run: |
+          cd web
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium webkit firefox
+          cd ..
+          for b in chromium webkit firefox; do
+            rm -rf /tmp/dk && mkdir /tmp/dk
+            DOCKMO_HOME=/tmp/dk ./target/debug/dockmo --no-open --no-tray --port 18765 > /tmp/dk.log 2>&1 &
+            PID=$!
+            for i in $(seq 1 30); do grep -q 'login#t=' /tmp/dk.log && break; sleep 0.5; done
+            LINK=$(grep -o 'http://127.0.0.1:[0-9]*/login#t=[^ ]*' /tmp/dk.log) || { cat /tmp/dk.log; exit 1; }
+            node web/e2e/e2e.mjs "$LINK" 18765 $b
+            kill $PID; wait $PID || true
+          done
+      - name: End-to-end starter profiles (Chromium)
+        run: |
+          rm -rf /tmp/dk && mkdir /tmp/dk
+          DOCKMO_HOME=/tmp/dk ./target/debug/dockmo --no-open --no-tray --port 18765 > /tmp/dk.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 30); do grep -q 'login#t=' /tmp/dk.log && break; sleep 0.5; done
+          LINK=$(grep -o 'http://127.0.0.1:[0-9]*/login#t=[^ ]*' /tmp/dk.log) || { cat /tmp/dk.log; exit 1; }
+          node web/e2e/profiles.mjs "$LINK"
+          kill $PID; wait $PID || true
+      - name: End-to-end automation and add-on sandbox (Chromium)
+        run: |
+          rm -rf /tmp/dk && mkdir /tmp/dk
+          DOCKMO_HOME=/tmp/dk ./target/debug/dockmo --no-open --no-tray --port 18765 > /tmp/dk.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 30); do grep -q 'login#t=' /tmp/dk.log && break; sleep 0.5; done
+          LINK=$(grep -o 'http://127.0.0.1:[0-9]*/login#t=[^ ]*' /tmp/dk.log) || { cat /tmp/dk.log; exit 1; }
+          node web/e2e/automation.mjs "$LINK" 18765 /tmp/dk chromium
+          kill $PID; wait $PID || true
+      - name: End-to-end add-on sandbox (WebKit, Firefox; not yet required)
+        continue-on-error: true
+        run: |
+          for b in webkit firefox; do
+            rm -rf /tmp/dk && mkdir /tmp/dk
+            DOCKMO_HOME=/tmp/dk ./target/debug/dockmo --no-open --no-tray --port 18765 > /tmp/dk.log 2>&1 &
+            PID=$!
+            for i in $(seq 1 30); do grep -q 'login#t=' /tmp/dk.log && break; sleep 0.5; done
+            LINK=$(grep -o 'http://127.0.0.1:[0-9]*/login#t=[^ ]*' /tmp/dk.log)
+            node web/e2e/automation.mjs "$LINK" 18765 /tmp/dk $b || echo "::warning::automation e2e failed on $b"
+            kill $PID; wait $PID || true
+          done
+      - name: End-to-end AI coding widgets (Chromium, fake logs)
+        run: |
+          rm -rf /tmp/dk /tmp/aihome && mkdir /tmp/dk
+          node scripts/fake-ai-logs.mjs /tmp/aihome
+          PATH=/tmp/aihome/bin:$PATH HOME=/tmp/aihome DOCKMO_HOME=/tmp/dk ./target/debug/dockmo --no-open --no-tray --port 18765 > /tmp/dk.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 30); do grep -q 'login#t=' /tmp/dk.log && break; sleep 0.5; done
+          LINK=$(grep -o 'http://127.0.0.1:[0-9]*/login#t=[^ ]*' /tmp/dk.log) || { cat /tmp/dk.log; exit 1; }
+          node web/e2e/ai.mjs "$LINK" 18765 /tmp/dk chromium
+          kill $PID; wait $PID || true
+      - name: End-to-end everyday widgets (Chromium)
+        run: |
+          rm -rf /tmp/dk && mkdir /tmp/dk
+          DOCKMO_HOME=/tmp/dk ./target/debug/dockmo --no-open --no-tray --port 18765 > /tmp/dk.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 30); do grep -q 'login#t=' /tmp/dk.log && break; sleep 0.5; done
+          LINK=$(grep -o 'http://127.0.0.1:[0-9]*/login#t=[^ ]*' /tmp/dk.log) || { cat /tmp/dk.log; exit 1; }
+          node web/e2e/everyday.mjs "$LINK" 18765 /tmp/dk chromium
+          kill $PID; wait $PID || true
+      - name: End-to-end integrations (Chromium, fake services)
+        run: |
+          rm -rf /tmp/dk && mkdir /tmp/dk
+          node scripts/fake-integrations.mjs 18800 18801 /tmp/fdock.sock > /tmp/fake.log 2>&1 &
+          FAKE=$!
+          DOCKMO_HOME=/tmp/dk ./target/debug/dockmo --no-open --no-tray --port 18765 > /tmp/dk.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 30); do grep -q 'login#t=' /tmp/dk.log && break; sleep 0.5; done
+          LINK=$(grep -o 'http://127.0.0.1:[0-9]*/login#t=[^ ]*' /tmp/dk.log) || { cat /tmp/dk.log; exit 1; }
+          node web/e2e/integrations.mjs "$LINK" 18765 18800 18801 /tmp/fdock.sock chromium
+          kill $PID $FAKE
+
+  # Every widget x look x scheme (+ high contrast, no blur): contrast and
+  # hardcoded colours. A new widget needs an entry in web/qa/fixtures.ts.
+  theme:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Theme check
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+          QA_SHOTS=0 npm run qa:theme
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: theme-report
+          path: web/qa/out/report.md

@@ -1,0 +1,66 @@
+{
+ "id": "everyday",
+ "name": "Everyday",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  {
+   "id": "clock",
+   "kind": "word_clock",
+   "x": 0,
+   "y": 0,
+   "w": 3,
+   "h": 1,
+   "config": {}
+  },
+  {
+   "id": "progress",
+   "kind": "time_progress",
+   "x": 3,
+   "y": 0,
+   "w": 3,
+   "h": 1,
+   "config": {}
+  },
+  {
+   "id": "agenda",
+   "kind": "agenda",
+   "x": 0,
+   "y": 1,
+   "w": 3,
+   "h": 3,
+   "config": {
+    "days": 7,
+    "max": 8
+   }
+  },
+  {
+   "id": "todo",
+   "kind": "checklist",
+   "x": 3,
+   "y": 1,
+   "w": 3,
+   "h": 2,
+   "config": {
+    "label": "To do"
+   }
+  },
+  {
+   "id": "quick",
+   "kind": "quick_timer",
+   "x": 3,
+   "y": 3,
+   "w": 3,
+   "h": 1,
+   "config": {
+    "presets": [
+     1,
+     5,
+     10,
+     15,
+     30
+    ]
+   }
+  }
+ ]
+}

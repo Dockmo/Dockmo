@@ -1,0 +1,15 @@
+{
+ "id": "limits",
+ "name": "AI limits",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "all", "kind": "ai_limits", "x": 0, "y": 0, "w": 6, "h": 2, "config": { "size": "large" } },
+  { "id": "claude", "kind": "ai_usage", "x": 0, "y": 2, "w": 2, "h": 2, "config": { "tool": "claude" } },
+  { "id": "codex", "kind": "ai_usage", "x": 2, "y": 2, "w": 2, "h": 2, "config": { "tool": "codex" } },
+  { "id": "agy", "kind": "ai_usage", "x": 4, "y": 2, "w": 1, "h": 1, "config": { "tool": "antigravity" } },
+  { "id": "claude_s", "kind": "ai_usage", "x": 5, "y": 2, "w": 1, "h": 1, "config": { "tool": "claude" } },
+  { "id": "codex_s", "kind": "ai_usage", "x": 4, "y": 3, "w": 1, "h": 1, "config": { "tool": "codex" } },
+  { "id": "clock", "kind": "clock", "x": 5, "y": 3, "w": 1, "h": 1, "config": { "seconds": false } }
+ ]
+}

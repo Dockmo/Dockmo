@@ -1,0 +1,53 @@
+# OS files
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+*.textClipping
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Secrets: keys, certificates, env files
+.env
+.env.*
+*.pem
+*.key
+*.crt
+*.cer
+*.pfx
+*.p12
+*.keystore
+*.jks
+id_rsa*
+id_ed25519*
+secrets/
+secrets.toml
+*.p8
+.netrc
+.npmrc
+
+# Logs and local data
+# Real screenshots can show names, addresses and drives; the scan can't read pictures
+screenshots-local/
+*.log
+*.sqlite
+*.db
+
+# Build output
+/target/
+web/node_modules/
+web/dist/
+web/qa/out/
+web/qa/dist/
+
+# Private planning notes (kept outside this repo)
+/private/
+PROJECT_PLAN*
+DECISIONS*
+BRIEF*
+ROADMAP*

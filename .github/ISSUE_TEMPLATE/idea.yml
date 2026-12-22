@@ -1,0 +1,10 @@
+name: Idea
+description: Suggest a widget or feature
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do with Dockmo?
+    validations:
+      required: true

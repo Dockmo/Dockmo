@@ -1,0 +1,1 @@
+{ "id": "probe", "name": "Sandbox probe", "version": "1", "widgets": [{ "id": "main", "name": "Probe", "entry": "probe.html" }], "topics": ["cpu"], "events": ["press"] }

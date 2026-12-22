@@ -1,0 +1,21 @@
+{
+ "id": "meet",
+ "name": "Meetings",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "mic", "kind": "mic", "x": 0, "y": 0, "w": 2, "h": 2, "config": {"ptt": true} },
+  { "id": "audio", "kind": "audio_devices", "x": 2, "y": 0, "w": 2, "h": 2, "config": {} },
+  { "id": "world", "kind": "world_clock", "x": 4, "y": 0, "w": 2, "h": 2, "config": {"zones": ["America/New_York", "Europe/London", "Asia/Tokyo", "Australia/Sydney"]} },
+  { "id": "clock", "kind": "clock", "x": 0, "y": 2, "w": 2, "h": 1, "config": {"seconds": false} },
+  { "id": "timer", "kind": "timer", "x": 2, "y": 2, "w": 2, "h": 1, "config": {"minutes": 30} },
+  { "id": "micmute", "kind": "shortcut", "x": 4, "y": 2, "w": 1, "h": 1, "config": {"label": "Mic on/off", "icon": "mic", "action": {"type": "keys", "keys": "mod+d"}} },
+  { "id": "cam", "kind": "shortcut", "x": 5, "y": 2, "w": 1, "h": 1, "config": {"label": "Camera", "icon": "app", "action": {"type": "keys", "keys": "mod+e"}} },
+  { "id": "hand", "kind": "shortcut", "x": 0, "y": 3, "w": 1, "h": 1, "config": {"label": "Raise hand", "icon": "star", "action": {"type": "keys", "keys": "ctrl+alt+h"}} },
+  { "id": "chat", "kind": "shortcut", "x": 1, "y": 3, "w": 1, "h": 1, "config": {"label": "Chat", "icon": "mail", "action": {"type": "keys", "keys": "ctrl+alt+c"}} },
+  { "id": "caps", "kind": "shortcut", "x": 2, "y": 3, "w": 1, "h": 1, "config": {"label": "Captions", "icon": "list", "action": {"type": "keys", "keys": "c"}} },
+  { "id": "vdown", "kind": "shortcut", "x": 3, "y": 3, "w": 1, "h": 1, "config": {"label": "Volume -", "icon": "volume", "action": {"type": "volume", "cmd": "down"}} },
+  { "id": "vup", "kind": "shortcut", "x": 4, "y": 3, "w": 1, "h": 1, "config": {"label": "Volume +", "icon": "volume", "action": {"type": "volume", "cmd": "up"}} },
+  { "id": "mute", "kind": "shortcut", "x": 5, "y": 3, "w": 1, "h": 1, "config": {"label": "Mute", "icon": "mute", "action": {"type": "volume", "cmd": "mute"}} }
+ ]
+}

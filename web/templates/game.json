@@ -1,0 +1,20 @@
+{
+ "id": "game",
+ "name": "Game",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "cpu", "kind": "cpu", "x": 0, "y": 0, "w": 1, "h": 1, "config": {"style": "gauge"} },
+  { "id": "gpu", "kind": "gpu", "x": 1, "y": 0, "w": 1, "h": 1, "config": {} },
+  { "id": "ram", "kind": "ram", "x": 2, "y": 0, "w": 1, "h": 1, "config": {"style": "gauge"} },
+  { "id": "ping", "kind": "ping", "x": 3, "y": 0, "w": 1, "h": 1, "config": {} },
+  { "id": "net", "kind": "network", "x": 4, "y": 0, "w": 2, "h": 1, "config": {"style": "chart"} },
+  { "id": "mic", "kind": "mic", "x": 0, "y": 1, "w": 2, "h": 2, "config": {"ptt": true} },
+  { "id": "mixer", "kind": "mixer", "x": 2, "y": 1, "w": 4, "h": 2, "config": {} },
+  { "id": "media", "kind": "media", "x": 0, "y": 3, "w": 2, "h": 1, "config": {} },
+  { "id": "shot", "kind": "shortcut", "x": 2, "y": 3, "w": 1, "h": 1, "config": {"label": "Screenshot", "icon": "app", "action": {"type": "keys", "keys": "f12"}} },
+  { "id": "clip", "kind": "shortcut", "x": 3, "y": 3, "w": 1, "h": 1, "config": {"label": "Record clip", "icon": "bolt", "action": {"type": "keys", "keys": "alt+f9"}} },
+  { "id": "overlay", "kind": "shortcut", "x": 4, "y": 3, "w": 1, "h": 1, "config": {"label": "Overlay", "icon": "list", "action": {"type": "keys", "keys": "shift+tab"}} },
+  { "id": "mute", "kind": "shortcut", "x": 5, "y": 3, "w": 1, "h": 1, "config": {"label": "Mute", "icon": "mute", "action": {"type": "volume", "cmd": "mute"}} }
+ ]
+}

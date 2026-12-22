@@ -1,0 +1,27 @@
+{
+ "id": "edit",
+ "name": "Edit",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "play", "kind": "shortcut", "x": 0, "y": 0, "w": 1, "h": 1, "config": {"label": "Play/Stop", "icon": "play", "action": {"type": "keys", "keys": "space"}} },
+  { "id": "rew", "kind": "shortcut", "x": 1, "y": 0, "w": 1, "h": 1, "config": {"label": "Rewind", "icon": "left", "action": {"type": "keys", "keys": "j"}} },
+  { "id": "pause", "kind": "shortcut", "x": 2, "y": 0, "w": 1, "h": 1, "config": {"label": "Pause", "icon": "pause", "action": {"type": "keys", "keys": "k"}} },
+  { "id": "fwd", "kind": "shortcut", "x": 3, "y": 0, "w": 1, "h": 1, "config": {"label": "Forward", "icon": "right", "action": {"type": "keys", "keys": "l"}} },
+  { "id": "markin", "kind": "shortcut", "x": 4, "y": 0, "w": 1, "h": 1, "config": {"label": "Mark in", "icon": "left", "action": {"type": "keys", "keys": "i"}} },
+  { "id": "markout", "kind": "shortcut", "x": 5, "y": 0, "w": 1, "h": 1, "config": {"label": "Mark out", "icon": "right", "action": {"type": "keys", "keys": "o"}} },
+  { "id": "blade", "kind": "shortcut", "x": 0, "y": 1, "w": 1, "h": 1, "config": {"label": "Cut", "icon": "close", "action": {"type": "keys", "keys": "mod+k"}} },
+  { "id": "ripple", "kind": "shortcut", "x": 1, "y": 1, "w": 1, "h": 1, "config": {"label": "Ripple del", "icon": "close", "action": {"type": "keys", "keys": "shift+delete"}} },
+  { "id": "undo", "kind": "shortcut", "x": 2, "y": 1, "w": 1, "h": 1, "config": {"label": "Undo", "icon": "undo", "action": {"type": "keys", "keys": "mod+z"}} },
+  { "id": "redo", "kind": "shortcut", "x": 3, "y": 1, "w": 1, "h": 1, "config": {"label": "Redo", "icon": "redo", "action": {"type": "keys", "keys": "mod+shift+z"}} },
+  { "id": "zin", "kind": "shortcut", "x": 4, "y": 1, "w": 1, "h": 1, "config": {"label": "Zoom in", "icon": "plus", "action": {"type": "keys", "keys": "="}} },
+  { "id": "zout", "kind": "shortcut", "x": 5, "y": 1, "w": 1, "h": 1, "config": {"label": "Zoom out", "icon": "close", "action": {"type": "keys", "keys": "-"}} },
+  { "id": "save", "kind": "shortcut", "x": 0, "y": 2, "w": 1, "h": 1, "config": {"label": "Save", "icon": "save", "action": {"type": "keys", "keys": "mod+s"}} },
+  { "id": "export", "kind": "shortcut", "x": 1, "y": 2, "w": 1, "h": 1, "config": {"label": "Export", "icon": "bolt", "action": {"type": "keys", "keys": "mod+m"}} },
+  { "id": "marker", "kind": "shortcut", "x": 0, "y": 3, "w": 1, "h": 1, "config": {"label": "Add marker", "icon": "star", "action": {"type": "keys", "keys": "m"}} },
+  { "id": "nextedit", "kind": "shortcut", "x": 1, "y": 3, "w": 1, "h": 1, "config": {"label": "Next edit", "icon": "right", "action": {"type": "keys", "keys": "down"}} },
+  { "id": "gpu", "kind": "gpu", "x": 2, "y": 2, "w": 2, "h": 2, "config": {} },
+  { "id": "vol", "kind": "volume", "x": 4, "y": 2, "w": 2, "h": 1, "config": {} },
+  { "id": "timer", "kind": "timer", "x": 4, "y": 3, "w": 2, "h": 1, "config": {"minutes": 10} }
+ ]
+}

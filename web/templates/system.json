@@ -1,0 +1,79 @@
+{
+ "id": "system",
+ "name": "System",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  {
+   "id": "cpu",
+   "kind": "cpu",
+   "x": 0,
+   "y": 0,
+   "w": 2,
+   "h": 2,
+   "config": {
+    "style": "chart"
+   }
+  },
+  {
+   "id": "ram",
+   "kind": "ram",
+   "x": 2,
+   "y": 0,
+   "w": 2,
+   "h": 2,
+   "config": {
+    "style": "gauge"
+   }
+  },
+  {
+   "id": "gpu",
+   "kind": "gpu",
+   "x": 4,
+   "y": 0,
+   "w": 2,
+   "h": 2,
+   "config": {
+    "style": "gauge"
+   }
+  },
+  {
+   "id": "net",
+   "kind": "network",
+   "x": 0,
+   "y": 2,
+   "w": 3,
+   "h": 1,
+   "config": {
+    "style": "chart"
+   }
+  },
+  {
+   "id": "ping",
+   "kind": "ping",
+   "x": 3,
+   "y": 2,
+   "w": 1,
+   "h": 1,
+   "config": {}
+  },
+  {
+   "id": "disk",
+   "kind": "disk",
+   "x": 4,
+   "y": 2,
+   "w": 2,
+   "h": 2,
+   "config": {}
+  },
+  {
+   "id": "sys",
+   "kind": "system",
+   "x": 0,
+   "y": 3,
+   "w": 4,
+   "h": 1,
+   "config": {}
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "id": "studio",
+ "name": "Studio",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "mixer", "kind": "mixer", "x": 0, "y": 0, "w": 4, "h": 2, "config": {} },
+  { "id": "audio", "kind": "audio_devices", "x": 4, "y": 0, "w": 2, "h": 2, "config": {} },
+  { "id": "play", "kind": "shortcut", "x": 0, "y": 2, "w": 1, "h": 1, "config": {"label": "Play", "icon": "play", "action": {"type": "keys", "keys": "space"}} },
+  { "id": "rec", "kind": "shortcut", "x": 1, "y": 2, "w": 1, "h": 1, "config": {"label": "Record", "icon": "mic", "action": {"type": "keys", "keys": "r"}} },
+  { "id": "loop", "kind": "shortcut", "x": 2, "y": 2, "w": 1, "h": 1, "config": {"label": "Loop", "icon": "refresh", "action": {"type": "keys", "keys": "l"}} },
+  { "id": "metro", "kind": "shortcut", "x": 3, "y": 2, "w": 1, "h": 1, "config": {"label": "Metronome", "icon": "timer", "action": {"type": "keys", "keys": "c"}} },
+  { "id": "undo", "kind": "shortcut", "x": 4, "y": 2, "w": 1, "h": 1, "config": {"label": "Undo", "icon": "undo", "action": {"type": "keys", "keys": "mod+z"}} },
+  { "id": "redo", "kind": "shortcut", "x": 0, "y": 3, "w": 1, "h": 1, "config": {"label": "Redo", "icon": "redo", "action": {"type": "keys", "keys": "mod+shift+z"}} },
+  { "id": "save", "kind": "shortcut", "x": 1, "y": 3, "w": 1, "h": 1, "config": {"label": "Save", "icon": "save", "action": {"type": "keys", "keys": "mod+s"}} },
+  { "id": "home", "kind": "shortcut", "x": 2, "y": 3, "w": 1, "h": 1, "config": {"label": "Back home", "icon": "home", "action": {"type": "keys", "keys": "home"}} },
+  { "id": "prev", "kind": "shortcut", "x": 3, "y": 3, "w": 1, "h": 1, "config": {"label": "Prev marker", "icon": "left", "action": {"type": "keys", "keys": "left"}} },
+  { "id": "next", "kind": "shortcut", "x": 4, "y": 3, "w": 1, "h": 1, "config": {"label": "Next marker", "icon": "right", "action": {"type": "keys", "keys": "right"}} },
+  { "id": "cpu", "kind": "cpu", "x": 5, "y": 2, "w": 1, "h": 2, "config": {"style": "gauge"} }
+ ]
+}

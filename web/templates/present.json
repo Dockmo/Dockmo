@@ -1,0 +1,20 @@
+{
+ "id": "present",
+ "name": "Present",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "pad", "kind": "trackpad", "x": 0, "y": 0, "w": 4, "h": 2, "config": {"speed": 1, "natural_scroll": false, "buttons": true} },
+  { "id": "clock", "kind": "clock", "x": 4, "y": 0, "w": 2, "h": 1, "config": {"seconds": false} },
+  { "id": "stopwatch", "kind": "stopwatch", "x": 4, "y": 1, "w": 2, "h": 1, "config": {} },
+  { "id": "timer", "kind": "timer", "x": 0, "y": 2, "w": 2, "h": 1, "config": {"minutes": 20} },
+  { "id": "next", "kind": "shortcut", "x": 2, "y": 2, "w": 1, "h": 1, "config": {"label": "Next", "icon": "right", "action": {"type": "keys", "keys": "right"}} },
+  { "id": "prev", "kind": "shortcut", "x": 3, "y": 2, "w": 1, "h": 1, "config": {"label": "Previous", "icon": "left", "action": {"type": "keys", "keys": "left"}} },
+  { "id": "start", "kind": "shortcut", "x": 4, "y": 2, "w": 1, "h": 1, "config": {"label": "Start", "icon": "play", "action": {"type": "keys", "keys": "f5"}} },
+  { "id": "end", "kind": "shortcut", "x": 5, "y": 2, "w": 1, "h": 1, "config": {"label": "End", "icon": "close", "action": {"type": "keys", "keys": "esc"}} },
+  { "id": "black", "kind": "shortcut", "x": 0, "y": 3, "w": 1, "h": 1, "config": {"label": "Black screen", "icon": "moon", "action": {"type": "keys", "keys": "b"}} },
+  { "id": "first", "kind": "shortcut", "x": 1, "y": 3, "w": 1, "h": 1, "config": {"label": "First", "icon": "home", "action": {"type": "keys", "keys": "home"}} },
+  { "id": "last", "kind": "shortcut", "x": 2, "y": 3, "w": 1, "h": 1, "config": {"label": "Last", "icon": "right", "action": {"type": "keys", "keys": "end"}} },
+  { "id": "note", "kind": "text", "x": 3, "y": 3, "w": 3, "h": 1, "config": {"text": "Presenting", "size": "normal", "align": "center"} }
+ ]
+}

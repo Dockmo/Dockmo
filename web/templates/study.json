@@ -1,0 +1,18 @@
+{
+ "id": "study",
+ "name": "Study",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "pomo", "kind": "pomodoro", "x": 0, "y": 0, "w": 2, "h": 2, "config": {"focus_min": 25, "break_min": 5} },
+  { "id": "timer", "kind": "timer", "x": 2, "y": 0, "w": 2, "h": 1, "config": {"minutes": 45} },
+  { "id": "clock", "kind": "clock", "x": 4, "y": 0, "w": 2, "h": 1, "config": {"seconds": false} },
+  { "id": "notes", "kind": "dictation", "x": 2, "y": 1, "w": 4, "h": 2, "config": {"label": "Notes"} },
+  { "id": "title", "kind": "text", "x": 0, "y": 2, "w": 2, "h": 1, "config": {"text": "Study", "size": "large", "align": "center"} },
+  { "id": "media", "kind": "media", "x": 0, "y": 3, "w": 2, "h": 1, "config": {} },
+  { "id": "copy", "kind": "shortcut", "x": 2, "y": 3, "w": 1, "h": 1, "config": {"label": "Copy", "icon": "copy", "action": {"type": "keys", "keys": "mod+c"}} },
+  { "id": "paste", "kind": "shortcut", "x": 3, "y": 3, "w": 1, "h": 1, "config": {"label": "Paste", "icon": "paste", "action": {"type": "keys", "keys": "mod+v"}} },
+  { "id": "search", "kind": "shortcut", "x": 4, "y": 3, "w": 1, "h": 1, "config": {"label": "Search", "icon": "search", "action": {"type": "keys", "keys": "mod+f"}} },
+  { "id": "save", "kind": "shortcut", "x": 5, "y": 3, "w": 1, "h": 1, "config": {"label": "Save", "icon": "save", "action": {"type": "keys", "keys": "mod+s"}} }
+ ]
+}

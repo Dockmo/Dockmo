@@ -1,0 +1,12 @@
+{
+  "id": "hello",
+  "name": "Hello",
+  "version": "1.0.0",
+  "author": "Dockmo",
+  "description": "Example add-on: shows a pushed message and CPU use, and sends a button press to its PC program.",
+  "widgets": [
+    { "id": "main", "name": "Hello", "entry": "widget.html", "w": 2, "h": 2 }
+  ],
+  "topics": ["cpu"],
+  "events": ["press"]
+}

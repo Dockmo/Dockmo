@@ -1,0 +1,55 @@
+{
+ "id": "focus",
+ "name": "Focus",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  {
+   "id": "pomo",
+   "kind": "pomodoro",
+   "x": 0,
+   "y": 0,
+   "w": 3,
+   "h": 3,
+   "config": {
+    "focus_min": 25,
+    "break_min": 5
+   }
+  },
+  {
+   "id": "breathe",
+   "kind": "breathing",
+   "x": 3,
+   "y": 0,
+   "w": 3,
+   "h": 3,
+   "config": {
+    "pattern": "calm"
+   }
+  },
+  {
+   "id": "count",
+   "kind": "counter",
+   "x": 0,
+   "y": 3,
+   "w": 2,
+   "h": 1,
+   "config": {
+    "label": "Water",
+    "step": 1,
+    "goal": 8
+   }
+  },
+  {
+   "id": "quote",
+   "kind": "quotes",
+   "x": 2,
+   "y": 3,
+   "w": 4,
+   "h": 1,
+   "config": {
+    "interval_s": 60
+   }
+  }
+ ]
+}

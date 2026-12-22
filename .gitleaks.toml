@@ -1,0 +1,25 @@
+# Secret and private-detail checks, run by .githooks/pre-commit and CI.
+# Built-in gitleaks rules plus a few for personal details.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "personal-email"
+description = "Personal email address (use the GitHub no-reply address)"
+regex = '''(?i)\b[a-z0-9._%+-]+@(gmail|googlemail|outlook|hotmail|live|yahoo|icloud|me|proton|protonmail)\.(com|me)\b'''
+keywords = ["@"]
+
+[[rules]]
+id = "home-folder-path"
+description = "Path that contains someone's user name"
+regex = '''(?:/Users/|/home/|(?i:C:\\{1,2}Users\\{1,2}))([A-Za-z0-9][A-Za-z0-9._-]*)'''
+secretGroup = 1
+keywords = ["/users/", "/home/", "users\\"]
+  [[rules.allowlists]]
+  # Placeholder names for tests and docs.
+  regexes = ['''^(a|b|me|you|user|sam|alex|name|example|runner|dockmo|Shared|Public)$''']
+
+[[rules]]
+id = "private-planning-file"
+description = "Plans, briefs and decision logs stay out of the public repo"
+path = '''(?i)(^|/)((project[-_ ]?)?(plan|roadmap|brief|decisions)([-_ .][^/]*)?\.(md|txt|docx?|pdf))$'''

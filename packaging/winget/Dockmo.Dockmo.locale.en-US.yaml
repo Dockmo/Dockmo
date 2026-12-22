@@ -1,0 +1,10 @@
+PackageIdentifier: Dockmo.Dockmo
+PackageVersion: VERSION
+PackageLocale: en-US
+Publisher: Dockmo
+PackageName: Dockmo
+License: MIT OR Apache-2.0
+ShortDescription: Turn a phone or tablet into a touch dock for this computer
+PackageUrl: https://github.com/dockmo/dockmo
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

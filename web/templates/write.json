@@ -1,0 +1,20 @@
+{
+ "id": "write",
+ "name": "Write",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "dictation", "kind": "dictation", "x": 0, "y": 0, "w": 4, "h": 2, "config": {"label": "Dictation"} },
+  { "id": "pomo", "kind": "pomodoro", "x": 4, "y": 0, "w": 2, "h": 2, "config": {"focus_min": 25, "break_min": 5} },
+  { "id": "bold", "kind": "shortcut", "x": 0, "y": 2, "w": 1, "h": 1, "config": {"label": "Bold", "icon": "star", "action": {"type": "keys", "keys": "mod+b"}} },
+  { "id": "italic", "kind": "shortcut", "x": 1, "y": 2, "w": 1, "h": 1, "config": {"label": "Italic", "icon": "star", "action": {"type": "keys", "keys": "mod+i"}} },
+  { "id": "undo", "kind": "shortcut", "x": 2, "y": 2, "w": 1, "h": 1, "config": {"label": "Undo", "icon": "undo", "action": {"type": "keys", "keys": "mod+z"}} },
+  { "id": "redo", "kind": "shortcut", "x": 3, "y": 2, "w": 1, "h": 1, "config": {"label": "Redo", "icon": "redo", "action": {"type": "keys", "keys": "mod+shift+z"}} },
+  { "id": "save", "kind": "shortcut", "x": 0, "y": 3, "w": 1, "h": 1, "config": {"label": "Save", "icon": "save", "action": {"type": "keys", "keys": "mod+s"}} },
+  { "id": "find", "kind": "shortcut", "x": 1, "y": 3, "w": 1, "h": 1, "config": {"label": "Find", "icon": "search", "action": {"type": "keys", "keys": "mod+f"}} },
+  { "id": "copy", "kind": "shortcut", "x": 2, "y": 3, "w": 1, "h": 1, "config": {"label": "Copy", "icon": "copy", "action": {"type": "keys", "keys": "mod+c"}} },
+  { "id": "paste", "kind": "shortcut", "x": 3, "y": 3, "w": 1, "h": 1, "config": {"label": "Paste", "icon": "paste", "action": {"type": "keys", "keys": "mod+v"}} },
+  { "id": "stopwatch", "kind": "stopwatch", "x": 4, "y": 2, "w": 2, "h": 1, "config": {} },
+  { "id": "clock", "kind": "clock", "x": 4, "y": 3, "w": 2, "h": 1, "config": {"seconds": false} }
+ ]
+}

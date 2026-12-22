@@ -1,0 +1,17 @@
+[
+ { "id": "everyday", "icon": "home", "pages": ["home", "system", "shortcuts", "music"] },
+ { "id": "developer", "icon": "terminal", "pages": ["dev", "system", "control", "music"] },
+ { "id": "coder", "icon": "code", "pages": ["code", "focus", "shortcuts", "music"] },
+ { "id": "vibecoder", "icon": "spark", "pages": ["vibe", "ai", "focus", "music"] },
+ { "id": "designer", "icon": "shapes", "pages": ["design", "shortcuts", "focus", "music"] },
+ { "id": "video_editor", "icon": "film", "pages": ["edit", "control", "system"] },
+ { "id": "streamer", "icon": "camera", "pages": ["stream", "control", "system", "music"] },
+ { "id": "gamer", "icon": "game", "pages": ["game", "control", "music"] },
+ { "id": "music_producer", "icon": "music", "pages": ["studio", "control", "system"] },
+ { "id": "student", "icon": "book", "pages": ["study", "focus", "music", "nightstand"] },
+ { "id": "writer", "icon": "pen", "pages": ["write", "focus", "music"] },
+ { "id": "remote_worker", "icon": "users", "pages": ["meet", "home", "focus", "music"] },
+ { "id": "presenter", "icon": "slides", "pages": ["present", "meet", "shortcuts"] },
+ { "id": "nightstand", "icon": "moon", "pages": ["nightstand", "music", "home"] },
+ { "id": "custom", "icon": "plus", "pages": [] }
+]

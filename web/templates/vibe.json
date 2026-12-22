@@ -1,0 +1,15 @@
+{
+ "id": "vibe",
+ "name": "Vibe",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "prompts", "kind": "ai_prompts", "x": 0, "y": 0, "w": 3, "h": 2, "config": {} },
+  { "id": "dictation", "kind": "dictation", "x": 3, "y": 0, "w": 3, "h": 2, "config": {"label": "Dictation"} },
+  { "id": "sessions", "kind": "ai_sessions", "x": 0, "y": 2, "w": 3, "h": 2, "config": {} },
+  { "id": "q_claude", "kind": "ai_usage", "x": 3, "y": 2, "w": 1, "h": 1, "config": {"tool": "claude"} },
+  { "id": "q_codex", "kind": "ai_usage", "x": 4, "y": 2, "w": 1, "h": 1, "config": {"tool": "codex"} },
+  { "id": "play", "kind": "shortcut", "x": 5, "y": 2, "w": 1, "h": 1, "config": {"label": "Play/Pause", "icon": "play", "action": {"type": "media", "cmd": "play_pause"}} },
+  { "id": "media", "kind": "media", "x": 3, "y": 3, "w": 3, "h": 1, "config": {} }
+ ]
+}

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Stops a commit that contains a secret or private detail.
+# Turn on once per clone: git config core.hooksPath .githooks
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Commit stopped: gitleaks is not installed, so secrets can't be checked." >&2
+  echo "Install it (macOS: brew install gitleaks, Windows: winget install gitleaks)" >&2
+  echo "or see https://github.com/gitleaks/gitleaks" >&2
+  exit 1
+fi
+# The scan skips pictures, so private folders are blocked by name.
+if git diff --cached --name-only --diff-filter=d | grep -E '(^|/)(private|screenshots-local)/'; then
+  echo "Commit stopped: the files above are in a private folder." >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner -v

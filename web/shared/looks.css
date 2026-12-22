@@ -1,0 +1,221 @@
+/* Dockmo styles ("looks"). Loaded after each app's style.css, so these rules
+   win over the classic theme. A look sets data-look on <html>; the resolved
+   light/dark/black scheme is data-scheme (see shared/look.ts).
+
+   Every look must:
+   - read well with blur off: --card is the solid fallback for --glass,
+   - keep body text at 4.5:1 or better on --card and --bg,
+   - use only the fonts bundled in shared/fonts (no network). */
+
+@font-face { font-family: "Inter"; src: url("./fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("./fonts/dm-sans-var.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("./fonts/fraunces-300.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("./fonts/fraunces-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("./fonts/plex-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("./fonts/plex-sans-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("./fonts/plex-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("./fonts/plex-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+/* ================= shared hooks for all non-classic looks ================= */
+:root[data-look]:not([data-look="classic"]) body { font-family: var(--font); }
+:root[data-look]:not([data-look="classic"]) .btn,
+:root[data-look]:not([data-look="classic"]) .shortcut,
+:root[data-look]:not([data-look="classic"]) select,
+:root[data-look]:not([data-look="classic"]) input { font-family: var(--font); }
+:root[data-look]:not([data-look="classic"]) .clock-time,
+:root[data-look]:not([data-look="classic"]) .timer-time,
+:root[data-look]:not([data-look="classic"]) .gauge-text strong,
+:root[data-look]:not([data-look="classic"]) .stat-value,
+:root[data-look]:not([data-look="classic"]) .vol-num,
+:root[data-look]:not([data-look="classic"]) .checkcode {
+  font-family: var(--font-num);
+  font-weight: var(--num-weight);
+  letter-spacing: var(--num-track, 0);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-look]:not([data-look="classic"]) .clock-time { font-weight: var(--clock-weight); letter-spacing: var(--clock-track, -0.02em); }
+:root[data-look]:not([data-look="classic"]) .gauge .fill,
+:root[data-look]:not([data-look="classic"]) .gauge .track { stroke-width: var(--gauge-w); stroke-linecap: var(--gauge-cap); }
+:root[data-look]:not([data-look="classic"]) .gauge .track { stroke: var(--track); }
+:root[data-look]:not([data-look="classic"]) .gauge .fill.warm { stroke: var(--warn); }
+:root[data-look]:not([data-look="classic"]) .cell,
+:root[data-look]:not([data-look="classic"]) .shortcut,
+:root[data-look]:not([data-look="classic"]) .hold { border-radius: var(--radius); }
+:root[data-look]:not([data-look="classic"]) .btn { border-radius: var(--btn-r); }
+:root[data-look]:not([data-look="classic"]) .btn.round { border-radius: 50%; }
+:root[data-look]:not([data-look="classic"]) .card,
+:root[data-look]:not([data-look="classic"]) .inspector { border-radius: var(--card-r); }
+:root[data-look]:not([data-look="classic"]) .bar,
+:root[data-look]:not([data-look="classic"]) .meter { background: var(--track); }
+:root[data-look]:not([data-look="classic"]) .shortcut.wait { box-shadow: inset 0 0 0 3px var(--warn); }
+:root[data-look]:not([data-look="classic"]) .media-title { font-weight: 600; letter-spacing: -0.01em; }
+:root[data-look]:not([data-look="classic"]) h1,
+:root[data-look]:not([data-look="classic"]) h2 { font-weight: 600; letter-spacing: -0.015em; }
+
+/* ============================== HAZE ==============================
+   Frosted glass, done quietly. Smoked panes over a soft, colourless
+   room light. One warm apricot accent. Inter. */
+:root[data-look="haze"] {
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-num: "Inter", system-ui, sans-serif;
+  --num-weight: 500; --clock-weight: 200; --clock-track: -0.04em;
+  --radius: 26px; --btn-r: 16px; --card-r: 24px;
+  --gauge-w: 7; --gauge-cap: round;
+  --blur: 30px;
+}
+:root[data-look="haze"][data-scheme="dark"] {
+  --bg: #141518; --fg: #f4f2ef; --muted: #a6a4a0; --card: #222327; --line: #34353a; --track: rgba(255,255,255,0.10);
+  --accent: #ffb070; --accent-fg: #2a1606; --danger: #ff7a6b; --ok: #8fd6a8; --warn: #f2c66d;
+  --glass: rgba(255,255,255,0.075); --glass-hi: rgba(255,255,255,0.16); --glass-line: rgba(255,255,255,0.11);
+  --glass-shadow: 0 1px 2px rgba(0,0,0,0.25), 0 12px 32px rgba(0,0,0,0.28);
+  /* a window's light falling across a dark desk: shapes, no hue */
+  --aurora: radial-gradient(38% 55% at 18% 18%, rgba(255,240,224,0.13), transparent 72%),
+    radial-gradient(30% 45% at 84% 80%, rgba(214,222,230,0.09), transparent 70%),
+    linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.035) 48%, transparent 60%);
+  color-scheme: dark;
+}
+:root[data-look="haze"][data-scheme="black"] {
+  --bg: #000; --fg: #f2f0ed; --muted: #9c9a96; --card: #111113; --line: #222226; --track: rgba(255,255,255,0.09);
+  --accent: #ffb070; --accent-fg: #2a1606; --danger: #ff7a6b; --ok: #8fd6a8; --warn: #f2c66d;
+  --glass: rgba(255,255,255,0.05); --glass-hi: rgba(255,255,255,0.08); --glass-line: rgba(255,255,255,0.08);
+  --glass-shadow: none; --aurora: none; color-scheme: dark;
+}
+:root[data-look="haze"][data-scheme="light"] {
+  --bg: #e9e7e3; --fg: #1b1a19; --muted: #5c5955; --card: #f7f6f4; --line: #d3d0cb; --track: rgba(0,0,0,0.08);
+  --accent: #b4561a; --accent-fg: #fff; --danger: #b32e24; --ok: #2f7d4f; --warn: #855800;
+  --glass: rgba(255,255,255,0.55); --glass-hi: rgba(255,255,255,0.95); --glass-line: rgba(255,255,255,0.7);
+  --glass-shadow: 0 1px 2px rgba(60,50,40,0.06), 0 12px 30px rgba(60,50,40,0.10);
+  --aurora: radial-gradient(40% 55% at 16% 14%, rgba(255,255,255,0.9), transparent 72%),
+    radial-gradient(34% 50% at 86% 84%, rgba(255,214,182,0.35), transparent 70%),
+    linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.4) 48%, transparent 60%);
+  color-scheme: light;
+}
+:root[data-look="haze"] .shortcut svg { opacity: 0.92; }
+:root[data-look="haze"] .gauge-text span { letter-spacing: 0.02em; }
+:root[data-look]:not([data-look="classic"]) .gauge-text small { font-size: clamp(0.5rem, 6.6cqmin, 0.66rem); }
+
+/* ============================ INSTRUMENT ============================
+   A lab instrument on the desk. Matte panels, hairlines, mono read-outs,
+   one signal-orange accent. No blur at all: fast on any phone. */
+:root[data-look="instrument"] {
+  --font: "IBM Plex Sans", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --num-weight: 500; --clock-weight: 400; --clock-track: -0.05em; --num-track: -0.02em;
+  --radius: 8px; --btn-r: 6px; --card-r: 8px;
+  --gauge-w: 5; --gauge-cap: butt;
+  --fill: var(--card) !important; --bf: none !important; --glass-hi: transparent !important; --glass-shadow: none !important;
+}
+:root[data-look="instrument"][data-scheme="dark"] {
+  --bg: #0f0f0f; --fg: #ecebe6; --muted: #96958f; --card: #191919; --line: #2c2c2b; --track: #2c2c2b;
+  --accent: #ff5f1f; --accent-fg: #160700; --danger: #ff5f57; --ok: #7ccf8a; --warn: #e8c547;
+  --glass-line: #2c2c2b;
+  --aurora: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 1.2px) 0 0 / 18px 18px;
+  color-scheme: dark;
+}
+:root[data-look="instrument"][data-scheme="black"] {
+  --bg: #000; --fg: #e8e7e2; --muted: #898883; --card: #0b0b0b; --line: #1f1f1e; --track: #262625;
+  --accent: #ff5f1f; --accent-fg: #160700; --danger: #ff5f57; --ok: #7ccf8a; --warn: #e8c547;
+  --glass-line: #1f1f1e; --aurora: none; color-scheme: dark;
+}
+:root[data-look="instrument"][data-scheme="light"] {
+  --bg: #edece7; --fg: #131313; --muted: #5d5c57; --card: #f8f7f3; --line: #d4d2cb; --track: #dedcd5;
+  --accent: #c43a00; --accent-fg: #fff; --danger: #c8302a; --ok: #2c7a3c; --warn: #7f5d00;
+  --glass-line: #d4d2cb;
+  --aurora: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.07) 1px, transparent 1.2px) 0 0 / 18px 18px;
+  color-scheme: light;
+}
+/* the dot grid tiles (the classic theme paints its backdrop once) */
+:root[data-look="instrument"], :root[data-look="instrument"] body { background: var(--aurora), var(--bg); }
+:root[data-look="instrument"][data-scheme="black"], :root[data-look="instrument"][data-scheme="black"] body { background: var(--bg); }
+/* labels read like panel legends */
+:root[data-look="instrument"] .gauge-text span,
+:root[data-look="instrument"] .stat-label,
+:root[data-look="instrument"] .label,
+:root[data-look="instrument"] .clock-date,
+:root[data-look="instrument"] .sc-label,
+:root[data-look="instrument"] .tab,
+:root[data-look="instrument"] .badge {
+  font-family: var(--font-num); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem;
+}
+:root[data-look="instrument"] .gauge-text small { font-family: var(--font-num); font-size: clamp(0.5rem, 6.8cqmin, 0.68rem); }
+:root[data-look="instrument"] .gauge-text span { font-size: clamp(0.5rem, 8cqmin, 0.72rem); }
+/* shortcut keys: legend bottom-left, glyph top-left, like a hardware key */
+:root[data-look="instrument"] .shortcut { align-items: flex-start; justify-content: space-between; padding: 12px 14px; text-align: left; }
+:root[data-look="instrument"] .shortcut .sc-label { text-align: left; color: var(--muted); }
+:root[data-look="instrument"] .sc-label { font-size: clamp(0.55rem, calc((100cqi - 12px) / 9), 0.72rem); }
+:root[data-look="instrument"] .shortcut:active { background: var(--accent); color: var(--accent-fg); filter: none; }
+:root[data-look="instrument"] .shortcut:active .sc-label { color: inherit; }
+:root[data-look="instrument"] .media-title { font-weight: 600; letter-spacing: -0.02em; }
+:root[data-look="instrument"] .btn.round { border-radius: 6px; }
+:root[data-look="instrument"] .btn.primary { box-shadow: none; }
+:root[data-look="instrument"] .dot-btn.on span { border-radius: 1px; background: var(--accent); }
+:root[data-look="instrument"] .main-tabs { border-bottom-color: var(--line); }
+:root[data-look="instrument"] .tab.on { border-color: transparent; border-bottom: 2px solid var(--accent); border-radius: 0; background: none; box-shadow: none; }
+
+/* ============================== SUNDAY ==============================
+   An evening lamp on a wooden desk. Warm espresso and oat, soft pillowy
+   shapes, a clay accent and gentle serif numerals. Light glass only. */
+:root[data-look="sunday"] {
+  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-num: "Fraunces", Georgia, "Times New Roman", serif;
+  --num-weight: 300; --clock-weight: 300; --clock-track: -0.01em;
+  --radius: 30px; --btn-r: 999px; --card-r: 28px;
+  --gauge-w: 10; --gauge-cap: round;
+  --blur: 16px;
+}
+:root[data-look="sunday"][data-scheme="dark"] {
+  --bg: #1a1714; --fg: #f2eadf; --muted: #ab9f90; --card: #25211d; --line: #383229; --track: rgba(242,234,223,0.09);
+  --accent: #e8906a; --accent-fg: #2b140a; --danger: #ef7d6e; --ok: #a5c39c; --warn: #e6c07a;
+  --glass: rgba(255,240,226,0.055); --glass-hi: rgba(255,240,226,0.10); --glass-line: rgba(255,240,226,0.08);
+  --glass-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  /* one lamp in the corner */
+  --aurora: radial-gradient(50% 60% at 100% 0%, rgba(232,144,106,0.12), transparent 70%),
+    radial-gradient(45% 50% at 0% 100%, rgba(165,195,156,0.06), transparent 70%);
+  color-scheme: dark;
+}
+:root[data-look="sunday"][data-scheme="black"] {
+  --bg: #000; --fg: #efe6da; --muted: #a39788; --card: #13100e; --line: #29231d; --track: rgba(242,234,223,0.08);
+  --accent: #e8906a; --accent-fg: #2b140a; --danger: #ef7d6e; --ok: #a5c39c; --warn: #e6c07a;
+  --glass: rgba(255,240,226,0.04); --glass-hi: rgba(255,240,226,0.06); --glass-line: rgba(255,240,226,0.07);
+  --glass-shadow: none; --aurora: none; color-scheme: dark;
+}
+:root[data-look="sunday"][data-scheme="light"] {
+  --bg: #f2ebe1; --fg: #2a221b; --muted: #6c5f53; --card: #fbf7f1; --line: #e0d6c8; --track: rgba(42,34,27,0.08);
+  --accent: #b45a36; --accent-fg: #fff8f0; --danger: #b8392c; --ok: #4b7a43; --warn: #7d5800;
+  --glass: rgba(255,252,247,0.62); --glass-hi: rgba(255,255,255,0.9); --glass-line: rgba(255,255,255,0.65);
+  --glass-shadow: 0 10px 28px rgba(90,60,30,0.08);
+  --aurora: radial-gradient(50% 60% at 100% 0%, rgba(232,144,106,0.16), transparent 70%),
+    radial-gradient(45% 50% at 0% 100%, rgba(165,195,156,0.16), transparent 70%);
+  color-scheme: light;
+}
+/* glyphs sit in a soft tinted disc */
+:root[data-look="sunday"] .shortcut svg {
+  width: 52px; height: 52px; padding: 12px; border-radius: 50%;
+  background: color-mix(in srgb, var(--sc-tint, var(--accent)) 16%, transparent);
+  color: var(--sc-tint, var(--accent));
+}
+:root[data-look="sunday"] .shortcut .sc-label { color: var(--fg); font-weight: 500; }
+:root[data-look="sunday"] .gauge-text span { font-weight: 500; }
+:root[data-look="sunday"] .clock-date { font-family: var(--font); letter-spacing: 0.02em; }
+:root[data-look="sunday"] .media-title { font-family: var(--font-num); font-weight: 500; letter-spacing: 0; }
+:root[data-look="sunday"] .btn.primary { box-shadow: none; }
+:root[data-look="sunday"] .dot-btn.on span { background: var(--accent); }
+
+/* ===== accessibility overrides keep winning over every look ===== */
+:root[data-look].high-contrast { --muted: var(--fg); --line: var(--fg); --glass-line: var(--fg); --track: color-mix(in srgb, var(--fg) 10%, var(--bg)); }
+:root[data-look].lite { --aurora: none; }
+@media (prefers-reduced-transparency: reduce) { :root[data-look] { --aurora: none; } }
+
+/* ===== contrast tokens: read-outs, status colours and labels on user colours =====
+   --accent-ink: the accent where it is TEXT or a thin stroke (needs 4.5:1).
+   --on-danger: text on a --danger fill. --long: second series colour in charts. */
+:root[data-look="haze"][data-scheme="light"] { --accent: #a14a12; --accent-ink: #a14a12; --on-danger: #fff; }
+:root[data-look="instrument"][data-scheme="light"] { --accent-ink: #c43a00; --on-danger: #fff; }
+:root[data-look="sunday"][data-scheme="light"] { --accent: #a8502c; --accent-ink: #a8502c; --on-danger: #fff; }
+:root[data-look="classic"][data-scheme="light"] {
+  --accent: #0b7a70; --accent-ink: #0b7a70; --accent-fg: #fff; --ok: #1b7a43; --danger: #c42b2b; --warn: #8f6200; --on-danger: #fff;
+}
+:root[data-scheme="light"] { --long: #5b3fc4; }
+:root[data-look].high-contrast[data-scheme="light"] { --on-danger: #fff; }
+:root[data-look]:not([data-look="classic"]) .shortcut[data-color] .sc-label,
+:root[data-look]:not([data-look="classic"]) .shortcut[data-color] svg { color: var(--sc-fg, inherit); }

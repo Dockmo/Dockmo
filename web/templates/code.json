@@ -1,0 +1,28 @@
+{
+ "id": "code",
+ "name": "Code",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  { "id": "palette", "kind": "shortcut", "x": 0, "y": 0, "w": 1, "h": 1, "config": {"label": "Palette", "icon": "search", "action": {"type": "keys", "keys": "mod+shift+p"}} },
+  { "id": "goto", "kind": "shortcut", "x": 1, "y": 0, "w": 1, "h": 1, "config": {"label": "Go to file", "icon": "search", "action": {"type": "keys", "keys": "mod+p"}} },
+  { "id": "find", "kind": "shortcut", "x": 2, "y": 0, "w": 1, "h": 1, "config": {"label": "Find", "icon": "search", "action": {"type": "keys", "keys": "mod+f"}} },
+  { "id": "findall", "kind": "shortcut", "x": 3, "y": 0, "w": 1, "h": 1, "config": {"label": "Find all", "icon": "search", "action": {"type": "keys", "keys": "mod+shift+f"}} },
+  { "id": "comment", "kind": "shortcut", "x": 4, "y": 0, "w": 1, "h": 1, "config": {"label": "Comment", "icon": "list", "action": {"type": "keys", "keys": "mod+/"}} },
+  { "id": "format", "kind": "shortcut", "x": 5, "y": 0, "w": 1, "h": 1, "config": {"label": "Format", "icon": "star", "action": {"type": "keys", "keys": "shift+alt+f"}} },
+  { "id": "rename", "kind": "shortcut", "x": 0, "y": 1, "w": 1, "h": 1, "config": {"label": "Rename", "icon": "refresh", "action": {"type": "keys", "keys": "f2"}} },
+  { "id": "def", "kind": "shortcut", "x": 1, "y": 1, "w": 1, "h": 1, "config": {"label": "Go to def", "icon": "right", "action": {"type": "keys", "keys": "f12"}} },
+  { "id": "back", "kind": "shortcut", "x": 2, "y": 1, "w": 1, "h": 1, "config": {"label": "Back", "icon": "left", "action": {"type": "keys", "keys": "alt+left"}} },
+  { "id": "save", "kind": "shortcut", "x": 3, "y": 1, "w": 1, "h": 1, "config": {"label": "Save", "icon": "save", "action": {"type": "keys", "keys": "mod+s"}} },
+  { "id": "undo", "kind": "shortcut", "x": 4, "y": 1, "w": 1, "h": 1, "config": {"label": "Undo", "icon": "undo", "action": {"type": "keys", "keys": "mod+z"}} },
+  { "id": "redo", "kind": "shortcut", "x": 5, "y": 1, "w": 1, "h": 1, "config": {"label": "Redo", "icon": "redo", "action": {"type": "keys", "keys": "mod+shift+z"}} },
+  { "id": "term", "kind": "shortcut", "x": 0, "y": 2, "w": 1, "h": 1, "config": {"label": "Terminal", "icon": "terminal", "action": {"type": "keys", "keys": "mod+`"}} },
+  { "id": "sidebar", "kind": "shortcut", "x": 1, "y": 2, "w": 1, "h": 1, "config": {"label": "Sidebar", "icon": "list", "action": {"type": "keys", "keys": "mod+b"}} },
+  { "id": "split", "kind": "shortcut", "x": 2, "y": 2, "w": 1, "h": 1, "config": {"label": "Split", "icon": "plus", "action": {"type": "keys", "keys": "mod+\\"}} },
+  { "id": "close", "kind": "shortcut", "x": 3, "y": 2, "w": 1, "h": 1, "config": {"label": "Close tab", "icon": "close", "action": {"type": "keys", "keys": "mod+w"}} },
+  { "id": "next", "kind": "shortcut", "x": 4, "y": 2, "w": 1, "h": 1, "config": {"label": "Select next", "icon": "plus", "action": {"type": "keys", "keys": "mod+d"}} },
+  { "id": "lineup", "kind": "shortcut", "x": 5, "y": 2, "w": 1, "h": 1, "config": {"label": "Line up", "icon": "app", "action": {"type": "keys", "keys": "alt+up"}} },
+  { "id": "clock", "kind": "clock", "x": 0, "y": 3, "w": 3, "h": 1, "config": {"seconds": false} },
+  { "id": "media", "kind": "media", "x": 3, "y": 3, "w": 3, "h": 1, "config": {} }
+ ]
+}

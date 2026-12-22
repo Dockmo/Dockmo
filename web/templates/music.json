@@ -1,0 +1,126 @@
+{
+ "id": "music",
+ "name": "Music",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  {
+   "id": "media",
+   "kind": "media",
+   "x": 0,
+   "y": 0,
+   "w": 6,
+   "h": 2,
+   "config": {
+    "style": "large"
+   }
+  },
+  {
+   "id": "vol",
+   "kind": "volume",
+   "x": 0,
+   "y": 2,
+   "w": 6,
+   "h": 1,
+   "config": {
+    "style": "slider"
+   }
+  },
+  {
+   "id": "prev",
+   "kind": "shortcut",
+   "x": 0,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Previous",
+    "icon": "prev",
+    "action": {
+     "type": "media",
+     "cmd": "prev"
+    }
+   }
+  },
+  {
+   "id": "play",
+   "kind": "shortcut",
+   "x": 1,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Play/Pause",
+    "icon": "play",
+    "action": {
+     "type": "media",
+     "cmd": "play_pause"
+    }
+   }
+  },
+  {
+   "id": "next",
+   "kind": "shortcut",
+   "x": 2,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Next",
+    "icon": "next",
+    "action": {
+     "type": "media",
+     "cmd": "next"
+    }
+   }
+  },
+  {
+   "id": "voldown",
+   "kind": "shortcut",
+   "x": 3,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Volume -",
+    "icon": "vol-down",
+    "action": {
+     "type": "volume",
+     "cmd": "down"
+    }
+   }
+  },
+  {
+   "id": "volup",
+   "kind": "shortcut",
+   "x": 4,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Volume +",
+    "icon": "vol-up",
+    "action": {
+     "type": "volume",
+     "cmd": "up"
+    }
+   }
+  },
+  {
+   "id": "mute",
+   "kind": "shortcut",
+   "x": 5,
+   "y": 3,
+   "w": 1,
+   "h": 1,
+   "config": {
+    "label": "Mute",
+    "icon": "mute",
+    "action": {
+     "type": "volume",
+     "cmd": "mute"
+    }
+   }
+  }
+ ]
+}

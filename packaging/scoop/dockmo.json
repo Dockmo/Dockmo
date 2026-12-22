@@ -1,0 +1,20 @@
+{
+  "version": "VERSION",
+  "description": "Turn a phone or tablet into a touch dock for this computer",
+  "homepage": "https://github.com/dockmo/dockmo",
+  "license": "MIT|Apache-2.0",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/dockmo/dockmo/releases/download/vVERSION/dockmo-VERSION-windows-x64.zip",
+      "hash": "SHA_WINDOWS_X64",
+      "extract_dir": "dockmo-VERSION-windows-x64"
+    },
+    "arm64": {
+      "url": "https://github.com/dockmo/dockmo/releases/download/vVERSION/dockmo-VERSION-windows-arm64.zip",
+      "hash": "SHA_WINDOWS_ARM64",
+      "extract_dir": "dockmo-VERSION-windows-arm64"
+    }
+  },
+  "bin": "dockmo.exe",
+  "shortcuts": [["dockmo.exe", "Dockmo"]]
+}

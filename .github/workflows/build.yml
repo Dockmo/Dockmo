@@ -1,0 +1,134 @@
+# Release builds for all 6 targets. Runs by hand (Actions tab > Build >
+# Run workflow) or on a version tag. Publishing a GitHub Release is a separate,
+# manual step that needs the maintainer's approval.
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# Version-tag pins (@v4) are used for actions; bump deliberately.
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - working-directory: web
+        run: npm ci && npm run build
+      - name: Third-party license texts
+        run: node scripts/third-party-licenses.mjs > web/dist-licenses.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: web-dist
+          path: web/dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: third-party-licenses
+          path: web/dist-licenses.txt
+
+  build:
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x64, os: windows-latest, target: x86_64-pc-windows-msvc, ext: .exe }
+          - { name: windows-arm64, os: windows-latest, target: aarch64-pc-windows-msvc, ext: .exe }
+          - { name: macos-arm64, os: macos-latest, target: aarch64-apple-darwin, ext: "" }
+          - { name: macos-x64, os: macos-latest, target: x86_64-apple-darwin, ext: "" }
+          - { name: linux-x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, ext: "" }
+          - { name: linux-arm64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, ext: "" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist
+          path: web/dist
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: third-party-licenses
+          path: licenses
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libayatana-appindicator3-dev libxdo-dev
+      - name: Toolchain
+        shell: bash
+        run: |
+          rustup show
+          rustup target add ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.name }}
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p out
+          cargo build --release --locked -p dockmo --target ${{ matrix.target }}
+          cp target/${{ matrix.target }}/release/dockmo${{ matrix.ext }} out/
+          if [ "${{ runner.os }}" = macOS ]; then codesign --force --sign - out/dockmo; fi
+          cp LICENSE-MIT LICENSE-APACHE README.md out/
+          cp docs/SETUP.md out/SETUP.md
+          cp licenses/dist-licenses.txt out/THIRD-PARTY-LICENSES.txt
+          mkdir -p out/brand && cp brand/wordmark.svg brand/wordmark-on-dark.svg out/brand/
+      - name: Package
+        shell: bash
+        run: |
+          VER=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          NAME=dockmo-$VER-${{ matrix.name }}
+          mv out $NAME
+          if [ "${{ runner.os }}" = Windows ]; then 7z a $NAME.zip $NAME >/dev/null; else tar czf $NAME.tar.gz $NAME; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ matrix.name }}
+          path: dockmo-*.*
+
+  checksums:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: dist
+          pattern: "{windows,macos,linux}-*"
+          merge-multiple: true
+      - run: |
+          cd dist && ls -la
+          sha256sum dockmo-*.zip dockmo-*.tar.gz > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: all-with-checksums
+          path: dist
+
+  # Only on a version tag: creates a DRAFT release (never published here).
+  # The maintainer reviews the draft on GitHub and presses Publish by hand.
+  draft-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: checksums
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: all-with-checksums
+          path: dist
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --draft \
+            --title "Dockmo $TAG" \
+            --notes "Unsigned builds. See SETUP.md in each archive for the Windows SmartScreen and macOS Gatekeeper warnings. Verify downloads with SHA256SUMS."

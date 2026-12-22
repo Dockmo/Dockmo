@@ -1,0 +1,35 @@
+{
+ "id": "ai",
+ "name": "AI coding",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  {
+   "id": "prompts",
+   "kind": "ai_prompts",
+   "x": 0,
+   "y": 0,
+   "w": 3,
+   "h": 4,
+   "config": {}
+  },
+  {
+   "id": "sessions",
+   "kind": "ai_sessions",
+   "x": 3,
+   "y": 1,
+   "w": 3,
+   "h": 3,
+   "config": {}
+  },
+  {
+   "id": "limits",
+   "kind": "ai_limits",
+   "x": 3,
+   "y": 0,
+   "w": 3,
+   "h": 1,
+   "config": {}
+  }
+ ]
+}
