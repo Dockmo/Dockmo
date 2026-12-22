@@ -97,6 +97,7 @@ function Pairing(props: { s: Status }) {
               <li>{t("admin.pair.warning.chrome")}</li>
               <li>{t("admin.pair.warning.safari")}</li>
               <li>{t("admin.pair.warning.firefox")}</li>
+              <li>{t("admin.pair.warning.lna")}</li>
             </ul>
             <p class="muted">
               {t("admin.pair.warning.fp")} <code class="fp">{s.cert_sha256}</code>

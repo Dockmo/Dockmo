@@ -78,6 +78,7 @@
   "admin.pair.warning.chrome": "Chrome / Samsung Internet: Advanced > Proceed to … (unsafe)",
   "admin.pair.warning.safari": "Safari: Show Details > visit this website > Visit Website",
   "admin.pair.warning.firefox": "Firefox: Advanced… > Accept the Risk and Continue",
+  "admin.pair.warning.lna": "Newer Chrome may also ask to find and connect to devices on your local network. Allow is fine; Dockmo works either way.",
   "admin.pair.warning.fp": "Certificate SHA-256 (compare if the browser shows it):",
   "admin.approvals.title": "Waiting for your approval",
   "admin.approvals.ask": "{device} wants to: {what}",

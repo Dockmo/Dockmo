@@ -9,10 +9,16 @@ link (valid for 10 minutes).
 
 Unsigned builds: until Dockmo is code-signed, Windows SmartScreen may say
 "Windows protected your PC" (click More info > Run anyway), and macOS may
-block the app (System Settings > Privacy & Security > Open Anyway).
+block the app with "dockmo Not Opened". On macOS: click Done, open System
+Settings > Privacy & Security, scroll down and click Open Anyway next to
+dockmo, then open it again and confirm.
 
 Firewall: allow Dockmo on private networks when your OS asks. On macOS, allow
 incoming connections for Dockmo.
+
+Start at sign-in: in the settings page, Phones tab, tick "Start Dockmo when I
+sign in to this computer". Dockmo then starts quietly in the tray or menu bar
+each time you sign in. If you move the Dockmo file later, tick it again.
 
 ## 2. Pair a phone
 
@@ -23,6 +29,9 @@ the security warning once:
 - Safari: Show Details > visit this website > Visit Website
 - Firefox: Advanced… > Accept the Risk and Continue
 - Edge: Advanced > Continue to … (unsafe)
+
+Newer Chrome versions may also ask whether the page may find and connect to
+devices on your local network. Allow is fine; Dockmo works either way.
 
 The warning appears because Dockmo makes its own certificate; nothing leaves
 your network. It may appear again if the computer's address changes.
