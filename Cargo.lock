@@ -646,7 +646,7 @@ dependencies = [
 
 [[package]]
 name = "dockmo"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "dockmo-core",
  "dockmo-server",
@@ -661,7 +661,7 @@ dependencies = [
 
 [[package]]
 name = "dockmo-core"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "ring",
@@ -673,7 +673,7 @@ dependencies = [
 
 [[package]]
 name = "dockmo-platform"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "enigo",
  "nvml-wrapper",
@@ -688,7 +688,7 @@ dependencies = [
 
 [[package]]
 name = "dockmo-server"
-version = "0.1.0-dev"
+version = "0.1.0"
 dependencies = [
  "axum",
  "base64 0.22.1",
