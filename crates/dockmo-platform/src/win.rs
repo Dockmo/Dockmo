@@ -2,7 +2,7 @@
 //! (the same one the volume flyout shows), and exact master volume through
 //! the default output device's endpoint volume.
 
-use crate::media::{MediaCmd, NowPlaying, Volume};
+use crate::media::{pick_and_remember, MediaCmd, NowPlaying, PlayState, Volume};
 use windows::Media::Control::{
     GlobalSystemMediaTransportControlsSession as Session,
     GlobalSystemMediaTransportControlsSessionManager as Manager,
@@ -16,7 +16,32 @@ use windows::Win32::System::Com::{
 
 fn session() -> Option<Session> {
     let mgr = Manager::RequestAsync().ok()?.join().ok()?;
-    mgr.GetCurrentSession().ok()
+    // Windows' "current" session can be a paused music app while a browser
+    // plays, so look at all of them, current first.
+    let mut all: Vec<Session> = mgr.GetCurrentSession().ok().into_iter().collect();
+    if let Ok(list) = mgr.GetSessions() {
+        all.extend(list);
+    }
+    let states: Vec<_> = all
+        .iter()
+        .map(|s| {
+            let id = s.SourceAppUserModelId().map(|h| h.to_string());
+            let state = match s.GetPlaybackInfo().and_then(|i| i.PlaybackStatus()) {
+                Ok(Status::Playing) => PlayState::Playing,
+                Ok(Status::Paused) => PlayState::Paused,
+                _ => PlayState::Other,
+            };
+            (id.unwrap_or_default(), state)
+        })
+        .collect();
+    let i = pick_and_remember(&states)
+        .and_then(|id| {
+            // One browser can own several sessions: prefer its playing one.
+            let find = |want| states.iter().position(|(s, st)| *s == id && *st == want);
+            find(PlayState::Playing).or_else(|| find(PlayState::Paused))
+        })
+        .unwrap_or(0);
+    all.into_iter().nth(i)
 }
 
 pub fn now_playing() -> Option<NowPlaying> {
