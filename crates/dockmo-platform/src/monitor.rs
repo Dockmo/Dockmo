@@ -189,7 +189,15 @@ impl Monitor {
                     || m.starts_with("/System/Volumes/") && !m.ends_with("/Data"))
             })
             .filter(|d| {
-                seen.insert(d.name().to_string_lossy().to_string() + &d.total_space().to_string())
+                // Unix: the same device can be mounted twice, so dedupe by device + size.
+                // Windows: the name is the volume label, which two drives can share,
+                // and each drive letter is its own volume, so dedupe by drive letter.
+                let key = if cfg!(windows) {
+                    d.mount_point().to_string_lossy().to_uppercase()
+                } else {
+                    d.name().to_string_lossy().to_string() + &d.total_space().to_string()
+                };
+                seen.insert(key)
             })
             .map(|d| {
                 let u = d.usage();

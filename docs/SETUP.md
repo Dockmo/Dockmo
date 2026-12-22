@@ -16,6 +16,18 @@ dockmo, then open it again and confirm.
 Firewall: allow Dockmo on private networks when your OS asks. On macOS, allow
 incoming connections for Dockmo.
 
+If you closed the Windows Security question or clicked Cancel, Windows blocks
+phones from reaching Dockmo. To fix it: open Windows Security > Firewall &
+network protection > Allow an app through firewall > Change settings, find
+dockmo, tick Private (not Public), and click OK. If dockmo isn't listed, click
+Allow another app and pick dockmo.exe. If phones still can't connect, Windows
+may have saved a Block rule: search for "Windows Defender Firewall with
+Advanced Security", open Inbound Rules, and delete the rules for dockmo that
+show a red Block sign. Dockmo asks again the next time it starts.
+
+On Windows the Dockmo icon may start hidden under the ^ arrow next to the
+clock. Drag it onto the taskbar to keep it in view.
+
 Start at sign-in: in the settings page, Phones tab, tick "Start Dockmo when I
 sign in to this computer". Dockmo then starts quietly in the tray or menu bar
 each time you sign in. If you move the Dockmo file later, tick it again.
