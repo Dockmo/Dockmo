@@ -14,7 +14,7 @@ import { Welcome } from "./profiles.tsx";
 import { UpdateNotice, UpdateSettings } from "./updates.tsx";
 import { signal } from "@preact/signals";
 import { applyLook } from "../shared/look.ts";
-import { clockSkew, loggedOut, login, post, refresh, status, watch, type Device, type Status } from "./api.ts";
+import { askToOpen, clockSkew, loggedOut, login, post, refresh, status, watch, type Device, type Status } from "./api.ts";
 
 function ago(ms: number): string {
   const d = Date.now() + clockSkew - ms;
@@ -308,6 +308,11 @@ function Network(props: { s: Status }) {
         <span>{t("admin.autostart")}</span>
       </label>
       <p class="muted small">{t("admin.autostart.help")}</p>
+      {s.bookmark ? (
+        <p class="muted small">
+          {t("admin.bookmark")} <a href={s.bookmark}>{s.bookmark}</a>
+        </p>
+      ) : null}
       <p class="muted small">
         {t("admin.net.fp")}: <code class="fp">{s.cert_sha256}</code>
       </p>
@@ -364,15 +369,28 @@ function Obs(props: { s: Status }) {
 
 const tab = signal<"phones" | "layout" | "look" | "ai" | "everyday" | "integrations" | "automation">("phones");
 
+const asked = signal<"" | "ok" | "failed">("");
+
+function SignedOut() {
+  return (
+    <main class="wrap">
+      <h1>{t("admin.login.title")}</h1>
+      <p>{t("admin.login.body")}</p>
+      <p>
+        <button class="btn primary" onClick={async () => (asked.value = (await askToOpen()) ? "ok" : "failed")}>
+          {t("admin.login.open")}
+        </button>
+      </p>
+      <p role="status">{asked.value ? t(`admin.login.${asked.value}`) : ""}</p>
+      <p class="muted small">{t("admin.login.other")}</p>
+    </main>
+  );
+}
+
 function App() {
   const s = status.value;
   if (loggedOut.value) {
-    return (
-      <main class="wrap">
-        <h1>{t("admin.login.title")}</h1>
-        <p>{t("admin.login.body")}</p>
-      </main>
-    );
+    return <SignedOut />;
   }
   if (!s) return <main class="wrap" />;
   return (
@@ -443,7 +461,11 @@ async function boot() {
     if (token) await login(token);
   }
   await refresh();
-  if (loggedOut.value) return;
+  if (loggedOut.value) {
+    // Sign-in belongs to 127.0.0.1, so a typed "localhost" has to go there.
+    if (location.hostname === "localhost") location.replace(`http://127.0.0.1:${location.port}/`);
+    return;
+  }
   if (goDesk) {
     location.replace("/desk/");
     return;

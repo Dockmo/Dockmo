@@ -5,13 +5,16 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
 pub const DEFAULT_PORT: u16 = 8765;
+/// Settings page port, so its address can be bookmarked.
+pub const DEFAULT_ADMIN_PORT: u16 = 8766;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Config {
     /// LAN listener port (HTTPS).
     pub port: u16,
-    /// Admin listener port on 127.0.0.1/::1. 0 = pick a free port each run.
+    /// Admin listener port on 127.0.0.1/::1. 0 = 8766, or any free
+    /// port if that one is taken.
     pub admin_port: u16,
     /// Also accept CGNAT/VPN addresses (100.64.0.0/10). Off by default.
     pub allow_vpn: bool,

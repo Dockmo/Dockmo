@@ -21,7 +21,7 @@ export interface UpdateStatus {
 }
 export interface Status {
   pc_name: string; version: string; boot: number; port: number; urls: string[]; fingerprint: string; cert_sha256: string;
-  paused: boolean; allow_vpn: boolean; autostart?: boolean; trusted_subnets: string[];
+  paused: boolean; allow_vpn: boolean; autostart?: boolean; bookmark?: string | null; trusted_subnets: string[];
   trustable: { iface: string; ip: string; subnet: string; trusted: boolean }[];
   offer: { expires_at: number; links: Link[] } | null;
   obs: {
@@ -77,6 +77,15 @@ export async function login(token: string): Promise<boolean> {
     body: JSON.stringify({ token }),
   });
   return r.ok;
+}
+
+/** Signed out: asks Dockmo to open this page, signed in, in the default browser. */
+export async function askToOpen(): Promise<boolean> {
+  try {
+    return (await fetch("/api/open", { method: "POST", credentials: "same-origin" })).ok;
+  } catch {
+    return false;
+  }
 }
 
 /** Long-poll loop: the server answers when something changes. */

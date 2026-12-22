@@ -121,7 +121,7 @@ cargo run --release -p dockmo --no-default-features -- --no-tray
 
 ## Connect your phone
 
-1. Start Dockmo. Its icon appears in the tray or menu bar and the settings page opens in your browser.
+1. Start Dockmo. Its icon appears in the tray or menu bar and the settings page opens in your browser. Can't find the icon later? Start Dockmo again, or bookmark `http://127.0.0.1:8766`.
 2. Click **Pair a phone** and scan the QR code. The phone must be on the same network.
 3. Your phone's browser warns about the certificate. This is expected, because Dockmo makes its own. Continue past it.
 4. Check that both screens show the same 6-digit code and confirm on the computer.

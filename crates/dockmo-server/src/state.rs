@@ -78,6 +78,7 @@ pub struct NetView {
 pub struct AdminAuth {
     links: Vec<(String, u64)>,
     sessions: HashSet<String>,
+    last_open_ms: u64,
 }
 
 /// Long enough to copy the link printed at startup; still single use.
@@ -107,6 +108,15 @@ impl AdminAuth {
         }
         self.sessions.insert(crypto::hash_token(&s));
         Some(s)
+    }
+
+    /// Limits how often the signed-out page can open browser tabs.
+    pub fn may_open(&mut self, now: u64) -> bool {
+        let ok = now.saturating_sub(self.last_open_ms) >= 2_000;
+        if ok {
+            self.last_open_ms = now;
+        }
+        ok
     }
 
     pub fn valid_session(&self, token: &str) -> bool {
@@ -139,6 +149,8 @@ pub struct AppState {
     pub update: crate::update::Updates,
     /// Woken when anything the admin page shows changes.
     pub changed: Notify,
+    /// Asks the main program to open the settings page in the browser.
+    pub open_settings: Notify,
 }
 
 impl AppState {
@@ -197,6 +209,7 @@ impl AppState {
             ai_cli: crate::ai_cli::CliStatus::default(),
             update,
             changed: Notify::new(),
+            open_settings: Notify::new(),
         }))
     }
 
@@ -365,6 +378,14 @@ impl AppState {
                 let _ = c.tx.try_send(Outgoing::Text(msg.to_string()));
             }
         }
+    }
+
+    /// The settings address, if it stays the same between runs.
+    pub fn bookmark_url(&self) -> Option<String> {
+        let port = *self.admin_port.read().unwrap_or_else(|e| e.into_inner());
+        let chosen = self.lock().config.admin_port;
+        (port == chosen || port == dockmo_core::config::DEFAULT_ADMIN_PORT)
+            .then(|| format!("http://127.0.0.1:{port}"))
     }
 
     /// A one-time link that opens the settings page and logs in.

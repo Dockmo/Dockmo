@@ -1,4 +1,4 @@
-# Real one-click updates on each system: refused downloads, going back from a
+# Opening settings without the tray icon, and real one-click updates on each system: refused downloads, going back from a
 # version that won't start, and a good update. Uses throwaway keys.
 name: Update
 
@@ -9,7 +9,10 @@ on:
     paths:
       - crates/dockmo-server/src/update/**
       - crates/dockmo/src/**
+      - crates/dockmo-server/src/same_user.rs
+      - crates/dockmo-server/src/admin.rs
       - web/e2e/update.mjs
+      - web/e2e/reopen.mjs
       - .github/workflows/update.yml
 
 permissions:
@@ -45,6 +48,8 @@ jobs:
         run: npm ci && npm run build
       - name: Update tests
         run: cargo test --locked -p dockmo-server update -- --include-ignored
+      - name: Same-user check
+        run: cargo test --locked -p dockmo-server same_user
       - name: Build an old and a new version
         shell: bash
         run: |
@@ -54,6 +59,9 @@ jobs:
           cp target/debug/dockmo$EXT e2e/old$EXT
           DOCKMO_TEST_VERSION=9.9.9 cargo build --locked -p dockmo --features update-test
           cp target/debug/dockmo$EXT e2e/new$EXT
+      - name: Settings without the tray icon
+        shell: bash
+        run: node web/e2e/reopen.mjs e2e/old$EXT
       - name: Update for real
         shell: bash
         run: node web/e2e/update.mjs e2e/old$EXT e2e/new$EXT target/debug/examples/sign_update$EXT
@@ -65,4 +73,5 @@ jobs:
         run: |
           RUN=""
           if [ "$RUNNER_OS" = Linux ]; then RUN="xvfb-run -a dbus-run-session"; fi
+          $RUN node web/e2e/reopen.mjs e2e/old$EXT
           $RUN node web/e2e/update.mjs e2e/old$EXT e2e/new$EXT target/debug/examples/sign_update$EXT

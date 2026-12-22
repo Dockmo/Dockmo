@@ -10,12 +10,14 @@ use crate::http::{cookie, error, security_headers, serve_asset};
 use crate::lan::spawn_run;
 use crate::netinfo;
 use crate::state::{AppState, Outgoing, Shared};
-use axum::extract::{Request, State};
+use axum::extract::connect_info::Connected;
+use axum::extract::{ConnectInfo, Request, State};
 use axum::http::header::{HOST, ORIGIN, SET_COOKIE};
 use axum::http::{HeaderValue, Method, StatusCode};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
+use axum::serve::IncomingStream;
 use axum::{Json, Router};
 use dockmo_core::netpolicy::{self, Subnet};
 use dockmo_core::permissions::{Ability, Answer, Grant};
@@ -24,15 +26,30 @@ use dockmo_core::{crypto, now_ms};
 use serde::Deserialize;
 use serde_json::json;
 use std::collections::HashSet;
+use std::net::SocketAddr;
 use std::time::Duration;
 
 const SESSION_COOKIE: &str = "dockmo_admin";
+/// Peer address on this listener. Its own type, because the push API takes a
+/// `ConnectInfo<SocketAddr>` to mean "came in over the LAN listener".
+#[derive(Clone, Copy)]
+pub struct LocalPeer(SocketAddr);
+
+impl Connected<IncomingStream<'_, tokio::net::TcpListener>> for LocalPeer {
+    fn connect_info(s: IncomingStream<'_, tokio::net::TcpListener>) -> Self {
+        Self(*s.remote_addr())
+    }
+}
+
 pub const HOOK_PATH: &str = "/hook/v1";
+/// A second `dockmo` start asks the running one to open its settings here.
+pub const OPEN_PATH: &str = "/hook/v1/open";
 pub const HOOK_HEADER: &str = "x-dockmo-hook";
 
 pub fn router(state: Shared) -> Router {
     Router::new()
         .route("/api/login", post(login))
+        .route("/api/open", post(open_from_page))
         .route("/api/status", get(status))
         .route("/api/wait", get(wait))
         .route("/api/pair/start", post(pair_start))
@@ -59,6 +76,7 @@ pub fn router(state: Shared) -> Router {
         .route("/api/integrations", get(int_status).post(int_save))
         .route("/api/integrations/test", post(int_test))
         .route(HOOK_PATH, post(hook))
+        .route(OPEN_PATH, post(open_settings))
         .route("/api/automation", get(crate::automation::api_status))
         .route(
             "/api/automation/tokens",
@@ -118,8 +136,8 @@ async fn guard(State(st): State<Shared>, req: Request, next: Next) -> Response {
         return error(StatusCode::MISDIRECTED_REQUEST, "unknown_host");
     };
     let path = req.uri().path().to_string();
-    if path == HOOK_PATH {
-        // `dockmo hook` on this computer: no browser involved, so a request
+    if path == HOOK_PATH || path == OPEN_PATH {
+        // `dockmo` itself on this computer: no browser involved, so a request
         // with an Origin header is refused, and the per-run secret from the
         // private hook.json file is required.
         let token_ok = req
@@ -150,7 +168,9 @@ async fn guard(State(st): State<Shared>, req: Request, next: Next) -> Response {
             return error(StatusCode::FORBIDDEN, "bad_origin");
         }
     }
-    if (path.starts_with("/api/") && path != "/api/login") || crate::desk::needs_login(&path) {
+    if (path.starts_with("/api/") && path != "/api/login" && path != "/api/open")
+        || crate::desk::needs_login(&path)
+    {
         let ok = cookie(req.headers(), SESSION_COOKIE).is_some_and(|s| {
             st.admin
                 .lock()
@@ -197,6 +217,39 @@ async fn guard(State(st): State<Shared>, req: Request, next: Next) -> Response {
     resp
 }
 
+/// Opens the settings page from this process, so the login link never leaves
+/// it and the hook secret alone can't be used to log in.
+async fn open_settings(State(st): State<Shared>) -> Response {
+    st.open_settings.notify_one();
+    Json(json!({ "out": "ok" })).into_response()
+}
+
+/// The button on the signed-out page. Needs no login, because the caller gets
+/// nothing back: this process opens the user's own browser with a one-time
+/// link. Other sites can't press it (Origin check, no framing). Other accounts
+/// on this computer can't either: they could read the link from the browser's
+/// command line in the process list.
+async fn open_from_page(
+    State(st): State<Shared>,
+    ConnectInfo(LocalPeer(peer)): ConnectInfo<LocalPeer>,
+) -> Response {
+    let port = *st.admin_port.read().unwrap_or_else(|e| e.into_inner());
+    let same =
+        tokio::task::spawn_blocking(move || crate::same_user::is_same_user(peer, port)).await;
+    if !same.unwrap_or(false) {
+        return error(StatusCode::FORBIDDEN, "other_user");
+    }
+    let ok = st
+        .admin
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .may_open(now_ms());
+    if ok {
+        st.open_settings.notify_one();
+    }
+    Json(json!({ "ok": true })).into_response()
+}
+
 async fn asset(req: Request) -> Response {
     serve_asset(crate::assets::ADMIN, req.uri().path())
 }
@@ -238,6 +291,7 @@ fn status_json(st: &AppState) -> serde_json::Value {
             crate::cert::colon_hex(&net.cert_sha256),
         )
     };
+    let bookmark = st.bookmark_url();
     let mut g = st.lock();
     let offer = g.pairing.active_offer(now);
     let pending = g.pairing.pending(now);
@@ -265,6 +319,7 @@ fn status_json(st: &AppState) -> serde_json::Value {
         "paused": g.config.paused,
         "allow_vpn": g.config.allow_vpn,
         "autostart": dockmo_platform::autostart::enabled(),
+        "bookmark": bookmark,
         // The password itself never leaves the config file.
         "obs": {
             "enabled": g.config.obs.enabled,

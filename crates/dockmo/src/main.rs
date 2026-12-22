@@ -1,5 +1,6 @@
 //! Dockmo helper: starts the LAN panel server and the localhost settings
 //! page, shows a tray / menu-bar icon, and opens settings in the browser.
+//! Starting it again while it runs opens the settings page of the running one.
 
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
@@ -28,6 +29,9 @@ Usage: dockmo [options]
   --no-open      don't open the settings page on start
   --version      print the version
   --help         this text
+
+Starting Dockmo while it is already running opens its settings page, which
+helps when the tray or menu-bar icon is hidden.
 
 Settings, keys and paired devices live in the per-user config folder
 (override with DOCKMO_HOME). Logs: set RUST_LOG=debug for more detail.";
@@ -105,6 +109,18 @@ fn print_banner(st: &Shared) {
     println!("Pair a phone from the settings page.");
 }
 
+/// If Dockmo already runs for this user, opens its settings page (unless
+/// `--no-open`, as at sign-in) and ends this second start.
+fn hand_over_if_running(args: &Args) {
+    if args.no_open {
+        return;
+    }
+    if hook::open_running() {
+        println!("Dockmo is already running. Opening its settings page in your browser.");
+        std::process::exit(0);
+    }
+}
+
 /// Tests can't see the browser tab, so they get the settings link in a file.
 #[cfg(feature = "update-test")]
 fn test_link(st: &Shared) -> bool {
@@ -142,6 +158,9 @@ fn main() {
     // Right after an update the old version may still hold the port briefly.
     let after_update = std::env::var_os(install::AFTER_UPDATE_ENV).is_some();
     std::env::remove_var(install::AFTER_UPDATE_ENV);
+    if !after_update {
+        hand_over_if_running(&args);
+    }
     let mut tries = if after_update { 20 } else { 0 };
     let running = loop {
         match rt.block_on(dockmo_server::start(dockmo_server::Options {
@@ -154,6 +173,8 @@ fn main() {
                 std::thread::sleep(Duration::from_millis(500));
             }
             Err(e) => {
+                // Two starts at the same moment: the other one won.
+                hand_over_if_running(&args);
                 eprintln!("Dockmo could not start: {e}");
                 std::process::exit(1);
             }
@@ -170,6 +191,19 @@ fn main() {
     } else if !args.no_open && st.lock().config.open_admin_on_start {
         open_url(&st.admin_link());
     }
+
+    // Dockmo was started again: show the settings page of this run.
+    let asked = st.clone();
+    rt.spawn(async move {
+        loop {
+            asked.open_settings.notified().await;
+            #[cfg(feature = "update-test")]
+            if test_link(&asked) {
+                continue;
+            }
+            open_url(&asked.admin_link());
+        }
+    });
 
     #[cfg(feature = "tray")]
     if !args.no_tray && tray::available() {

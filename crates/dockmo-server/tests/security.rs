@@ -414,6 +414,62 @@ async fn admin_needs_login() {
     assert_eq!(login(&other).await.unwrap().status(), 401);
 }
 
+/// True if Dockmo was asked to open the settings page since the last look.
+async fn open_asked(e: &Env) -> bool {
+    let wait = std::time::Duration::from_millis(100);
+    tokio::time::timeout(wait, e.run.state.open_settings.notified())
+        .await
+        .is_ok()
+}
+
+#[tokio::test]
+async fn settings_open_without_the_tray() {
+    let e = Env::new().await;
+    let http = reqwest::Client::new();
+    // The signed-out page's button: no login needed, own origin only.
+    let press = |origin: Option<String>| {
+        let mut r = http.post(e.adm("/api/open"));
+        if let Some(o) = origin {
+            r = r.header("Origin", o);
+        }
+        r.send()
+    };
+    assert_eq!(press(None).await.unwrap().status(), 403);
+    let evil = Some("https://evil.example".to_string());
+    assert_eq!(press(evil).await.unwrap().status(), 403);
+    assert!(!open_asked(&e).await);
+    let r = press(Some(e.adm_origin())).await.unwrap();
+    assert_eq!(r.status(), 200);
+    assert!(!r.headers().contains_key("set-cookie"));
+    assert_eq!(r.text().await.unwrap(), r#"{"ok":true}"#);
+    assert!(open_asked(&e).await);
+    // Pressing again right away doesn't pile up tabs.
+    press(Some(e.adm_origin())).await.unwrap();
+    assert!(!open_asked(&e).await);
+
+    // A second `dockmo` start: needs the private file's secret, no browsers.
+    let info: Value = serde_json::from_str(
+        &std::fs::read_to_string(e._dir.path().join(dockmo_server::HOOK_INFO_FILE)).unwrap(),
+    )
+    .unwrap();
+    let token = info["token"].as_str().unwrap();
+    let start = |tok: &str, origin: bool| {
+        let mut r = http
+            .post(e.adm("/hook/v1/open"))
+            .header("x-dockmo-hook", tok);
+        if origin {
+            r = r.header("Origin", e.adm_origin());
+        }
+        r.send()
+    };
+    assert_eq!(start("nope", false).await.unwrap().status(), 403);
+    assert_eq!(start(token, true).await.unwrap().status(), 403);
+    assert!(!open_asked(&e).await);
+    let r = start(token, false).await.unwrap();
+    assert_eq!(r.text().await.unwrap(), r#"{"out":"ok"}"#);
+    assert!(open_asked(&e).await);
+}
+
 #[tokio::test]
 async fn pairing_and_session() {
     let e = Env::new().await;

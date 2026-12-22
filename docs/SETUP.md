@@ -4,7 +4,7 @@
 
 Run `dockmo` (or `dockmo --no-tray` on a computer without a desktop). The
 settings page opens in your browser. You can reopen it any time from the tray
-or menu-bar icon (Open settings). The terminal also prints a one-time settings
+or menu-bar icon (Open settings), or by starting Dockmo again. The terminal also prints a one-time settings
 link (valid for 10 minutes).
 
 Unsigned builds: until Dockmo is code-signed, Windows SmartScreen may say
@@ -27,6 +27,13 @@ show a red Block sign. Dockmo asks again the next time it starts.
 
 On Windows the Dockmo icon may start hidden under the ^ arrow next to the
 clock. Drag it onto the taskbar to keep it in view.
+
+Can't see the icon, or it is hidden behind the notch or other icons on a Mac?
+Start Dockmo again the same way you started it the first time. The copy that is
+already running opens its settings page in your browser. Or bookmark
+`http://127.0.0.1:8766` on this computer: if the page says you're signed out,
+click **Open settings** there. (If another program already uses port 8766,
+Dockmo picks a different one for that run.)
 
 Start at sign-in: in the settings page, Phones tab, tick "Start Dockmo when I
 sign in to this computer". Dockmo then starts quietly in the tray or menu bar

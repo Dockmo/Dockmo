@@ -20,6 +20,7 @@ pub mod netinfo;
 pub mod obs;
 pub mod online;
 pub mod radio;
+mod same_user;
 pub mod state;
 pub mod templates;
 pub mod update;
@@ -82,13 +83,28 @@ pub async fn start(opts: Options) -> Result<Running, BoxError> {
     let state = AppState::load(opts.data_dir, pc_name, lan_addr.port())?;
 
     // Admin: loopback only, IPv4 and (if available) IPv6 on the same port.
-    let want_admin = opts.admin_port.unwrap_or(cfg_port.admin_port);
-    let admin4 = TcpListener::bind((Ipv4Addr::LOCALHOST, want_admin)).await?;
+    let admin4 = match opts.admin_port.unwrap_or(cfg_port.admin_port) {
+        0 if opts.admin_port.is_none() => {
+            let usual = (Ipv4Addr::LOCALHOST, dockmo_core::config::DEFAULT_ADMIN_PORT);
+            match TcpListener::bind(usual).await {
+                Ok(l) => l,
+                Err(e) => {
+                    tracing::warn!(
+                        "port {} is taken ({e}); the settings page gets another one this time",
+                        usual.1
+                    );
+                    TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?
+                }
+            }
+        }
+        p => TcpListener::bind((Ipv4Addr::LOCALHOST, p)).await?,
+    };
     let admin_addr = admin4.local_addr()?;
     *state.admin_port.write().unwrap_or_else(|e| e.into_inner()) = admin_addr.port();
     write_hook_info(&state, admin_addr.port());
     state.ai.load_limits(&state.data_dir);
-    let admin_app = admin::router(state.clone());
+    let admin_app =
+        admin::router(state.clone()).into_make_service_with_connect_info::<admin::LocalPeer>();
     {
         let app = admin_app.clone();
         tokio::spawn(async move {

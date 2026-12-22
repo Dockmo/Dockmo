@@ -42,6 +42,19 @@ vulnerability" button on the repository (Security tab), not in a public issue.
   helper at `/hook/v1` on 127.0.0.1 (the settings port). Each run has a random
   secret, read from the private file `hook.json` in the Dockmo data folder.
   Requests with an Origin header (browsers) or a wrong secret are refused.
+  Starting Dockmo a second time uses the same secret at `/hook/v1/open` to ask
+  the running copy to open its settings page. The reply never contains the
+  login link.
+
+## The settings address
+
+The settings page is at `http://127.0.0.1:8766` (loopback only), so it can be
+bookmarked. The address alone gives no access. Signed out, the page has one
+button, which asks Dockmo to open your default browser with a one-time login
+link. Whoever presses it gets nothing back, so a program that presses it only
+makes a tab open on your own screen. Other sites are refused by the Origin check
+and can't frame the page. On macOS and Linux, other accounts on the same
+computer are refused too, because they could read the link from the process list.
 - **Answering is a risky ability.** "Answer AI coding prompts" (`ai_answer`)
   asks on the PC the first time a phone answers: allow once, always allow, or
   deny. It can be set per device under Phones. An answer can let an AI agent

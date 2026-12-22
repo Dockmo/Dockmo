@@ -51,8 +51,24 @@ fn ask(tool: &str) -> Option<String> {
     )
 }
 
-/// POSTs to the helper's hook endpoint; returns the `out` field.
+/// Asks a Dockmo that is already running for this user to open its settings
+/// page. False if none answers.
+pub fn open_running() -> bool {
+    post(
+        dockmo_server::admin::OPEN_PATH,
+        "",
+        Duration::from_millis(500),
+        Duration::from_secs(3),
+    )
+    .is_some()
+}
+
 fn send(body: &str, connect: Duration, read: Duration) -> Option<String> {
+    post(dockmo_server::admin::HOOK_PATH, body, connect, read)
+}
+
+/// POSTs to the running helper; returns the `out` field.
+fn post(path: &str, body: &str, connect: Duration, read: Duration) -> Option<String> {
     let dir = dockmo_core::config::data_dir();
     let info: serde_json::Value = serde_json::from_str(
         &std::fs::read_to_string(dir.join(dockmo_server::HOOK_INFO_FILE)).ok()?,
@@ -65,8 +81,7 @@ fn send(body: &str, connect: Duration, read: Duration) -> Option<String> {
     s.set_read_timeout(Some(read)).ok()?;
     s.set_write_timeout(Some(Duration::from_secs(5))).ok()?;
     let req = format!(
-        "POST {} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\n{}: {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-        dockmo_server::admin::HOOK_PATH,
+        "POST {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: application/json\r\n{}: {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         dockmo_server::admin::HOOK_HEADER,
         body.len()
     );
