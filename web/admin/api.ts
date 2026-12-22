@@ -14,7 +14,7 @@ export interface Device {
 export interface AbilityInfo { id: string; label: string; risky: boolean }
 export interface Status {
   pc_name: string; version: string; boot: number; port: number; urls: string[]; fingerprint: string; cert_sha256: string;
-  paused: boolean; allow_vpn: boolean; trusted_subnets: string[];
+  paused: boolean; allow_vpn: boolean; autostart?: boolean; trusted_subnets: string[];
   trustable: { iface: string; ip: string; subnet: string; trusted: boolean }[];
   offer: { expires_at: number; links: Link[] } | null;
   obs: {

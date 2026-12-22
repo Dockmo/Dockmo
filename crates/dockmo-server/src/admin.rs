@@ -262,6 +262,7 @@ fn status_json(st: &AppState) -> serde_json::Value {
         "cert_sha256": cert,
         "paused": g.config.paused,
         "allow_vpn": g.config.allow_vpn,
+        "autostart": dockmo_platform::autostart::enabled(),
         // The password itself never leaves the config file.
         "obs": {
             "enabled": g.config.obs.enabled,
@@ -520,6 +521,8 @@ async fn answer(State(st): State<Shared>, Json(b): Json<AnswerReq>) -> Response 
 #[derive(Deserialize)]
 struct SettingsReq {
     allow_vpn: Option<bool>,
+    /// Start Dockmo when this user signs in to the PC.
+    autostart: Option<bool>,
     paused: Option<bool>,
     /// Trust or untrust one subnet, e.g. {"subnet":"11.22.0.0/16","trusted":true}.
     trust: Option<TrustReq>,
@@ -556,6 +559,13 @@ fn parse_subnet(s: &str) -> Option<Subnet> {
 }
 
 async fn settings(State(st): State<Shared>, Json(b): Json<SettingsReq>) -> Response {
+    if let Some(on) = b.autostart {
+        let r = tokio::task::spawn_blocking(move || dockmo_platform::autostart::set(on)).await;
+        if let Ok(Err(e)) | Err(e) = r.map_err(|e| e.to_string()) {
+            tracing::warn!("start at sign-in: {e}");
+            return error(StatusCode::INTERNAL_SERVER_ERROR, "autostart_failed");
+        }
+    }
     {
         let mut g = st.lock();
         if let Some(v) = b.allow_vpn {

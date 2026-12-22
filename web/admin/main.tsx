@@ -297,6 +297,15 @@ function Network(props: { s: Status }) {
         <span>{t("admin.net.vpn")}</span>
       </label>
       <p class="muted small">{t("admin.net.vpn.help")}</p>
+      <label class="toggle">
+        <input
+          type="checkbox"
+          checked={!!s.autostart}
+          onChange={(e) => post("/api/settings", { autostart: (e.target as HTMLInputElement).checked })}
+        />
+        <span>{t("admin.autostart")}</span>
+      </label>
+      <p class="muted small">{t("admin.autostart.help")}</p>
       <p class="muted small">
         {t("admin.net.fp")}: <code class="fp">{s.cert_sha256}</code>
       </p>

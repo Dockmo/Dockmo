@@ -198,6 +198,8 @@
   "editor.movedToFree": "That square was taken, so it went to the nearest free one.",
   "editor.addedRow": "The page was full, so a row was added at the bottom.",
   "editor.hint2": "Click a widget on the page to change it. Drag it to move, drag its corner to resize.",
+  "admin.autostart": "Start Dockmo when I sign in to this computer",
+  "admin.autostart.help": "Dockmo starts quietly in the tray or menu bar, without opening this page.",
   "admin.tab.phones": "Phones",
   "admin.tab.layout": "Layout",
   "admin.tab.look": "Look and feel",

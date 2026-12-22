@@ -92,6 +92,30 @@ jobs:
           NAME=dockmo-$VER-${{ matrix.name }}
           mv out $NAME
           if [ "${{ runner.os }}" = Windows ]; then 7z a $NAME.zip $NAME >/dev/null; else tar czf $NAME.tar.gz $NAME; fi
+      # Unpack the download like a user would, start it, and check the settings
+      # page answers. Windows ARM can't run on the x64 runner, so it is only built.
+      - name: Smoke test the download
+        if: matrix.name != 'windows-arm64'
+        shell: bash
+        run: |
+          set -u
+          T="$RUNNER_TEMP/smoke"; rm -rf "$T"; mkdir -p "$T/home"
+          if [ "${{ runner.os }}" = Windows ]; then 7z x -o"$T" dockmo-*.zip >/dev/null; else tar xzf dockmo-*.tar.gz -C "$T"; fi
+          BIN=$(ls "$T"/dockmo-*/dockmo${{ matrix.ext }})
+          DOCKMO_HOME="$T/home" "$BIN" --no-open --no-tray > "$T/log.txt" 2>&1 &
+          PID=$!
+          LINK=""
+          for i in $(seq 1 30); do
+            LINK=$(grep -o 'http://127.0.0.1:[0-9]*/login' "$T/log.txt" | head -1 || true)
+            [ -n "$LINK" ] && break
+            sleep 1
+          done
+          cat "$T/log.txt"
+          [ -n "$LINK" ] || { echo "::error::Dockmo did not print its settings link"; kill $PID || true; exit 1; }
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' "$LINK")
+          echo "settings page answered HTTP $CODE"
+          kill $PID || true; wait $PID || true
+          [ "$CODE" = 200 ] || { echo "::error::settings page answered $CODE"; exit 1; }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ matrix.name }}
