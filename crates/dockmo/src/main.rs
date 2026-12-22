@@ -8,6 +8,7 @@ mod hook;
 mod tray;
 
 use dockmo_server::state::Shared;
+use dockmo_server::update::{self, install};
 use std::time::Duration;
 
 struct Args {
@@ -50,7 +51,7 @@ fn parse_args() -> Args {
                 }
             }
             "--version" | "-V" => {
-                println!("dockmo {}", env!("CARGO_PKG_VERSION"));
+                println!("dockmo {}", update::version());
                 std::process::exit(0);
             }
             "--help" | "-h" => {
@@ -93,7 +94,7 @@ fn print_banner(st: &Shared) {
             .collect();
         (urls, dockmo_server::cert::colon_hex(&net.cert_sha256))
     };
-    println!("Dockmo {} on {}", env!("CARGO_PKG_VERSION"), st.pc_name);
+    println!("Dockmo {} on {}", update::version(), st.pc_name);
     if urls.is_empty() {
         println!("No private network address found. If your Wi-Fi uses other addresses, open settings and turn on \"Trust this network\".");
     } else {
@@ -104,12 +105,20 @@ fn print_banner(st: &Shared) {
     println!("Pair a phone from the settings page.");
 }
 
+/// Tests can't see the browser tab, so they get the settings link in a file.
+#[cfg(feature = "update-test")]
+fn test_link(st: &Shared) -> bool {
+    std::env::var_os("DOCKMO_TEST_LINK_FILE")
+        .is_some_and(|p| std::fs::write(p, st.admin_link()).is_ok())
+}
+
 fn main() {
     {
         let mut a = std::env::args().skip(1);
         match a.next().as_deref() {
             Some("hook") => hook::run(&a.next().unwrap_or_default()),
             Some("statusline") => hook::statusline(&a.next().unwrap_or_default()),
+            Some(install::WATCH_ARG) => install::watch(std::env::args_os().skip(2).collect()),
             _ => {}
         }
     }
@@ -126,19 +135,39 @@ fn main() {
         .enable_all()
         .build()
         .expect("tokio runtime");
-    let running = match rt.block_on(dockmo_server::start(dockmo_server::Options {
-        port: args.port,
-        ..Default::default()
-    })) {
-        Ok(r) => r,
-        Err(e) => {
-            eprintln!("Dockmo could not start: {e}");
-            std::process::exit(1);
+    #[cfg(feature = "update-test")]
+    if std::env::var("DOCKMO_TEST_FAIL_START").as_deref() == Ok(update::version()) {
+        std::process::exit(1);
+    }
+    // Right after an update the old version may still hold the port briefly.
+    let after_update = std::env::var_os(install::AFTER_UPDATE_ENV).is_some();
+    std::env::remove_var(install::AFTER_UPDATE_ENV);
+    let mut tries = if after_update { 20 } else { 0 };
+    let running = loop {
+        match rt.block_on(dockmo_server::start(dockmo_server::Options {
+            port: args.port,
+            ..Default::default()
+        })) {
+            Ok(r) => break r,
+            Err(_) if tries > 0 => {
+                tries -= 1;
+                std::thread::sleep(Duration::from_millis(500));
+            }
+            Err(e) => {
+                eprintln!("Dockmo could not start: {e}");
+                std::process::exit(1);
+            }
         }
     };
     let st = running.state.clone();
     print_banner(&st);
-    if !args.no_open && st.lock().config.open_admin_on_start {
+    #[cfg(feature = "update-test")]
+    let after_update = !test_link(&st) && after_update;
+    if after_update {
+        // The settings page that started the update can't follow to the new
+        // run (new port, new login), so open a fresh one with the outcome.
+        open_url(&st.admin_link());
+    } else if !args.no_open && st.lock().config.open_admin_on_start {
         open_url(&st.admin_link());
     }
 
@@ -148,9 +177,20 @@ fn main() {
         tray::run(st, rt);
     }
 
-    rt.block_on(async {
-        let _ = tokio::signal::ctrl_c().await;
-    });
+    loop {
+        let quit = rt.block_on(async {
+            tokio::select! {
+                _ = tokio::signal::ctrl_c() => true,
+                _ = st.update.restart_ready.notified() => false,
+            }
+        });
+        if quit {
+            break;
+        }
+        if st.update.take_restart() {
+            update::finish_restart(&st);
+        }
+    }
     shutdown(&st);
 }
 

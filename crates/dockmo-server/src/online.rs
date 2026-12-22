@@ -31,13 +31,18 @@ pub struct Online {
     cache: Mutex<HashMap<&'static str, Entry>>,
 }
 
+/// Sets the TLS provider for outgoing requests, once.
 // ring is deprecated only for lacking post-quantum key exchange (same as cert.rs).
 #[allow(deprecated)]
-fn get(url: &str) -> Result<String, String> {
+pub(crate) fn init_tls() {
     static PROVIDER: Once = Once::new();
     PROVIDER.call_once(|| {
         let _ = rustls::crypto::ring::default_provider().install_default();
     });
+}
+
+fn get(url: &str) -> Result<String, String> {
+    init_tls();
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(6)))
         .https_only(true)

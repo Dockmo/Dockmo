@@ -20,6 +20,13 @@ keywords = ["/users/", "/home/", "users\\"]
   regexes = ['''^(a|b|me|you|user|sam|alex|name|example|runner|dockmo|Shared|Public)$''']
 
 [[rules]]
+id = "minisign-secret-key"
+description = "Private key that signs updates"
+# The comment line, or the key itself (with or without a password).
+regex = '''(?i:minisign2? (encrypted )?secret key)|\b(RW[QR]|U0[wx])(TY0Iy|AAEIy)[A-Za-z0-9+/]{40,}'''
+keywords = ["minisign", "ty0iy", "aaeiy"]
+
+[[rules]]
 id = "private-planning-file"
 description = "Plans, briefs and decision logs stay out of the public repo"
 path = '''(?i)(^|/)((project[-_ ]?)?(plan|roadmap|brief|decisions)([-_ .][^/]*)?\.(md|txt|docx?|pdf))$'''

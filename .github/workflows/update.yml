@@ -1,0 +1,66 @@
+# Real one-click updates on each system: refused downloads, going back from a
+# version that won't start, and a good update. Uses throwaway keys.
+name: Update
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - crates/dockmo-server/src/update/**
+      - crates/dockmo/src/**
+      - web/e2e/update.mjs
+      - .github/workflows/update.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      EXT: ${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libayatana-appindicator3-dev libxdo-dev
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - working-directory: web
+        run: npm ci && npm run build
+      - name: Update tests
+        run: cargo test --locked -p dockmo-server update
+      - name: Build an old and a new version
+        shell: bash
+        run: |
+          mkdir -p e2e
+          cargo build --locked -p dockmo-server --example sign_update
+          cargo build --locked -p dockmo --features update-test
+          cp target/debug/dockmo$EXT e2e/old$EXT
+          DOCKMO_TEST_VERSION=9.9.9 cargo build --locked -p dockmo --features update-test
+          cp target/debug/dockmo$EXT e2e/new$EXT
+      - name: Update for real
+        shell: bash
+        run: node web/e2e/update.mjs e2e/old$EXT e2e/new$EXT target/debug/examples/sign_update$EXT
+      # With the tray or menu-bar icon, which restarts from its own event loop.
+      - name: Update for real, with the tray icon
+        if: runner.os != 'Linux'
+        shell: bash
+        env:
+          E2E_TRAY: "1"
+        run: node web/e2e/update.mjs e2e/old$EXT e2e/new$EXT target/debug/examples/sign_update$EXT

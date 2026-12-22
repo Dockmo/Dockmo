@@ -132,6 +132,11 @@ Tried it on something else? [Tell us how it went](https://github.com/Dockmo/Dock
 
 **Is it really free?** Yes. It's a hobby project with no paid version.
 
+**How do I update?** Dockmo can check for new versions once a day if you allow
+it. When there is one, click Update now on the settings page and it does the
+rest. Updates are signed, and it goes back to the old version if the new one
+doesn't start.
+
 **Does it work without internet?** Yes. The phone and computer only need to be on the same network.
 
 **Why does my phone say the connection isn't private?** Browsers only trust

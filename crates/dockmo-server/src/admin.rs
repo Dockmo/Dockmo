@@ -45,6 +45,7 @@ pub fn router(state: Shared) -> Router {
         .route("/api/approvals/answer", post(answer))
         .route("/api/settings", post(settings))
         .route("/api/lock_all", post(lock_all))
+        .route("/api/update", post(crate::update::api))
         .route("/api/layout", get(get_layout).post(set_layout))
         .route("/api/templates", get(templates))
         .route("/api/everyday", get(everyday_get).post(everyday_set))
@@ -254,7 +255,8 @@ fn status_json(st: &AppState) -> serde_json::Value {
         .collect();
     json!({
         "pc_name": st.pc_name,
-        "version": env!("CARGO_PKG_VERSION"),
+        "version": crate::update::version(),
+        "update": st.update.view(g.config.update_check),
         "boot": st.boot,
         "port": lan_port,
         "urls": urls,

@@ -12,12 +12,13 @@ anything to the Dockmo project or anyone else.
 
 By default: **none.** Dockmo works fully offline on your local network.
 
-Future features that need the internet (weather, update checks, online
-calendars and similar) will be off by default, clearly labeled, connect
-directly to that service, and be listed in this table before they ship.
+Features that need the internet are off by default, clearly labeled, connect
+directly to that service, and are listed in this table before they ship.
+Pressing "Check now" or "Check for updates" also contacts GitHub, that once.
 
 | Feature | Host | Purpose | Setting | Default |
 |---|---|---|---|---|
+| Update check | `github.com` and its download hosts (`*.githubusercontent.com`) | Reads the newest release's signed update list once a day, and downloads the new version after you click Update now. Sends nothing but the request, with the fixed name `dockmo-update-check`: no version, ID or computer details. | Asked on first run; Phones > Updates | Off until you say yes |
 | Weather | `api.open-meteo.com` | Current weather and a 5-day forecast. Sends the latitude and longitude you typed in Settings > Everyday, nothing else. | Everyday > Weather | Off |
 | Air quality | `air-quality-api.open-meteo.com` | Current air quality index and particles. Sends the same latitude and longitude as the weather. | Everyday > Air quality | Off |
 | Internet radio | Only the station addresses you type | Your computer connects to each station you list and passes its audio to the phone, only while a phone is playing it. The phone never contacts the station. Nothing is sent but the request. `http://` stations are not encrypted. | Everyday > Internet radio | Off |

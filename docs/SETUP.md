@@ -161,6 +161,24 @@ Desk View shows the same dock on a computer screen.
   pairing link or scan the QR code with it). It shows your layouts and
   updates live.
 
+## Updates
+
+The first time, the settings page asks if Dockmo may look for new versions on
+GitHub once a day. If you say yes, a new version shows up on the settings page,
+in the tray or menu-bar menu, and once on connected phones. Click Update now
+and Dockmo does the rest: it downloads the new version, checks that it is
+genuine, installs it and restarts. Settings, layouts and paired phones stay.
+If the new version doesn't start, Dockmo goes back to the old one by itself.
+
+You can change your answer or press Check now under Phones > Updates.
+
+- On macOS you may have to allow Dockmo again under System Settings > Privacy
+  & Security (Accessibility, for the trackpad and keyboard), because the
+  program file is new.
+- If you installed Dockmo with Homebrew, Scoop or winget, update it there.
+- If Dockmo is in a folder only an administrator can change, it tells you
+  about new versions but can't install them.
+
 ## Files
 
 Settings, the TLS key, and paired devices are stored in:

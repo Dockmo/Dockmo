@@ -2,6 +2,7 @@
 
 use crate::{open_url, shutdown};
 use dockmo_server::state::Shared;
+use dockmo_server::update;
 use std::time::{Duration, Instant};
 use tao::event::{Event, StartCause};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
@@ -44,6 +45,9 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
     let paused_now = st.lock().config.paused;
     let pause = CheckMenuItem::new("Pause phones", true, paused_now, None);
     let lock = MenuItem::new("Lock all phones", true, None);
+    // Only shown in builds that can check for updates.
+    let updates = MenuItem::new("Check for updates…", true, None);
+    let mut offered: Option<String> = None;
     let quit = MenuItem::new("Quit Dockmo", true, None);
     let menu = Menu::new();
     let _ = menu.append_items(&[
@@ -56,6 +60,9 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
         &PredefinedMenuItem::separator(),
         &quit,
     ]);
+    if st.update.configured() {
+        let _ = menu.insert(&updates, 3);
+    }
 
     let mut tray = None;
     let _rt = rt; // keep the servers alive for the life of the event loop
@@ -82,6 +89,8 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
                 open_url(&format!("{}&go=desk", st.admin_link()));
             } else if ev.id == settings.id() {
                 open_url(&st.admin_link());
+            } else if ev.id == updates.id() {
+                open_url(&format!("{}&go=update", st.admin_link()));
             } else if ev.id == pause.id() {
                 dockmo_server::admin::set_paused(&st, pause.is_checked());
             } else if ev.id == lock.id() {
@@ -91,6 +100,27 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
                 tray.take();
                 shutdown(&st);
             }
+        }
+        let offer = st.update.offer();
+        if offer != offered {
+            let (label, tip) = match &offer {
+                Some(v) => (
+                    format!("Update to {v}…"),
+                    format!("Dockmo {v} is available"),
+                ),
+                None => (
+                    "Check for updates…".into(),
+                    format!("Dockmo on {}", st.pc_name),
+                ),
+            };
+            updates.set_text(label);
+            if let Some(t) = &tray {
+                let _ = t.set_tooltip(Some(tip));
+            }
+            offered = offer;
+        }
+        if st.update.take_restart() {
+            update::finish_restart(&st);
         }
         // Keep the check mark in sync with changes from the settings page.
         let p = st.lock().config.paused;

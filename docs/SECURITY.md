@@ -113,6 +113,36 @@ Integrations (v0.4) are off by default. See PRIVACY.md for who they contact.
   settings (`curl --pinnedpubkey`) so a device can't be fooled by another
   certificate.
 
+## Updates
+
+An update replaces a program on your computer, so it has to prove itself.
+
+- **Signed.** Each release has an update list with the version and the size and
+  SHA-256 of every download, signed with a minisign (Ed25519) key. Dockmo only
+  accepts lists signed by a key built into the version you already run. The
+  private keys are not on GitHub, so someone who breaks into the GitHub
+  account can't make Dockmo install anything.
+- **Only newer versions.** The version is part of what is signed. An old
+  release can't be passed off as new, and Dockmo never installs a lower one.
+- **Your click.** Checking is off until you allow it. Installing always needs
+  a click on the settings page, which only this computer can open. Phones and
+  the push API can't start an update.
+- **Checked in memory.** The download is checked before it is unpacked or
+  written. Only the program and the license texts are taken from it.
+- **Tried first.** The new program must report the right version before it
+  replaces the old one. If it then doesn't start fully within 90 seconds,
+  Dockmo puts back the old program and your settings and starts them.
+- **No admin rights.** Dockmo only replaces its own file, as you. In a folder
+  you can't write to, or when a package manager installed it, it only tells
+  you about the new version.
+- **Spare key.** Dockmo can trust more than one key, so a lost or stolen key
+  can be replaced in a normal update signed with the other one.
+
+What this can't do: a person who can block GitHub on your network can keep you
+from hearing about an update. If a computer loses power in the instant the
+files are swapped, or a new version breaks only after it has started, you may
+need to rename `dockmo.old` back to `dockmo` or download a release by hand.
+
 ## Honest limitations
 
 - **First connection on a hostile network.** A browser page can't see which

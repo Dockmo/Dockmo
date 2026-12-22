@@ -1,0 +1,3 @@
+# Public keys (minisign) that may sign a Dockmo update, one per line.
+# Public by design. The matching private keys must never be in this repository.
+# With no key listed, the update feature is off and hidden.

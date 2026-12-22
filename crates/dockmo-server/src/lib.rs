@@ -22,6 +22,7 @@ pub mod online;
 pub mod radio;
 pub mod state;
 pub mod templates;
+pub mod update;
 pub mod widgets;
 
 use dockmo_core::now_ms;
@@ -108,6 +109,8 @@ pub async fn start(opts: Options) -> Result<Running, BoxError> {
     tokio::spawn(integrations::run(state.clone()));
     tokio::spawn(widgets::levels_loop(state.clone()));
     tokio::spawn(automation::watcher(state.clone()));
+    update::started(&state);
+    tokio::spawn(update::daily(state.clone()));
     Ok(Running {
         state,
         lan_addr,

@@ -279,3 +279,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .main-tabs { position: sticky; top: 0; z-index: 5; padding: 8px 0; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 /* Sticky side panel sits below the pinned settings tabs. */
 .editor-main .side { top: calc(var(--pin-h, 56px) + 8px); max-height: calc(100vh - var(--pin-h, 56px) - 96px); }
+
+.update-notes { white-space: pre-line; max-height: 14em; overflow: auto; }
+progress { width: 100%; accent-color: var(--accent); }
+.update-notes + p a { color: var(--accent); }

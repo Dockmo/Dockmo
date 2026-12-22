@@ -12,6 +12,8 @@ default = ["tray"]
 # Tray / menu-bar icon. Build with --no-default-features for a headless helper
 # (servers, Raspberry Pi without a desktop).
 tray = ["dep:tray-icon", "dep:tao"]
+# Tests only, see dockmo-server. Never turn this on in a release build.
+update-test = ["dockmo-server/update-test"]
 
 [dependencies]
 dockmo-core.workspace = true

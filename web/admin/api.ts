@@ -12,6 +12,13 @@ export interface Device {
   screen?: { w: number; h: number; dpr: number; insets: [number, number, number, number] } | null;
 }
 export interface AbilityInfo { id: string; label: string; risky: boolean }
+export interface UpdateStatus {
+  configured: boolean; os: string; auto: boolean | null; last_check: number;
+  busy: "checking" | "downloading" | "installing" | "restarting" | null; percent: number; error: string | null;
+  result: { ok: boolean; from: string; to: string } | null;
+  blocked: "homebrew" | "scoop" | "winget" | "package_manager" | "not_writable" | "no_build" | null;
+  available: { version: string; notes: string; page: string; size: number | null; skipped: boolean } | null;
+}
 export interface Status {
   pc_name: string; version: string; boot: number; port: number; urls: string[]; fingerprint: string; cert_sha256: string;
   paused: boolean; allow_vpn: boolean; autostart?: boolean; trusted_subnets: string[];
@@ -22,6 +29,7 @@ export interface Status {
     status: { state: "off" | "connecting" | "connected" | "error"; error?: string; streaming?: boolean; recording?: boolean; rec_paused?: boolean; virtualcam?: boolean; scene?: string; scenes?: string[] };
   };
   pending: PendingPair[]; approvals: Approval[]; devices: Device[]; abilities: AbilityInfo[]; server_time: number;
+  update?: UpdateStatus;
 }
 
 export const status = signal<Status | null>(null);
@@ -41,6 +49,8 @@ async function handle(r: Response): Promise<Status | null> {
   }
   if (!r.ok) return null;
   const s = (await r.json()) as Status;
+  // Some calls only answer "ok"; the long poll brings the news then.
+  if (!s.server_time) return null;
   accept(s);
   return s;
 }

@@ -135,6 +135,8 @@ pub struct AppState {
     pub integrations: crate::integrations::Hub,
     /// Last opt-in CLI limit read per tool.
     pub ai_cli: crate::ai_cli::CliStatus,
+    /// Looking for and installing new versions.
+    pub update: crate::update::Updates,
     /// Woken when anything the admin page shows changes.
     pub changed: Notify,
 }
@@ -160,6 +162,7 @@ impl AppState {
             Err(_) => crate::templates::default_layout(),
         };
         let auto = crate::automation::Auto::load(&data_dir)?;
+        let update = crate::update::Updates::load(&data_dir);
         let ed = crate::everyday::Everyday::load(&data_dir);
         let policy = config.net_policy();
         let ifaces = netinfo::interfaces();
@@ -192,6 +195,7 @@ impl AppState {
             ed,
             integrations,
             ai_cli: crate::ai_cli::CliStatus::default(),
+            update,
             changed: Notify::new(),
         }))
     }

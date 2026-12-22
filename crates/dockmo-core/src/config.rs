@@ -45,6 +45,10 @@ pub struct Config {
     pub ai_cli_refresh: bool,
     /// Minutes between CLI reads (at least 2).
     pub ai_cli_refresh_min: u64,
+    /// Look for a new version on GitHub once a day. Not set = the user has
+    /// not been asked yet, which counts as off.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub update_check: Option<bool>,
 }
 
 /// Settings for the everyday widgets (v0.4).
@@ -164,6 +168,7 @@ impl Default for Config {
             integrations: Default::default(),
             ai_cli_refresh: false,
             ai_cli_refresh_min: 5,
+            update_check: None,
         }
     }
 }
@@ -219,12 +224,14 @@ mod tests {
         assert_eq!(c, Config::default());
         assert!(!c.allow_vpn);
         assert!(c.trusted_subnets.is_empty());
+        assert_eq!(c.update_check, None, "no connection before the user agrees");
         let mut c2 = c.clone();
         c2.trusted_subnets.push(Subnet {
             network: "11.22.0.0".parse().unwrap(),
             prefix: 16,
         });
         c2.allow_vpn = true;
+        c2.update_check = Some(true);
         assert_eq!(Config::parse(&c2.to_toml()).unwrap(), c2);
     }
 

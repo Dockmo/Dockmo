@@ -11,6 +11,7 @@ import { AiSettings } from "./ai.tsx";
 import { Automation } from "./automation.tsx";
 import { EverydaySettings } from "./everyday.tsx";
 import { Welcome } from "./profiles.tsx";
+import { UpdateNotice, UpdateSettings } from "./updates.tsx";
 import { signal } from "@preact/signals";
 import { applyLook } from "../shared/look.ts";
 import { clockSkew, loggedOut, login, post, refresh, status, watch, type Device, type Status } from "./api.ts";
@@ -396,6 +397,7 @@ function App() {
       </header>
       <PendingPairs s={s} />
       <Approvals s={s} />
+      <UpdateNotice s={s} />
       <Welcome onDone={() => (tab.value = "layout")} />
       <nav class="tabs main-tabs" role="tablist">
         {(["phones", "layout", "look", "everyday", "ai", "integrations", "automation"] as const).map((k) => (
@@ -410,6 +412,7 @@ function App() {
           <Devices s={s} />
           <Network s={s} />
           <Obs s={s} />
+          <UpdateSettings s={s} />
         </>
       ) : null}
       {tab.value === "layout" ? <Editor /> : null}
@@ -428,11 +431,13 @@ async function boot() {
   render(<App />, document.getElementById("app")!);
   let goPair = false;
   let goDesk = false;
+  let goUpdate = false;
   if (location.pathname === "/login") {
     const h = new URLSearchParams(location.hash.slice(1));
     const token = h.get("t");
     goPair = h.get("go") === "pair";
     goDesk = h.get("go") === "desk";
+    goUpdate = h.get("go") === "update";
     // Remove the token from the address bar and history right away.
     history.replaceState(null, "", "/");
     if (token) await login(token);
@@ -449,6 +454,10 @@ async function boot() {
     .then((l: { settings?: { look?: string; theme?: string } }) => applyLook(l.settings?.look, l.settings?.theme))
     .catch(() => {});
   if (goPair && !status.value?.offer) await post("/api/pair/start");
+  if (goUpdate) {
+    void post("/api/update", { action: "check" });
+    requestAnimationFrame(() => document.getElementById("updates")?.scrollIntoView());
+  }
   void watch();
 }
 void boot();
