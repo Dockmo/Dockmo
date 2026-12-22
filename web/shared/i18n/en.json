@@ -139,6 +139,7 @@
   "w.system.uptime": "Up {up}",
   "w.system.uptimeDays": "{d} d {h} h",
   "w.media.nothing": "Nothing playing",
+  "w.media.startFirst": "Start a song or video on the computer first.",
   "w.media.prev": "Previous",
   "w.media.next": "Next",
   "w.media.play": "Play",

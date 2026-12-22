@@ -41,6 +41,9 @@ pub enum MediaCmd {
     Prev,
 }
 
+/// Error when there is nothing to control; the phone shows its own text.
+pub const NOTHING_PLAYING: &str = "nothing is playing";
+
 pub fn command(cmd: MediaCmd) -> Result<()> {
     #[cfg(target_os = "linux")]
     if linux::mpris_command(cmd).is_ok() {
@@ -53,6 +56,11 @@ pub fn command(cmd: MediaCmd) -> Result<()> {
     #[cfg(windows)]
     if crate::win::command(cmd).is_ok() {
         return Ok(());
+    }
+    // macOS opens Music when a media key arrives and nothing can play.
+    #[cfg(target_os = "macos")]
+    if macos::key_would_open_music() {
+        return Err(NOTHING_PLAYING.into());
     }
     let sent = input::press_combo(match cmd {
         MediaCmd::PlayPause => "media_play_pause",
@@ -408,6 +416,24 @@ mod macos {
 
     pub fn volume() -> Option<Volume> {
         parse_mac_volume(&run("osascript", &["-e", "get volume settings"])?)
+    }
+
+    /// True if Music is closed and macOS knows no other app to send a media
+    /// key to: the key would then open Music. Asks the system's "now playing"
+    /// service, which has no public API, so any failure counts as false and
+    /// the key is sent as usual.
+    pub fn key_would_open_music() -> bool {
+        const SCRIPT: &str = r#"
+            function run() {
+                if (Application("com.apple.Music").running()) return "send";
+                $.NSBundle.bundleWithPath("/System/Library/PrivateFrameworks/MediaRemote.framework/").load;
+                const request = $.NSClassFromString("MRNowPlayingRequest");
+                if (request.isNil()) return "send";
+                const path = request.localNowPlayingPlayerPath;
+                if (path.isNil() || path.client.isNil()) return "none";
+                return path.client.bundleIdentifier.js === "com.apple.Music" ? "none" : "send";
+            }"#;
+        run("osascript", &["-l", "JavaScript", "-e", SCRIPT]).as_deref() == Some("none")
     }
 
     /// Tells Spotify or Music, whichever is in `state` ("playing" or

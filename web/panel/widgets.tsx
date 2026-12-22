@@ -402,7 +402,7 @@ function Media({ w }: Props) {
   const run = async (id: string) => {
     const r = await action(id);
     const detail = String((r.data as { detail?: string } | undefined)?.detail ?? "");
-    setErr(r.ok ? "" : detail.includes("ermission") ? t("w.input.macPermission") : t("w.input.failed"));
+    setErr(r.ok ? "" : detail === "nothing is playing" ? t("w.media.startFirst") : detail.includes("ermission") ? t("w.input.macPermission") : t("w.input.failed"));
   };
   const btn = (id: string, icon: string, label: string) => (
     <button class="btn round" onClick={() => void run(id)} aria-label={label}>
