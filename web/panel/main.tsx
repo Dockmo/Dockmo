@@ -1,5 +1,5 @@
-// Phone panel shell (Milestone 1): pairing, connection screens, wake lock,
-// and a small connection test. The widget grid arrives in Milestone 2.
+// Phone panel shell: pairing, connection screens, wake lock and the start
+// screen. The dock itself (pages and widgets) lives in dock.tsx.
 
 import { lock } from "./orientation.ts";
 import { render } from "preact";

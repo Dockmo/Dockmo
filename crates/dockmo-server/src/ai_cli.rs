@@ -284,6 +284,20 @@ mod tests {
         p
     }
 
+    /// Another test thread can fork while a script's write handle is still
+    /// open, which makes exec fail with "Text file busy" for a moment. Retry.
+    fn retry<T>(f: impl Fn() -> Result<T, String>) -> Result<T, String> {
+        for _ in 0..20 {
+            match f() {
+                Err(e) if e.contains("Text file busy") => {
+                    std::thread::sleep(Duration::from_millis(50))
+                }
+                r => return r,
+            }
+        }
+        f()
+    }
+
     #[test]
     fn fake_codex_app_server() {
         let d = tempfile::tempdir().unwrap();
@@ -296,12 +310,12 @@ echo '{"method":"account/updated","params":{}}'
 echo '{"id":2,"result":{"rateLimits":{"primary":{"usedPercent":33,"windowDurationMins":300,"resetsAt":1797830000},"secondary":null}}}'
 sleep 5"#,
         );
-        let r = codex_read(&exe, Duration::from_secs(5)).unwrap();
+        let r = retry(|| codex_read(&exe, Duration::from_secs(5))).unwrap();
         let s = limits::codex_rate_limits(&r, 0);
         assert_eq!(s.len(), 1);
         assert_eq!(s[0].used_pct, 33.0);
         let slow = script(d.path(), "slow", "sleep 5");
-        assert!(codex_read(&slow, Duration::from_millis(300)).is_err());
+        assert!(retry(|| codex_read(&slow, Duration::from_millis(300))).is_err());
     }
 
     #[test]
@@ -313,9 +327,9 @@ sleep 5"#,
             r#"[ "$1 $2" = "usage --json" ] || exit 1; [ "$AGY_CLI_DISABLE_AUTO_UPDATE" = "true" ] || exit 1
 echo '{"groups":[{"name":"gemini-weekly","remaining_fraction":0.4,"reset_in_seconds":100}]}'"#,
         );
-        let r = agy_read(&exe, Duration::from_secs(5)).unwrap();
+        let r = retry(|| agy_read(&exe, Duration::from_secs(5))).unwrap();
         assert_eq!(limits::agy_usage(&r, 0)[0].used_pct, 60.0);
         let bad = script(d.path(), "bad", "echo signed out");
-        assert!(agy_read(&bad, Duration::from_secs(5)).is_err());
+        assert!(retry(|| agy_read(&bad, Duration::from_secs(5))).is_err());
     }
 }
