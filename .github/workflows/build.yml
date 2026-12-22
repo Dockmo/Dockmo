@@ -130,7 +130,9 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ matrix.name }}
-          path: dockmo-*.*
+          path: |
+            dockmo-*.zip
+            dockmo-*.tar.gz
 
   checksums:
     needs: build
@@ -174,6 +176,14 @@ jobs:
           [ "v$VER" = "$TAG" ] || { echo "::error::Cargo.toml says $VER, not $TAG"; exit 1; }
           NOTES=.github/release-notes/$TAG.md
           [ -f "$NOTES" ] || NOTES=/dev/null
-          DRAFT=--draft; [ "$PUBLISH" = yes ] && DRAFT=
-          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Dockmo ${TAG#v}" --notes-file "$NOTES" $DRAFT
+          FILES=$(find dist -maxdepth 1 -type f \( -name 'dockmo-*' -o -name SHA256SUMS \) | sort)
+          echo "$FILES"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null | grep -qx true; then
+            # A draft left by an earlier try: refresh its files and notes.
+            gh release upload "$TAG" $FILES --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Dockmo ${TAG#v}" --notes-file "$NOTES"
+          else
+            gh release create "$TAG" $FILES --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Dockmo ${TAG#v}" --notes-file "$NOTES" --draft
+          fi
+          if [ "$PUBLISH" = yes ]; then gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest; fi
