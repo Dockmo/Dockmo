@@ -1,60 +1,170 @@
+<div align="center">
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="brand/wordmark-on-dark.svg">
-  <img src="brand/wordmark.svg" alt="Dockmo" width="300">
+  <img src="brand/wordmark.svg" alt="Dockmo" width="320">
 </picture>
 
-# Dockmo
+### Turn the phone in your drawer into a control deck for your computer.
 
-Turn any phone or tablet into a touch dock and control panel for your computer.
+Launch apps, mute your mic, watch your CPU, skip the song, run your stream.<br>
+One tap, on a screen you already own. Free, open source and offline.
 
-A small helper app runs on your computer (Windows, macOS, Linux) and serves the
-dock page over HTTPS on your local network. The phone only needs its browser.
-No accounts, no cloud, no ads, no telemetry, and no internet connection needed.
+[Install](#install) · [Features](#what-you-can-do-with-it) · [Privacy](#private-by-design) · [FAQ](#faq) · [Docs](#documentation)
 
-> **Status: early development (pre-release).** Pairing, security, the layout
-> editor, Live and Pocket widgets, media, audio, input, OBS and AI coding
-> widgets are in. Not yet tested on real Windows/macOS machines or iPhones.
+<img src="docs/images/dock.png" alt="A phone in landscape showing a Dockmo page with a clock, CPU and memory gauges, now playing, shortcuts and volume" width="800">
 
-- **Live widgets** show or control things on your computer: stats, media,
-  volume, shortcuts, trackpad, OBS, AI coding sessions.
-- **Pocket widgets** run on the phone by themselves: clocks, timers, notes.
-- **Desk View** shows the same dock on a computer screen, either in a window on
-  this computer or on another computer's browser, with no phone needed.
+</div>
 
-## How it works
+## Why Dockmo
 
-1. Start Dockmo on your computer. A tray / menu-bar icon appears and the
-   settings page opens in your browser (this computer only).
-2. Click **Pair a phone** and scan the QR code with your phone.
-3. The phone warns once that the connection isn't private (Dockmo makes its
-   own certificate). Continue, then check that both screens show the same
-   6-digit code and confirm on the computer.
-4. Tap **Start dock**. The page keeps the screen on while it's open.
+- **No hardware to buy.** Use an old phone, a spare tablet, or the phone you already have.
+- **Nothing to install on the phone.** Scan a QR code and the dock opens in the browser.
+- **Stays on your network by default.** No account, no cloud, no ads, no telemetry. It works with the internet unplugged.
+- **Yours to arrange.** Over 60 widgets, 14 ready-made setups and a drag-and-drop editor.
+- **Free, all of it.** No paid tier and no locked features. MIT or Apache-2.0.
 
-Each phone gets its own key, which you can remove at any time. Phones only send
-action names; what each action does is set on the computer. Risky actions
-(commands, power, keyboard...) ask for your approval on the computer first.
+> [!NOTE]
+> Dockmo is in early development. It has been used on a real Mac with an
+> Android phone; Windows and iPhone still need testers. See
+> [what has been tested](#what-has-been-tested).
 
-## Build from source
+## What you can do with it
 
-Needs Rust (version pinned in `rust-toolchain.toml`) and Node.js 22+.
-On Linux also: `libgtk-3-dev libayatana-appindicator3-dev libxdo-dev`.
+<img src="docs/images/pages.png" alt="Two Dockmo pages: OBS controls with an app mixer, and AI coding sessions with a prompt waiting for an answer">
+
+| | |
+|---|---|
+| **Shortcuts** | Open apps and websites, press key combos, type text, or chain steps into a macro |
+| **System stats** | CPU, memory, GPU, disks, network, ping and running processes |
+| **Sound** | Now playing, volume, microphone mute, hold-to-talk, output switching, and a per-app mixer (Windows and Linux) |
+| **Input** | Use the phone as a trackpad, keyboard, number pad or dictation pad |
+| **Streaming** | OBS scenes, recording, streaming and virtual camera. Going live needs a hold, so a stray tap can't do it |
+| **AI coding** | See Claude Code, Codex and OpenCode sessions and usage limits, and answer supported permission prompts from the phone |
+| **Smart home and servers** | Home Assistant, MQTT, 3D printers, Jellyfin, Docker and Podman, GitHub, Gitea, Wake-on-LAN |
+| **Everyday** | Clocks, timers, Pomodoro, notes, checklists, calendar files, photo frame, and optional weather and news |
+
+**Start from a setup made for you.** Pick one for developers, streamers, gamers,
+designers, video editors, music producers, students, writers, presenters and
+more, or begin with a blank page.
+
+**Make it yours.** Drag widgets into place, resize them, and see the change on
+your phone right away.
+
+<img src="docs/images/editor.png" alt="The layout editor in the browser, with a page grid and settings for the selected clock widget">
+
+**Pick a look.** Haze, Instrument, Sunday or Classic, each in dark, black and light.
+
+<img src="docs/images/styles.png" alt="The same page in the Haze, Instrument and Sunday styles">
+
+**No phone nearby?** Desk View shows the same dock in a window on your computer,
+or in the browser of another one.
+
+**Build on it.** Any script can send values and notifications to the dock through
+a small local API, and add-ons can bring their own widgets. See the
+[add-on guide](docs/ADDONS.md).
+
+## Install
+
+There are no ready-made downloads yet, so for now you build Dockmo from source.
+You need [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 22.6 or newer.
+
+On Debian or Ubuntu, install these first:
 
 ```sh
-cd web && npm ci && npm run build && cd ..
-cargo run -p dockmo            # with tray icon
-cargo run -p dockmo --no-default-features -- --no-tray   # headless
+sudo apt install build-essential libgtk-3-dev libayatana-appindicator3-dev libxdo-dev
 ```
 
-Tests: `cargo test` and `cd web && npm test`.
+Then, on any system:
 
-## Docs
+```sh
+git clone https://github.com/Dockmo/Dockmo.git
+cd Dockmo/web
+npm ci
+npm run build
+cd ..
+cargo run --release -p dockmo
+```
+
+For a computer without a desktop, leave out the tray icon:
+
+```sh
+cargo run --release -p dockmo --no-default-features -- --no-tray
+```
+
+## Connect your phone
+
+1. Start Dockmo. Its icon appears in the tray or menu bar and the settings page opens in your browser.
+2. Click **Pair a phone** and scan the QR code. The phone must be on the same network.
+3. Your phone's browser warns about the certificate. This is expected, because Dockmo makes its own. Continue past it.
+4. Check that both screens show the same 6-digit code and confirm on the computer.
+5. Tap **Start dock** and put the phone on its stand.
+
+Stuck? The [setup guide](docs/SETUP.md) covers firewalls, permissions and keeping the screen awake.
+
+## Private by design
+
+A device that can control your computer has to earn that trust.
+
+- **Your network only.** Connections from outside private networks are refused by default, and phone traffic is encrypted.
+- **No outbound connections by default.** Weather, GitHub and other online widgets stay off until you turn them on.
+- **Every phone is approved by you** and can be removed at any time. **Lock all phones** disconnects them all at once.
+- **Phones send button presses, not commands.** What a button does is set on the computer.
+- **Risky actions ask first.** Running commands, power, keyboard control and ending processes need your OK on the computer.
+
+Read the [security model](docs/SECURITY.md), including its known limits, and the
+[privacy page](docs/PRIVACY.md), which lists every connection Dockmo can make.
+
+## What has been tested
+
+| | Status |
+|---|---|
+| **macOS** | Used on a real Mac. No per-app mixer |
+| **Linux** | Automated tests on every change. On Wayland, trackpad and keyboard control only reach X11 apps |
+| **Windows** | Written, but not yet tried on a real PC |
+| **Android 8 or newer** | Used on a real phone in Chrome |
+| **iPhone and iPad, iOS 15 or newer** | Tried in the iPhone Simulator only |
+| **OBS, smart home and server widgets** | Tested against simulated services or test data, not yet the real ones |
+
+Tried it on something else? [Tell us how it went](https://github.com/Dockmo/Dockmo/issues). It helps a lot.
+
+## FAQ
+
+**Is it really free?** Yes. It's a hobby project with no paid version.
+
+**Does it work without internet?** Yes. The phone and computer only need to be on the same network.
+
+**Why does my phone say the connection isn't private?** Browsers only trust
+certificates issued for public websites. Dockmo runs on your own network, so it
+makes its own. The connection is still encrypted, and you compare a code on both screens when pairing.
+
+**Can I use more than one phone?** Yes. Each one is paired and given permissions separately.
+
+**Can I use it away from home?** Not over the open internet, on purpose. If you
+have your own VPN, you can allow its addresses in settings.
+
+**Does it start with my computer?** Not yet. You can add it to your system's startup apps yourself.
+
+## Documentation
 
 - [Setup and troubleshooting](docs/SETUP.md)
 - [Security model](docs/SECURITY.md)
 - [Privacy](docs/PRIVACY.md)
+- [Add-ons and push API](docs/ADDONS.md)
 - [Contributing](CONTRIBUTING.md)
+
+## Contributing
+
+Bug reports, ideas and code are welcome, and so are test reports from Windows
+and iPhone. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To run the tests:
+
+```sh
+cargo test
+cd web && npm test
+```
+
+If Dockmo earns a place on your desk, a star helps other people find it.
 
 ## License
 
-Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), whichever you prefer.
