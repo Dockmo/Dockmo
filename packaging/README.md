@@ -11,8 +11,7 @@ published automatically: each submission needs the maintainer's approval.
 ## Releasing
 
 1. Raise the version, merge, and run the Build workflow with "release" set to
-   `v<version>` (or push that tag). It
-   makes a draft release.
+   `v<version>` (or push that tag). It makes a draft release.
 2. On the computer that holds the update key, run
    `node scripts/sign-release.mjs <version> "What's new"`. It checks the draft's
    files, asks for the key's password, and adds the signed update list.

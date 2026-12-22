@@ -30,7 +30,7 @@ fn icon() -> Icon {
 }
 
 pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
-    let event_loop = EventLoopBuilder::new().build();
+    let event_loop = EventLoopBuilder::<()>::with_user_event().build();
     #[cfg(target_os = "macos")]
     let mut event_loop = event_loop;
     #[cfg(target_os = "macos")]
@@ -63,6 +63,22 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
     if st.update.configured() {
         let _ = menu.insert(&updates, 3);
     }
+
+    // The loop can sleep past its timer (seen on Linux), so wake it when
+    // something it shows changes or an update wants to restart Dockmo.
+    let wake = event_loop.create_proxy();
+    let watched = st.clone();
+    rt.spawn(async move {
+        loop {
+            tokio::select! {
+                _ = watched.changed.notified() => {}
+                _ = watched.update.restart_ready.notified() => {}
+            }
+            if wake.send_event(()).is_err() {
+                break;
+            }
+        }
+    });
 
     let mut tray = None;
     let _rt = rt; // keep the servers alive for the life of the event loop

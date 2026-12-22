@@ -38,7 +38,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Linux libraries
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libayatana-appindicator3-dev libxdo-dev
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libayatana-appindicator3-dev libxdo-dev xvfb dbus
       - run: rustup show
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - working-directory: web
@@ -59,8 +59,10 @@ jobs:
         run: node web/e2e/update.mjs e2e/old$EXT e2e/new$EXT target/debug/examples/sign_update$EXT
       # With the tray or menu-bar icon, which restarts from its own event loop.
       - name: Update for real, with the tray icon
-        if: runner.os != 'Linux'
         shell: bash
         env:
           E2E_TRAY: "1"
-        run: node web/e2e/update.mjs e2e/old$EXT e2e/new$EXT target/debug/examples/sign_update$EXT
+        run: |
+          RUN=""
+          if [ "$RUNNER_OS" = Linux ]; then RUN="xvfb-run -a dbus-run-session"; fi
+          $RUN node web/e2e/update.mjs e2e/old$EXT e2e/new$EXT target/debug/examples/sign_update$EXT

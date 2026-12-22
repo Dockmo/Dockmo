@@ -1,8 +1,7 @@
 # Release builds for all 6 targets. Runs by hand (Actions tab > Build >
 # Run workflow) or on a version tag. A version tag makes a draft release.
 # Run by hand with "release" set (e.g. v0.1.0) to tag the commit and make the
-# release, as a draft unless "publish" is ticked. Only the maintainer decides
-# to publish.
+# release. Always a draft: the maintainer signs it, then publishes.
 name: Build
 
 on:
