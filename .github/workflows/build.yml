@@ -80,6 +80,9 @@ jobs:
           if [ "${{ runner.os }}" = macOS ]; then codesign --force --sign - out/dockmo; fi
           cp LICENSE-MIT LICENSE-APACHE README.md out/
           cp docs/SETUP.md out/SETUP.md
+          # README links into docs/ (guides and screenshots), so ship those too.
+          mkdir -p out/docs && cp docs/*.md out/docs/
+          if [ -d docs/images ]; then cp -R docs/images out/docs/; fi
           cp licenses/dist-licenses.txt out/THIRD-PARTY-LICENSES.txt
           mkdir -p out/brand && cp brand/wordmark.svg brand/wordmark-on-dark.svg out/brand/
       - name: Package
