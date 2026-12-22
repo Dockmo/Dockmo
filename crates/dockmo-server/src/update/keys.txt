@@ -1,3 +1,8 @@
 # Public keys (minisign) that may sign a Dockmo update, one per line.
 # Public by design. The matching private keys must never be in this repository.
 # With no key listed, the update feature is off and hidden.
+
+# Main
+RWRohIyUspYlz4U4Tf7dWNrk6C4sGNTIE+dd1Ef3/s74UN6PU/YWpdT4
+# Spare, for when the main key is lost or stolen
+RWS77zhfktqqazUWk6WA4jHtBEzh/O/4/PucRzuFLWtKk8yIgFIzawzD

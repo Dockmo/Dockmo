@@ -44,7 +44,7 @@ jobs:
       - working-directory: web
         run: npm ci && npm run build
       - name: Update tests
-        run: cargo test --locked -p dockmo-server update
+        run: cargo test --locked -p dockmo-server update -- --include-ignored
       - name: Build an old and a new version
         shell: bash
         run: |

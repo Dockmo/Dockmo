@@ -4,7 +4,7 @@
 //
 //   node scripts/sign-release.mjs 0.2.0 ["What's new, in a few lines"]
 //
-// Needs gh (signed in) and minisign. The key is read from
+// Needs gh (signed in) and minisign (on the PATH or in ~/.local/bin). The key is read from
 // ~/.minisign/dockmo-update.key, or DOCKMO_UPDATE_KEY=<path>. minisign asks
 // for its password itself; this script never sees it. Keys are Ed25519
 // (minisign -G -E); the app does not read the newer default type yet.
@@ -32,6 +32,10 @@ function run(cmd, args, opts = {}) {
     stop(`${cmd} failed. ${(e.stderr ?? "").toString().trim()}`);
   }
 }
+
+// Terminal windows don't always have ~/.local/bin on their PATH.
+const local = join(homedir(), ".local", "bin", "minisign");
+const MINISIGN = existsSync(local) ? local : "minisign";
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--dir");
@@ -68,11 +72,11 @@ try {
   const list = join(dir, LIST);
   writeFileSync(list, `${JSON.stringify({ schema: 1, version, notes, assets }, null, 2)}\n`);
   console.log("Signing. minisign asks for your key's password now.");
-  run("minisign", ["-S", "-s", secret, "-m", list, "-x", `${list}.minisig`, "-t", `dockmo ${version}`], { stdio: "inherit" });
+  run(MINISIGN, ["-S", "-s", secret, "-m", list, "-x", `${list}.minisig`, "-t", `dockmo ${version}`], { stdio: "inherit" });
   // The app must accept it: check against the public keys it ships with.
   const ok = keys.some((k) => {
     try {
-      execFileSync("minisign", ["-V", "-q", "-P", k, "-x", `${list}.minisig`, "-m", list], { stdio: "ignore" });
+      execFileSync(MINISIGN, ["-V", "-q", "-P", k, "-x", `${list}.minisig`, "-m", list], { stdio: "ignore" });
       return true;
     } catch {
       return false;

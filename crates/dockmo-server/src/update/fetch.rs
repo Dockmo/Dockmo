@@ -142,4 +142,15 @@ mod tests {
             assert!(!allowed(bad), "{bad}");
         }
     }
+
+    /// Needs the internet; run by update.yml with `--ignored`.
+    #[test]
+    #[ignore = "contacts GitHub"]
+    fn reaches_real_github() {
+        // Any answer but an error: with or without a signed release out there.
+        manifest().unwrap();
+        // A small, fixed release file, to follow GitHub's redirect for real.
+        let url = "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_checksums.txt";
+        assert!(text(url).unwrap().unwrap().contains("gitleaks_8.30.1"));
+    }
 }
