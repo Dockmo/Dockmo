@@ -26,8 +26,8 @@ One tap, on a screen you already own. Free, open source and offline.
 
 > [!NOTE]
 > Dockmo is in early development. It has been used on a real Mac with an
-> Android phone; Windows and iPhone still need testers. See
-> [what has been tested](#what-has-been-tested).
+> Android phone. It also runs on Windows, but pairing a phone there and using
+> an iPhone still need testers. See [what has been tested](#what-has-been-tested).
 
 ## What you can do with it
 
@@ -119,9 +119,9 @@ Read the [security model](docs/SECURITY.md), including its known limits, and the
 
 | | Status |
 |---|---|
-| **macOS** | Used on a real Mac. No per-app mixer |
-| **Linux** | Automated tests on every change. On Wayland, trackpad and keyboard control only reach X11 apps |
-| **Windows** | Written, but not yet tried on a real PC |
+| **macOS** | Used on a real Apple silicon Mac, with an Android phone paired. The Intel build has only run under Rosetta. No per-app mixer |
+| **Linux** | Automated tests on every change, not yet used day to day on a real desktop. On Wayland, trackpad and keyboard control only reach X11 apps |
+| **Windows** | Starts on a real x64 PC, with settings, widgets and the tray icon working. Pairing a phone hasn't been tried yet. The ARM build has never been run |
 | **Android 8 or newer** | Used on a real phone in Chrome |
 | **iPhone and iPad, iOS 15 or newer** | Tried in the iPhone Simulator only |
 | **OBS, smart home and server widgets** | Tested against simulated services or test data, not yet the real ones |
@@ -143,7 +143,7 @@ makes its own. The connection is still encrypted, and you compare a code on both
 **Can I use it away from home?** Not over the open internet, on purpose. If you
 have your own VPN, you can allow its addresses in settings.
 
-**Does it start with my computer?** Not yet. You can add it to your system's startup apps yourself.
+**Does it start with my computer?** Only if you want it to. Tick **Start Dockmo when I sign in to this computer** on the Phones tab in settings.
 
 ## Documentation
 
@@ -155,8 +155,8 @@ have your own VPN, you can allow its addresses in settings.
 
 ## Contributing
 
-Bug reports, ideas and code are welcome, and so are test reports from Windows
-and iPhone. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To run the tests:
+Bug reports, ideas and code are welcome, and so are test reports from Windows,
+Linux and iPhone. Start with [CONTRIBUTING.md](CONTRIBUTING.md). To run the tests:
 
 ```sh
 cargo test
