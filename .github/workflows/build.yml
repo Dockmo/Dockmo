@@ -1,10 +1,21 @@
 # Release builds for all 6 targets. Runs by hand (Actions tab > Build >
-# Run workflow) or on a version tag. Publishing a GitHub Release is a separate,
-# manual step that needs the maintainer's approval.
+# Run workflow) or on a version tag. A version tag makes a draft release.
+# Run by hand with "release" set (e.g. v0.1.0) to tag the commit and make the
+# release, as a draft unless "publish" is ticked. Only the maintainer decides
+# to publish.
 name: Build
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Version to release, e.g. v0.1.0 (leave empty to only build)"
+        required: false
+        default: ""
+      publish:
+        description: "Publish the release right away (otherwise a draft)"
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
 
@@ -138,24 +149,31 @@ jobs:
           name: all-with-checksums
           path: dist
 
-  # Only on a version tag: creates a DRAFT release (never published here).
-  # The maintainer reviews the draft on GitHub and presses Publish by hand.
-  draft-release:
-    if: startsWith(github.ref, 'refs/tags/v')
+  # On a version tag, or by hand with "release" set. Needs every build and its
+  # smoke test to pass first.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release != '')
     needs: checksums
     runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: all-with-checksums
           path: dist
-      - name: Draft release
+      - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.release || github.ref_name }}
+          PUBLISH: ${{ inputs.publish && 'yes' || 'no' }}
         run: |
-          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --draft \
-            --title "Dockmo $TAG" \
-            --notes "Unsigned builds. See SETUP.md in each archive for the Windows SmartScreen and macOS Gatekeeper warnings. Verify downloads with SHA256SUMS."
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "::error::bad version $TAG"; exit 1;; esac
+          VER=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          [ "v$VER" = "$TAG" ] || { echo "::error::Cargo.toml says $VER, not $TAG"; exit 1; }
+          NOTES=.github/release-notes/$TAG.md
+          [ -f "$NOTES" ] || NOTES=/dev/null
+          DRAFT=--draft; [ "$PUBLISH" = yes ] && DRAFT=
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Dockmo ${TAG#v}" --notes-file "$NOTES" $DRAFT
