@@ -93,6 +93,10 @@ impl Hub {
         lock(&self.secrets).get(key).to_string()
     }
 
+    pub fn set_secret(&self, key: &str, value: &str) {
+        lock(&self.secrets).set(key, value);
+    }
+
     pub fn has_secret(&self, key: &str) -> bool {
         lock(&self.secrets).has(key)
     }

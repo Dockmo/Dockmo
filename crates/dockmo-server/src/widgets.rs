@@ -42,7 +42,7 @@ pub const TOPICS: &[(&str, Ability, u64)] = &[
     (crate::ai::TOPIC_PROMPTS, Ability::AiSessions, 15),
     (crate::everyday::TOPIC_STORE, Ability::Everyday, 5),
     (crate::everyday::TOPIC_AGENDA, Ability::Everyday, 30),
-    (crate::everyday::TOPIC_PHOTOS, Ability::Everyday, 30),
+    (crate::everyday::TOPIC_PHOTOS, Ability::Everyday, 5),
     // The internet widgets check their own cache; each is off until the
     // owner turns it on in the PC settings.
     (crate::everyday::TOPIC_WEATHER, Ability::Everyday, 60),
@@ -266,7 +266,7 @@ fn sample_everyday(st: &crate::state::AppState, topic: &str) -> Option<Value> {
     Some(match topic {
         ed::TOPIC_STORE => st.ed.snapshot(),
         ed::TOPIC_AGENDA => ed::agenda_value(&dirs.ics_dir),
-        ed::TOPIC_PHOTOS => ed::photos_value(&dirs.photo_dir),
+        ed::TOPIC_PHOTOS => crate::photos::topic_value(st),
         ed::TOPIC_WEATHER => st.ed.online.value(ed::TOPIC_WEATHER, &online),
         ed::TOPIC_AIR => st.ed.online.value(ed::TOPIC_AIR, &online),
         ed::TOPIC_RADIO => crate::radio::stations_value(&online),

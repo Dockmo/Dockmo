@@ -19,6 +19,7 @@ pub mod lan;
 pub mod netinfo;
 pub mod obs;
 pub mod online;
+pub mod photos;
 pub mod radio;
 mod same_user;
 pub mod state;

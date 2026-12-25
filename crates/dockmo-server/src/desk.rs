@@ -36,6 +36,10 @@ pub fn routes() -> Router<Shared> {
     Router::new()
         .route("/desk", get(redirect))
         .route("/desk/api/info", get(info))
+        .route(
+            "/desk/api/photo/{album}/{n}",
+            get(crate::photos::desk_photo),
+        )
         .route("/desk/ws", get(ws_handler))
         .route("/desk/", get(asset))
         .route("/desk/{*rest}", get(asset))
@@ -58,7 +62,7 @@ async fn asset(req: Request) -> Response {
 }
 
 /// The Desk View device id, created on first use.
-fn device_id(st: &AppState) -> Option<String> {
+pub(crate) fn device_id(st: &AppState) -> Option<String> {
     let mut g = st.lock();
     if let Some(d) = g.devices.find_by_agent(DEVICE_AGENT) {
         return Some(d.id.clone());

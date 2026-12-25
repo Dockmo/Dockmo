@@ -13,6 +13,7 @@ import {
 } from "../shared/everyday.ts";
 import { QUOTES, quoteIndex } from "../shared/quotes.ts";
 import { action, data } from "./connection.ts";
+import { PhotoFrame } from "./photo.tsx";
 import { beep, cfg, useNow } from "./util.ts";
 
 type Props = { w: Widget; page: string };
@@ -391,49 +392,6 @@ function Checklist({ w, page }: Props) {
       </div>
     </div>
   );
-}
-
-// ---------- photo frame ----------
-
-function b64ToUrl(b64: string, mime: string): string {
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return URL.createObjectURL(new Blob([bytes], { type: mime }));
-}
-
-function PhotoFrame({ w }: Props) {
-  const info = data.value["ed_photos"] as { configured: boolean; count: number } | undefined;
-  const every = Math.max(5, Number(cfg(w, "interval_s", 30)) || 30);
-  const [i, setI] = useState(0);
-  const [url, setUrl] = useState("");
-  const count = info?.count ?? 0;
-  useEffect(() => {
-    if (count < 2) return;
-    const id = setInterval(() => setI((x) => x + 1), every * 1000);
-    return () => clearInterval(id);
-  }, [count, every]);
-  useEffect(() => {
-    if (!count) return;
-    let dead = false;
-    let made = "";
-    void action("photo.get", { args: { i: i % count } }).then((r) => {
-      const d = r.data as { mime: string; b64: string } | undefined;
-      if (dead || !r.ok || !d) return;
-      made = b64ToUrl(d.b64, d.mime);
-      setUrl((old) => {
-        if (old) URL.revokeObjectURL(old);
-        return made;
-      });
-    });
-    return () => {
-      dead = true;
-    };
-  }, [i, count]);
-  useEffect(() => () => url && URL.revokeObjectURL(url), []);
-  if (!info) return <Note text={t("ed.loading")} />;
-  if (!count) return <Note text={t("ed.photo.none")} />;
-  return url ? <img class={`photo ${cfg(w, "fit", "cover")}`} src={url} alt={t("ed.photo.alt", { n: (i % count) + 1 })} /> : <Note text={t("ed.loading")} />;
 }
 
 // ---------- agenda ----------

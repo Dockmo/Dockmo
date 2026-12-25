@@ -57,6 +57,7 @@ pub fn router(state: Shared) -> Router {
         .route("/ext/v1/notify", post(crate::automation::ext_notify))
         .route("/ext/v1/page", post(crate::automation::ext_page))
         .route("/ext/v1/hook/{name}", post(crate::automation::ext_hook))
+        .route("/api/photo/{album}/{n}", get(crate::photos::lan_photo))
         .route("/radio/{n}", get(crate::radio::stream))
         .fallback(get(asset))
         .layer(axum::extract::DefaultBodyLimit::max(64 * 1024))

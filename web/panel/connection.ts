@@ -28,6 +28,8 @@ const BASE = isDesk ? "/desk" : "";
 export const isPreview = isDesk && new URLSearchParams(location.search).has("preview");
 /** Preview only: the page the settings editor is showing. */
 export const previewPage = signal<string | null>(isPreview ? new URLSearchParams(location.search).get("page") : null);
+/** Where the PC serves picture `n` of an album ("" = the first album). */
+export const photoUrl = (album: string, n: number) => `${BASE}/api/photo/${encodeURIComponent(album || "-")}/${n}`;
 const WS_SCHEME = location.protocol === "https:" ? "wss" : "ws";
 
 export const conn = signal<ConnState>({ kind: "loading" });

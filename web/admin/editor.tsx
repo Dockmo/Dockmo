@@ -8,6 +8,8 @@ import { applyLook, DEFAULT_LOOK, LOOKS } from "../shared/look.ts";
 import type { Layout, Page, PanelSettings, Widget } from "../shared/layout.ts";
 import { INT_DEFAULTS, INT_KINDS, IntWidgetForm } from "./int-widgets.tsx";
 import { ProfileBar } from "./profiles.tsx";
+import { PhotoFrameForm } from "./photos.tsx";
+import type { Frame } from "../shared/frames.ts";
 import { Preview } from "./preview.tsx";
 import { autoCall, type AddonRow, type AutoStatus } from "./automation.tsx";
 
@@ -286,7 +288,7 @@ export function lineToStep(line: string): Record<string, unknown> | null {
   }
 }
 
-function WidgetForm(props: { w: Widget; set: (c: Record<string, unknown>) => void }) {
+function WidgetForm(props: { w: Widget; set: (c: Record<string, unknown>) => void; frames: Frame[]; setFrames: (frames: Frame[], c: Record<string, unknown>) => void }) {
   const { w, set } = props;
   const c = w.config;
   const num = (k: string, label: string, min: number, max: number) => (
@@ -490,16 +492,7 @@ function WidgetForm(props: { w: Widget; set: (c: Record<string, unknown>) => voi
     case "quotes": return num("interval_s", t("editor.interval"), 10, 3600);
     case "notes": case "checklist": return txt("label", t("editor.label"), 40);
     case "photo_frame":
-      return (
-        <>
-          {num("interval_s", t("editor.interval"), 5, 3600)}
-          <Field label={t("editor.fit")}>
-            <select value={String(c.fit ?? "cover")} onChange={(e) => set({ ...c, fit: (e.target as HTMLSelectElement).value })}>
-              {["cover", "contain"].map((o) => <option value={o}>{t(`editor.fit.${o}`)}</option>)}
-            </select>
-          </Field>
-        </>
-      );
+      return <PhotoFrameForm key={w.id} w={w} set={set} frames={props.frames} setFrames={props.setFrames} />;
     case "agenda": return <>{num("days", t("editor.days"), 1, 30)}{num("max", t("editor.maxRows"), 1, 20)}</>;
     case "news": return num("max", t("editor.maxRows"), 1, 12);
     case "text":
@@ -821,6 +814,7 @@ export function Editor() {
   if (!layout) return <p class="muted">{t("panel.loading")}</p>;
   const page = layout.pages[Math.min(pageIdx, layout.pages.length - 1)];
   const setPage = (p: Page) => commit({ ...layout, pages: layout.pages.map((x) => (x.id === page.id ? p : x)) });
+  const withConfig = (id: string, config: Record<string, unknown>): Page => ({ ...page, widgets: page.widgets.map((x) => (x.id === id ? { ...x, config } : x)) });
   const widget = page.widgets.find((w) => w.id === selected) ?? null;
   const pageIds = new Set(layout.pages.map((p) => p.id));
 
@@ -1012,7 +1006,14 @@ export function Editor() {
           ) : widget ? (
             <>
               <h3>{t(`kind.${widget.kind}`)}</h3>
-              <WidgetForm w={widget} set={(config) => setPage({ ...page, widgets: page.widgets.map((x) => (x.id === widget.id ? { ...x, config } : x)) })} />
+              <WidgetForm
+                w={widget}
+                set={(config) => setPage(withConfig(widget.id, config))}
+                frames={layout.settings.frames ?? []}
+                setFrames={(frames, config) =>
+                  commit({ ...layout, settings: { ...layout.settings, frames }, pages: layout.pages.map((x) => (x.id === page.id ? withConfig(widget.id, config) : x)) })
+                }
+              />
               <label class="toggle">
                 <input
                   type="checkbox"

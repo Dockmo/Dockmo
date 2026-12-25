@@ -62,7 +62,7 @@ export const QA_DATA: Record<string, unknown> = {
     { title: "Standup", start: localIso(1), end: null, all_day: false, location: "Room 2" },
     { title: "Design review", start: localIso(26), end: null, all_day: false, location: "" },
     { title: "Holiday", start: localIso(50).slice(0, 10), end: null, all_day: true, location: "" } ] },
-  ed_photos: { configured: true, count: 0 },
+  ed_photos: { albums: [] },
   ed_weather: { temp: 14, unit: "C", code: 3, feels: 12, wind: 18, humidity: 71, days: [
     { date: "2026-12-21", code: 3, max: 15, min: 8 }, { date: "2026-12-22", code: 61, max: 12, min: 7 },
     { date: "2026-12-23", code: 0, max: 16, min: 6 }, { date: "2026-12-24", code: 2, max: 14, min: 9 }, { date: "2026-12-25", code: 45, max: 11, min: 5 } ] },
@@ -127,7 +127,7 @@ export const CELLS: Record<string, Cell[]> = {
   quotes: [c(2, 1)],
   notes: [c(2, 2, { label: "Notes" })],
   checklist: [c(2, 2, { label: "Today" })],
-  photo_frame: [c(2, 2)],
+  photo_frame: [c(2, 2), c(2, 2, { frame: "oak" })],
   agenda: [c(3, 2)],
   sun_moon: [c(2, 2, { lat: 51.5, lon: -0.12 })],
   radio: [c(2, 1)],

@@ -85,6 +85,94 @@ pub struct PanelSettings {
     /// Seconds of visible countdown before an automatic page switch (idle
     /// return, push API). 0 = switch at once.
     pub switch_countdown_s: u8,
+    /// Picture frames the user designed (photo frame widget).
+    pub frames: Vec<Frame>,
+}
+
+pub const MAX_FRAMES: usize = 24;
+/// Frame materials the panel can draw (web/shared/frames.ts).
+pub const FRAME_STYLES: &[&str] = &[
+    "solid", "gradient", "wood", "metal", "double", "stripes", "dots", "film",
+];
+
+/// A picture frame. Sizes are percent of the picture area's shorter side.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Frame {
+    pub id: String,
+    pub name: String,
+    pub style: String,
+    pub color: String,
+    pub color2: String,
+    pub width: u8,
+    /// Extra room below the picture, like an instant photo.
+    pub bottom: u8,
+    pub mat: u8,
+    pub mat_color: String,
+    pub radius: u8,
+    pub shadow: bool,
+    /// A short text or emoji on each corner.
+    pub corner: String,
+    /// The user's own frame picture, laid over the photo ("" = none).
+    pub image: String,
+}
+
+impl Default for Frame {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            name: String::new(),
+            style: "solid".into(),
+            color: "#1c1c1e".into(),
+            color2: "#48484a".into(),
+            width: 5,
+            bottom: 0,
+            mat: 0,
+            mat_color: "#f7f4ee".into(),
+            radius: 0,
+            shadow: true,
+            corner: String::new(),
+            image: String::new(),
+        }
+    }
+}
+
+fn hex_color(s: &str) -> bool {
+    s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn check_image(s: &str) -> Result<(), LayoutError> {
+    if !s.is_empty() && (!s.starts_with("data:image/") || s.len() > MAX_IMAGE_BYTES * 4 / 3 + 64) {
+        return err("image must be a data:image URL under 256 KB");
+    }
+    if s.starts_with("data:image/svg") {
+        return err("SVG images are not allowed (they can contain scripts)");
+    }
+    Ok(())
+}
+
+impl Frame {
+    fn validate(&self) -> Result<(), LayoutError> {
+        if !valid_id(&self.id) || self.name.chars().count() > 40 {
+            return err("bad frame name");
+        }
+        if !FRAME_STYLES.contains(&self.style.as_str()) {
+            return err("bad frame style");
+        }
+        if ![&self.color, &self.color2, &self.mat_color]
+            .iter()
+            .all(|c| hex_color(c))
+        {
+            return err("bad frame colour");
+        }
+        if self.width > 25 || self.mat > 25 || self.bottom > 25 || self.radius > 50 {
+            return err("frame size out of range");
+        }
+        if self.corner.chars().count() > 8 {
+            return err("frame corner text too long");
+        }
+        check_image(&self.image)
+    }
 }
 
 impl Default for PanelSettings {
@@ -103,6 +191,7 @@ impl Default for PanelSettings {
             accent: String::new(),
             profile: String::new(),
             switch_countdown_s: 3,
+            frames: Vec::new(),
         }
     }
 }
@@ -213,7 +302,15 @@ fn public_keys(kind: &str) -> &'static [&'static str] {
         "breathing" => &["pattern", "label"],
         "quotes" => &["interval_s", "label"],
         "notes" | "checklist" => &["label"],
-        "photo_frame" => &["interval_s", "fit"],
+        "photo_frame" => &[
+            "interval_s",
+            "fit",
+            "album",
+            "order",
+            "transition",
+            "frame",
+            "area",
+        ],
         "agenda" => &["label", "days", "max"],
         "radio" => &["label"],
         "sun_moon" => &["label", "lat", "lon", "hour12"],
@@ -293,16 +390,7 @@ impl Layout {
                 }
                 for (k, v) in &w.config {
                     if k == "image" {
-                        let s = v.as_str().unwrap_or("");
-                        if !s.is_empty()
-                            && (!s.starts_with("data:image/")
-                                || s.len() > MAX_IMAGE_BYTES * 4 / 3 + 64)
-                        {
-                            return err("image must be a data:image URL under 256 KB");
-                        }
-                        if s.starts_with("data:image/svg") {
-                            return err("SVG images are not allowed (they can contain scripts)");
-                        }
+                        check_image(v.as_str().unwrap_or(""))?;
                     } else if let Value::String(s) = v {
                         if s.len() > 4096 {
                             return err(format!("config value {k} too long"));
@@ -326,6 +414,16 @@ impl Layout {
         }
         if s.switch_countdown_s > 30 {
             return err("countdown must be 0..30 s");
+        }
+        let mut frame_ids = std::collections::HashSet::new();
+        if s.frames.len() > MAX_FRAMES {
+            return err("too many frames");
+        }
+        for f in &s.frames {
+            f.validate()?;
+            if !frame_ids.insert(f.id.as_str()) {
+                return err("duplicate frame");
+            }
         }
         if !(0.05..=1.0).contains(&s.night_level) {
             return err("night level must be 0.05..1");
@@ -423,6 +521,36 @@ mod tests {
         let mut l = sample();
         l.settings.look = "instrument".into();
         assert!(l.validate().is_ok());
+    }
+
+    #[test]
+    fn frames_are_checked() {
+        let with = |f: Frame| {
+            let mut l = sample();
+            l.settings.frames = vec![f];
+            l.validate()
+        };
+        let ok = Frame {
+            id: "my-1".into(),
+            name: "Mine".into(),
+            ..Frame::default()
+        };
+        assert!(with(ok.clone()).is_ok());
+        let mut l = sample();
+        l.settings.frames = vec![ok.clone(), ok.clone()];
+        assert!(l.validate().is_err());
+        for change in [
+            (|f: &mut Frame| f.color = "red;}".into()) as fn(&mut Frame),
+            |f| f.style = "lava".into(),
+            |f| f.width = 60,
+            |f| f.id = "../x".into(),
+            |f| f.image = "https://tracker.example/x.png".into(),
+            |f| f.image = "data:image/svg+xml,<svg/>".into(),
+        ] {
+            let mut f = ok.clone();
+            change(&mut f);
+            assert!(with(f).is_err());
+        }
     }
 
     #[test]

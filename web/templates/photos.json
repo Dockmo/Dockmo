@@ -1,0 +1,31 @@
+{
+ "id": "photos",
+ "name": "Photos",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  {
+   "id": "photo",
+   "kind": "photo_frame",
+   "x": 0,
+   "y": 0,
+   "w": 6,
+   "h": 3,
+   "config": {
+    "interval_s": 30,
+    "fit": "cover",
+    "transition": "zoom",
+    "area": "page"
+   }
+  },
+  {
+   "id": "clock",
+   "kind": "clock",
+   "x": 0,
+   "y": 3,
+   "w": 2,
+   "h": 1,
+   "config": {}
+  }
+ ]
+}

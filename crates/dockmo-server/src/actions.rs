@@ -126,9 +126,9 @@ static BUILTIN: &[ActionDef] = &[
         handler: crate::everyday::store_add,
     },
     ActionDef {
-        id: "photo.get",
+        id: "photo.open",
         ability: Ability::Everyday,
-        handler: crate::everyday::photo_get,
+        handler: crate::photos::open,
     },
     ActionDef {
         id: "ai.answer",

@@ -1,3 +1,4 @@
+@import "../shared/frames.css";
 /* Phone panel. Dark by default, follows the phone's light setting.
    Big touch targets (48 px+), respects reduced motion. */
 :root {
@@ -15,6 +16,8 @@
   /* night clock: dim red, still readable (>= 4.5:1 on black) */
   --night-bg: black;
   --photo-bg: black;
+  --on-photo: white;
+  --on-photo-dim: rgba(255,255,255,0.55);
   --night-fg: color-mix(in srgb, red 85%, white);
   --night-fg-dim: color-mix(in srgb, red 80%, white);
   --on-danger: #1a0505;
@@ -643,9 +646,39 @@ footer { margin-top: auto; text-align: center; }
 .checklist li input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--accent); }
 .checklist li.done span { text-decoration: line-through; color: var(--muted); }
 .list-input { flex: 1; min-width: 0; min-height: 44px; background: var(--fill); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; padding: 0 10px; font: inherit; }
-.photo { width: 100%; height: 100%; display: block; border-radius: inherit; }
-.photo.cover { object-fit: cover; }
-.photo.contain { object-fit: contain; background: var(--photo-bg); }
+.ph { position: relative; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; }
+.ph-stage { position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.ph-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ph-img.cover { object-fit: cover; }
+.ph-img.contain { object-fit: contain; background: var(--photo-bg); }
+.framed .ph-img.contain { background: var(--fr-mc); }
+.framed .empty { color: var(--photo-bg); background: var(--fr-mc); }
+.ph-fade, .ph-zoom { animation: ph-fade 1.2s ease both; }
+.ph-slide { animation: ph-slide 0.8s cubic-bezier(.2,.8,.2,1) both; }
+.ph-zoom { animation: ph-fade 1.2s ease both, ph-zoom var(--ph-time, 30s) linear both; }
+@keyframes ph-fade { from { opacity: 0; } }
+@keyframes ph-slide { from { transform: translateX(100%); } }
+@keyframes ph-zoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+.ph-tap { position: absolute; inset: 0; width: 100%; height: 100%; background: none; border: none; padding: 0; cursor: pointer; }
+.ph-tap:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.ph-bar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 2px; max-width: 100%; padding: 2px; border-radius: 999px; background: var(--card); color: var(--fg); border: 1px solid var(--line); }
+.ph-bar button { flex: 0 1 48px; min-width: 32px; height: 48px; padding: 0; background: none; border: none; color: inherit; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.ph-overlay { position: fixed; inset: 0; z-index: 9; background: var(--photo-bg); border-radius: 0; }
+.ph-full .ph-bar { bottom: max(20px, var(--safe-bottom, env(safe-area-inset-bottom))); }
+/* A photo behind the whole page: edge to edge, other widgets on top. */
+.page.has-fill { position: relative; z-index: 0; }
+.page.has-fill .grid-page { pointer-events: none; }
+.page.has-fill .cell { pointer-events: auto; }
+.dock-root .page.has-fill .cell.fill-page.fill-page { position: absolute; inset: 0; z-index: -1; border: none; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.fill-page .ph-bar { bottom: max(44px, calc(var(--safe-bottom, env(safe-area-inset-bottom)) + 40px)); }
+/* The page dots float over the photo; other pages keep room for them. */
+.dock-root.any-fill .dots { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; }
+.dock-root.any-fill .dot-btn { pointer-events: auto; }
+.dock-root.any-fill.many .page { padding-bottom: calc(32px + max(4px, var(--safe-bottom, env(safe-area-inset-bottom)))); }
+.dock-root.on-fill .dot-btn span, .dock-root.on-fill .menu-btn svg { filter: drop-shadow(0 0 2px var(--photo-bg)) drop-shadow(0 0 1px var(--photo-bg)); }
+.dock-root.on-fill .dot-btn span { background: var(--on-photo-dim); }
+.dock-root.on-fill .dot-btn.on span { background: var(--on-photo); }
+.dock-root.on-fill .menu-btn { color: var(--on-photo); }
 .agenda { width: 100%; height: 100%; overflow: auto; padding: 8px 12px; }
 .agenda h3 { margin: 6px 0 2px; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .agenda ul { list-style: none; margin: 0; padding: 0; }

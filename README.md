@@ -42,7 +42,7 @@ One tap, on a screen you already own. Free, open source and offline.
 | **Streaming** | OBS scenes, recording, streaming and virtual camera. Going live needs a hold, so a stray tap can't do it |
 | **AI coding** | See Claude Code, Codex and OpenCode sessions and usage limits, and answer supported permission prompts from the phone |
 | **Smart home and servers** | Home Assistant, MQTT, 3D printers, Jellyfin, Docker and Podman, GitHub, Gitea, Wake-on-LAN |
-| **Everyday** | Clocks, timers, Pomodoro, notes, checklists, calendar files, photo frame, and optional weather and news |
+| **Everyday** | Clocks, timers, Pomodoro, notes, checklists, calendar files, photo slideshows with frames, and optional weather and news |
 
 **Start from a setup made for you.** Pick one for developers, streamers, gamers,
 designers, video editors, music producers, students, writers, presenters and
