@@ -9,13 +9,20 @@ use crate::actions::HOLD_MS;
 use crate::state::{Outgoing, Shared};
 use dockmo_core::permissions::{decide, Ability, Decision, Grants};
 use dockmo_core::protocol::ServerMsg;
+use dockmo_core::sitting::Sitting;
 use dockmo_platform::monitor::Monitor;
+use dockmo_platform::presence::Presence;
 use dockmo_platform::processes::{Proc, Processes, SortBy};
 use dockmo_platform::{audio, input, launch, media, ping};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+
+/// Where the mouse pointer is (never clicks or keys).
+pub const TOPIC_POINTER: &str = "pointer";
+/// Time worked since the last break, and time since the last input.
+pub const TOPIC_SITTING: &str = "sitting";
 
 /// Topic, the ability it needs, and its update period in seconds.
 pub const TOPICS: &[(&str, Ability, u64)] = &[
@@ -34,6 +41,10 @@ pub const TOPICS: &[(&str, Ability, u64)] = &[
     ("audio_devices", Ability::Media, 3),
     // Sent by its own fast loop (`levels_loop`), not the 1 s sampler.
     ("levels", Ability::Media, 0),
+    // Sent by `presence_loop`. Only while a Deskbot or Petdesk widget has the
+    // matching switch on.
+    (TOPIC_POINTER, Ability::Monitoring, 0),
+    (TOPIC_SITTING, Ability::Monitoring, 0),
     ("procs_top", Ability::Monitoring, 2),
     ("procs", Ability::Monitoring, 2),
     (crate::ai::TOPIC_SESSIONS, Ability::AiSessions, 3),
@@ -257,6 +268,67 @@ pub async fn levels_loop(st: Shared) {
     }
 }
 
+/// Mouse position (about 20 times a second, while a phone shows it) and
+/// working time for Deskbot and Petdesk. Nothing is stored; working time is
+/// counted in memory, and only while a widget asks for break reminders.
+pub async fn presence_loop(st: Shared) {
+    let presence = Arc::new(Mutex::new(Presence::default()));
+    let mut sitting = Sitting::default();
+    let mut next_sitting = std::time::Instant::now();
+    loop {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        let (follow, breaks, break_s) = {
+            let mut g = st.lock();
+            let watched = |t: &str| g.conns.values().flatten().any(|c| c.topics.contains(t));
+            let follow = watched(TOPIC_POINTER) && g.layout.companion_wants("follow");
+            let breaks = g.layout.companion_wants("breaks");
+            if !follow {
+                g.last_data.remove(TOPIC_POINTER);
+            }
+            if !breaks {
+                g.last_data.remove(TOPIC_SITTING);
+            }
+            (follow, breaks, g.layout.break_len_s())
+        };
+        if !breaks {
+            sitting = Sitting::default();
+        }
+        let ask_idle = breaks && std::time::Instant::now() >= next_sitting;
+        if !follow && !ask_idle {
+            continue;
+        }
+        let p = presence.clone();
+        let Ok((pointer, idle)) = tokio::task::spawn_blocking(move || {
+            let mut p = p.lock().unwrap_or_else(|e| e.into_inner());
+            (
+                follow.then(|| p.pointer()),
+                if ask_idle { p.idle_s() } else { None },
+            )
+        })
+        .await
+        else {
+            continue;
+        };
+        let mut out = Vec::new();
+        if let Some(p) = pointer {
+            // Three decimals are plenty for a pair of eyes.
+            let r = |v: f64| (v * 1000.0).round() / 1000.0;
+            let v = p.map(|p| json!({ "x": r(p.x), "y": r(p.y), "a": r(p.aspect) }));
+            out.push((TOPIC_POINTER.to_string(), json!(v)));
+        }
+        if ask_idle {
+            next_sitting = std::time::Instant::now() + Duration::from_secs(2);
+            // Null when this system doesn't say how long it has been idle.
+            let v = idle.map(|i| {
+                let s = sitting.update(dockmo_core::now_ms(), i, break_s);
+                json!({ "sit_s": s, "idle_s": i })
+            });
+            out.push((TOPIC_SITTING.to_string(), json!(v)));
+        }
+        publish(&st, out);
+    }
+}
+
 fn sample_everyday(st: &crate::state::AppState, topic: &str) -> Option<Value> {
     use crate::everyday as ed;
     let (dirs, online) = {
@@ -292,7 +364,16 @@ pub(crate) fn publish(st: &crate::state::AppState, values: Vec<(String, Value)>)
         // Media and volume rarely change: only send when they do.
         if (matches!(
             topic.as_str(),
-            "media" | "volume" | "system" | "mixer" | "mic" | "audio_devices" | "levels" | "obs"
+            "media"
+                | "volume"
+                | "system"
+                | "mixer"
+                | "mic"
+                | "audio_devices"
+                | "levels"
+                | "obs"
+                | "pointer"
+                | "sitting"
         ) || is_ai(&topic)
             || is_everyday(&topic)
             || crate::integrations::is_topic(&topic))

@@ -13,6 +13,7 @@ mod mac_audio;
 pub mod media;
 pub mod monitor;
 pub mod ping;
+pub mod presence;
 pub mod processes;
 #[cfg(windows)]
 mod win;

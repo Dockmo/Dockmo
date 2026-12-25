@@ -1,4 +1,6 @@
 @import "../shared/frames.css";
+@import "./pet.css";
+@import "./deskbot.css";
 /* Phone panel. Dark by default, follows the phone's light setting.
    Big touch targets (48 px+), respects reduced motion. */
 :root {

@@ -14,6 +14,8 @@ import { INTEGRATION_WIDGETS } from "./integrations.tsx";
 import { AudioDevices, Mic, Mixer, Processes } from "./control.tsx";
 import { AiLimits, AiPrompts, AiSessions, AiUsage } from "./ai.tsx";
 import { AddonWidget, ValueWidget } from "./addon.tsx";
+import { Deskbot } from "./deskbot.tsx";
+import { Pet } from "./pet.tsx";
 import { EVERYDAY_WIDGETS, FocusWeek, useFocusHistory } from "./everyday.tsx";
 
 type Props = { w: Widget; page: string };
@@ -546,6 +548,8 @@ export const WIDGETS: Record<string, (p: Props) => preact.JSX.Element> = {
   text: Text,
   ...INPUT_WIDGETS,
   ...EVERYDAY_WIDGETS,
+  deskbot: Deskbot,
+  pet: Pet,
   obs: Obs,
   ai_sessions: AiSessions,
   ai_usage: AiUsage,

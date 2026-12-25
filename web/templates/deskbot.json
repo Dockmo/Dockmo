@@ -1,0 +1,17 @@
+{
+ "id": "deskbot",
+ "name": "Deskbot",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  {
+   "id": "deskbot",
+   "kind": "deskbot",
+   "x": 0,
+   "y": 0,
+   "w": 6,
+   "h": 4,
+   "config": {}
+  }
+ ]
+}

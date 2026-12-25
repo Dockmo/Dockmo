@@ -7,6 +7,8 @@ import { Icon, ICON_NAMES } from "../shared/icons.tsx";
 import { applyLook, customTheme, ownEffect } from "../shared/look.ts";
 import { EffectFields, StylePicker, ThemeEditor } from "./themes.tsx";
 import type { Layout, Page, PanelSettings, Widget } from "../shared/layout.ts";
+import { DeskbotForm } from "./deskbot-form.tsx";
+import { PetForm } from "./pet-form.tsx";
 import { INT_DEFAULTS, INT_KINDS, IntWidgetForm } from "./int-widgets.tsx";
 import { ProfileBar } from "./profiles.tsx";
 import { PhotoFrameForm } from "./photos.tsx";
@@ -17,7 +19,7 @@ import { autoCall, type AddonRow, type AutoStatus } from "./automation.tsx";
 /** Pocket widgets run on the phone alone; everything else is a Live widget (PC data or control). */
 const POCKET = new Set([
   "clock", "analog_clock", "world_clock", "date", "timer", "stopwatch", "pomodoro", "text",
-  "word_clock", "night_clock", "countdown", "time_progress", "quick_timer", "counter", "breathing", "sun_moon",
+  "word_clock", "night_clock", "countdown", "time_progress", "quick_timer", "counter", "breathing", "sun_moon", "deskbot", "pet",
 ]);
 const KINDS = [
   "shortcut", "clock", "date", "analog_clock", "world_clock", "timer", "stopwatch", "pomodoro",
@@ -25,7 +27,7 @@ const KINDS = [
   "trackpad", "keyboard", "numpad", "dictation", "obs",
   "ai_sessions", "ai_limits", "ai_usage", "ai_prompts", "value", "addon",
   "word_clock", "night_clock", "countdown", "time_progress", "prayer_times", "quick_timer", "counter", "breathing", "quotes",
-  "notes", "checklist", "photo_frame", "agenda", "sun_moon", "radio", "weather", "air_quality", "news", "rates",
+  "notes", "checklist", "photo_frame", "agenda", "sun_moon", "radio", "weather", "air_quality", "news", "rates", "deskbot", "pet",
   ...INT_KINDS,
 ];
 
@@ -83,6 +85,8 @@ const DEFAULTS: Record<string, { w: number; h: number; config: Record<string, un
   air_quality: { w: 2, h: 2, config: {} },
   news: { w: 4, h: 3, config: { max: 6 } },
   rates: { w: 2, h: 2, config: {} },
+  deskbot: { w: 4, h: 3, config: {} },
+  pet: { w: 3, h: 3, config: {} },
   ...INT_DEFAULTS,
 };
 
@@ -557,6 +561,8 @@ function WidgetForm(props: { w: Widget; set: (c: Record<string, unknown>) => voi
           {c.style === "gauge" ? num("max", t("editor.max"), 1, 1_000_000) : null}
         </>
       );
+    case "deskbot": return <DeskbotForm w={w} set={set} />;
+    case "pet": return <PetForm w={w} set={set} />;
     case "addon": return <AddonForm w={w} set={set} />;
     default:
       if (INT_KINDS.includes(w.kind)) return <IntWidgetForm w={w} set={set} />;

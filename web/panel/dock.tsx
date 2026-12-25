@@ -49,11 +49,16 @@ function fitPage(page: Page, portrait: boolean): Page {
 /** A photo frame set to fill its page, behind the other widgets. */
 const fills = (w: Widget) => w.kind === "photo_frame" && w.config.area === "page";
 const pageFills = (p: Page | undefined) => !!p?.widgets.some(fills);
+/** A page that is only a Deskbot is all face: no margins. */
+const isBleed = (p: Page | undefined): boolean => {
+  const w = p?.widgets[0];
+  return !!p && !!w && p.widgets.length === 1 && w.kind === "deskbot" && w.w === p.cols && w.h === p.rows;
+};
 
 function PageView(props: { page: Page }) {
   const page = fitPage(props.page, dockPortrait.value);
   return (
-    <section class={`page ${pageFills(page) ? "has-fill" : ""}`} aria-label={page.name}>
+    <section class={`page ${pageFills(page) ? "has-fill" : ""}${isBleed(page) ? " bleed" : ""}`} aria-label={page.name}>
       <div
         class="grid-page"
         ref={(el) => {
@@ -301,7 +306,7 @@ export function Dock() {
   if (!l) return <main class="screen center"><p>{t("panel.loading")}</p></main>;
 
   return (
-    <div class={`dock-root ${l.pages.some(pageFills) ? "any-fill" : ""} ${l.pages.length > 1 ? "many" : ""} ${pageFills(l.pages[index]) ? "on-fill" : ""}`} ref={shiftRef}>
+    <div class={`dock-root ${l.pages.some(pageFills) ? "any-fill" : ""} ${l.pages.length > 1 ? "many" : ""} ${pageFills(l.pages[index]) ? "on-fill" : ""}${isBleed(l.pages[index]) ? " bleed" : ""}`} ref={shiftRef}>
       <div
         class="pages"
         ref={scroller}

@@ -1,4 +1,6 @@
 @import "../shared/frames.css";
+@import "../panel/pet.css";
+@import "../panel/deskbot.css";
 :root {
   --bg: #0d1115;
   --fg: #e8eef2;
@@ -323,3 +325,15 @@ fieldset.field legend { padding: 0; margin-bottom: 4px; }
 .fr-scene i:nth-child(1) { width: 16%; padding-top: 16%; border-radius: 50%; right: 18%; top: 16%; background: var(--sun); }
 .fr-scene i:nth-child(2) { width: 90%; height: 60%; border-radius: 50%; left: -20%; bottom: -26%; background: var(--hill1); }
 .fr-scene i:nth-child(3) { width: 90%; height: 60%; border-radius: 50%; right: -24%; bottom: -34%; background: var(--hill2); }
+
+/* pet form */
+.pet-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 330px; overflow: auto; padding: 2px; }
+.pet-pick { font: inherit; font-size: 0.8rem; color: var(--fg); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 6px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.pet-pick svg { width: 100%; }
+.pet-pick * { animation: none !important; }
+.pet-pick.on { border-color: var(--accent); }
+.pet-pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pet-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.pet-color { display: flex; align-items: center; gap: 8px; }
+.pet-picker.faces { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.face-thumb { background: var(--skin); border-radius: 10px; }
