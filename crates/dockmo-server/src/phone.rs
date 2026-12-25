@@ -112,20 +112,42 @@ fn find_adb() -> Option<PathBuf> {
     if std::env::var_os("DOCKMO_ADB_PATH").is_some() {
         return None;
     }
-    // Android Studio's folders, which are usually not on PATH.
-    let var = |k: &str| std::env::var_os(k).map(PathBuf::from);
     let name = if cfg!(windows) { "adb.exe" } else { "adb" };
-    [
+    sdk_dirs(|k| std::env::var_os(k).map(PathBuf::from))
+        .into_iter()
+        .map(|d| d.join("platform-tools").join(name))
+        .find(|p| p.is_file())
+}
+
+/// Folders that usually hold `platform-tools`, which is rarely on PATH: the
+/// Android SDK's, and where people unpack Google's separate download. Only
+/// places another account on this computer can't write to.
+fn sdk_dirs(var: impl Fn(&str) -> Option<PathBuf>) -> Vec<PathBuf> {
+    let home = || var("HOME").or_else(|| var("USERPROFILE"));
+    let mut dirs: Vec<PathBuf> = [
         var("ANDROID_HOME"),
         var("ANDROID_SDK_ROOT"),
+        // Windows
         var("LOCALAPPDATA").map(|d| d.join("Android/Sdk")),
-        var("HOME").map(|d| d.join("Library/Android/sdk")),
-        var("HOME").map(|d| d.join("Android/Sdk")),
+        var("LOCALAPPDATA").map(|d| d.join("Android")),
+        var("ProgramFiles(x86)").map(|d| d.join("Android/android-sdk")),
+        // macOS
+        home().map(|d| d.join("Library/Android/sdk")),
+        home().map(|d| d.join("Library/Android")),
+        // Linux
+        home().map(|d| d.join("Android/Sdk")),
+        home().map(|d| d.join("Android")),
+        home(),
     ]
     .into_iter()
     .flatten()
-    .map(|d| d.join("platform-tools").join(name))
-    .find(|p| p.is_file())
+    // A relative path would depend on the folder Dockmo was started in.
+    .filter(|d| d.is_absolute())
+    .collect();
+    if cfg!(target_os = "linux") {
+        dirs.extend(["/usr/lib/android-sdk", "/opt/android-sdk"].map(PathBuf::from));
+    }
+    dirs
 }
 
 /// The Android app that holds the pairing, from the browser's user agent.
@@ -284,6 +306,26 @@ mod tests {
         assert_eq!((d[0].name.as_str(), d[0].ready), ("Pixel 9", true));
         assert_eq!((d[1].serial.as_str(), d[1].ready), ("DEF456", false));
         assert!(parse_devices("List of devices attached\n\n").is_empty());
+    }
+
+    #[test]
+    fn knows_the_usual_sdk_folders() {
+        let root = std::env::temp_dir();
+        let dirs = sdk_dirs(|k| match k {
+            "HOME" => Some(root.join("home")),
+            "LOCALAPPDATA" => Some(root.join("local")),
+            "ANDROID_HOME" => Some("relative".into()),
+            _ => None,
+        });
+        for d in [
+            "home/Library/Android/sdk",
+            "home/Library/Android",
+            "home/Android/Sdk",
+            "local/Android/Sdk",
+        ] {
+            assert!(dirs.contains(&root.join(d)), "{d}");
+        }
+        assert!(dirs.iter().all(|d| d.is_absolute()));
     }
 
     #[test]
