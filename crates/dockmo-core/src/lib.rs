@@ -15,6 +15,7 @@ pub mod pairing;
 pub mod permissions;
 pub mod protocol;
 pub mod ratelimit;
+pub mod sitting;
 
 /// Milliseconds since the Unix epoch.
 pub fn now_ms() -> u64 {

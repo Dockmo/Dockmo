@@ -27,6 +27,14 @@ pub static TEMPLATES: &[(&str, &str)] = &[
         include_str!("../../../web/templates/everyday.json"),
     ),
     ("focus", include_str!("../../../web/templates/focus.json")),
+    (
+        "deskbot",
+        include_str!("../../../web/templates/deskbot.json"),
+    ),
+    (
+        "petdesk",
+        include_str!("../../../web/templates/petdesk.json"),
+    ),
     ("dev", include_str!("../../../web/templates/dev.json")),
     ("code", include_str!("../../../web/templates/code.json")),
     ("vibe", include_str!("../../../web/templates/vibe.json")),

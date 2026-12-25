@@ -174,6 +174,8 @@ pub const KINDS: &[&str] = &[
     "containers",
     "wol",
     "osc",
+    "pet",
+    "deskbot",
 ];
 
 /// Config keys the phone may see, per kind. Everything else stays on the PC.
@@ -212,6 +214,50 @@ fn public_keys(kind: &str) -> &'static [&'static str] {
         "counter" => &["label", "step", "goal"],
         "breathing" => &["pattern", "label"],
         "quotes" => &["interval_s", "label"],
+        "pet" => &[
+            "character",
+            "name",
+            "color",
+            "color2",
+            "base",
+            "base_color",
+            "eye_color",
+            "cheek_color",
+            "eyes",
+            "topper",
+            "wear",
+            "scene",
+            "mood",
+            "talk",
+            "taps",
+            "sound",
+            "sleep_min",
+            "lines",
+            "follow",
+            "breaks",
+            "break_after",
+            "break_len",
+        ],
+        "deskbot" => &[
+            "face",
+            "name",
+            "skin",
+            "iris",
+            "eyes",
+            "pupil",
+            "mouth",
+            "extra",
+            "mood",
+            "talk",
+            "taps",
+            "sound",
+            "lines",
+            "follow",
+            "pc_moods",
+            "breaks",
+            "break_after",
+            "break_len",
+        ],
         "notes" | "checklist" => &["label"],
         "photo_frame" => &["interval_s", "fit"],
         "agenda" => &["label", "days", "max"],
@@ -342,6 +388,32 @@ impl Layout {
             .find(|w| w.id == id)
     }
 
+    /// Whether some Deskbot or Petdesk widget wants `key` ("follow" the mouse
+    /// or "breaks" reminders). Both are on unless switched off.
+    pub fn companion_wants(&self, key: &str) -> bool {
+        self.companions()
+            .any(|w| w.config.get(key).and_then(Value::as_bool) != Some(false))
+    }
+
+    /// The shortest idle time, in seconds, that counts as a break.
+    pub fn break_len_s(&self) -> u64 {
+        self.companions()
+            .filter(|w| w.config.get("breaks").and_then(Value::as_bool) != Some(false))
+            .map(|w| {
+                let min = w.config.get("break_len").and_then(Value::as_u64);
+                min.unwrap_or(5).clamp(1, 60) * 60
+            })
+            .min()
+            .unwrap_or(300)
+    }
+
+    fn companions(&self) -> impl Iterator<Item = &Widget> {
+        self.pages
+            .iter()
+            .flat_map(|p| &p.widgets)
+            .filter(|w| matches!(w.kind.as_str(), "pet" | "deskbot"))
+    }
+
     /// The copy sent to phones: only public config keys.
     pub fn public(&self) -> Layout {
         let mut l = self.clone();
@@ -379,6 +451,20 @@ mod tests {
     #[test]
     fn valid_sample() {
         assert!(sample().validate().is_ok());
+    }
+
+    #[test]
+    fn companions_can_switch_mouse_and_breaks_off() {
+        let mut l = sample();
+        assert!(!l.companion_wants("follow") && !l.companion_wants("breaks"));
+        l.pages[0].widgets[0].kind = "deskbot".into();
+        assert!(l.companion_wants("follow") && l.companion_wants("breaks"));
+        assert_eq!(l.break_len_s(), 300);
+        let c = &mut l.pages[0].widgets[0].config;
+        c.insert("follow".into(), json!(false));
+        c.insert("break_len".into(), json!(10));
+        assert!(!l.companion_wants("follow"));
+        assert_eq!(l.break_len_s(), 600);
     }
 
     #[test]

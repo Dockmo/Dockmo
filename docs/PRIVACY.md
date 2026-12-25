@@ -48,6 +48,16 @@ The service sees your computer's IP address like any website would.
   uploaded. **Photo frame** sends pictures from the folder you choose to
   paired phones, one at a time.
 - **Sun and moon** times and the moon phase are computed on the phone from the latitude and longitude typed into the widget.
+- **Deskbot and Petdesk** can follow your computer's mouse and remind you to
+  take breaks. While such a page is open on a phone, the helper sends that
+  phone where the mouse is on the screen (never what is under it or what you
+  click), how long you have been working, and how long the computer has been
+  idle. This goes only to your paired phones, is kept in memory only, and is
+  never saved. "Follow this computer's mouse" and "Remind me to take
+  breaks" in the widget's settings turn each off, and the helper then stops
+  sending it. To feel taps on
+  the phone's case, the phone reads its motion sensor while the page is open;
+  readings never leave the phone. That can be turned off too.
 - **Prayer times, clocks, countdowns, time progress, timers, breathing and
   quotes** are computed on the phone. Prayer times use only the latitude and
   longitude you type into the widget; no location is looked up.
