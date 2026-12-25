@@ -2,10 +2,10 @@
 
 import { ownLines, PET_MOODS, PET_TALK, PET_TAPS } from "./pets.ts";
 
-export const FACE_EYES = ["round", "tall", "wide", "square", "one"] as const;
+export const FACE_EYES = ["round", "tall", "wide", "square", "one", "glow", "capsule", "pixel"] as const;
 export const FACE_PUPILS = ["round", "slit", "star", "big"] as const;
 export const FACE_MOUTHS = ["smile", "cat", "fangs", "tiny", "none"] as const;
-export const FACE_EXTRAS = ["none", "lashes", "glasses", "whiskers", "freckles", "brows"] as const;
+export const FACE_EXTRAS = ["none", "lashes", "glasses", "whiskers", "freckles", "brows", "dog", "patch", "visor"] as const;
 
 export interface FaceLook {
   skin: string;
@@ -20,7 +20,8 @@ export interface FaceLook {
 export const FACES: Record<string, FaceLook> = {
   sunny: { skin: "#ee8d52", iris: "#7a4326", eyes: "round", pupil: "round", mouth: "smile", extra: "none" },
   kit: { skin: "#34323d", iris: "#e8c23e", eyes: "round", pupil: "slit", mouth: "cat", extra: "whiskers" },
-  pup: { skin: "#d9a263", iris: "#5b3520", eyes: "tall", pupil: "big", mouth: "cat", extra: "freckles" },
+  pup: { skin: "#d9a263", iris: "#5b3520", eyes: "tall", pupil: "big", mouth: "cat", extra: "dog" },
+  patch: { skin: "#f3ede3", iris: "#4a2f20", eyes: "tall", pupil: "big", mouth: "cat", extra: "patch" },
   blinky: { skin: "#76b56a", iris: "#3f7fc0", eyes: "one", pupil: "round", mouth: "fangs", extra: "none" },
   rosie: { skin: "#f0a3b1", iris: "#4b93b8", eyes: "tall", pupil: "round", mouth: "tiny", extra: "lashes" },
   prof: { skin: "#ecd9b4", iris: "#5f8a62", eyes: "round", pupil: "round", mouth: "tiny", extra: "glasses" },
@@ -28,6 +29,9 @@ export const FACES: Record<string, FaceLook> = {
   gremlin: { skin: "#7d68a8", iris: "#ec9b3b", eyes: "wide", pupil: "slit", mouth: "fangs", extra: "brows" },
   starry: { skin: "#2f4a6b", iris: "#6fb8c9", eyes: "round", pupil: "star", mouth: "smile", extra: "freckles" },
   snow: { skin: "#dfe8ee", iris: "#5c86b5", eyes: "wide", pupil: "big", mouth: "smile", extra: "none" },
+  nova: { skin: "#0e1217", iris: "#4fd8e8", eyes: "glow", pupil: "round", mouth: "tiny", extra: "none" },
+  echo: { skin: "#e6eaee", iris: "#7fe3b0", eyes: "capsule", pupil: "round", mouth: "smile", extra: "visor" },
+  pixel: { skin: "#1b1a20", iris: "#ff9d5c", eyes: "pixel", pupil: "round", mouth: "smile", extra: "none" },
 };
 export const FACE_IDS = Object.keys(FACES);
 

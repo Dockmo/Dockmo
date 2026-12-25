@@ -116,7 +116,7 @@ await admin.reload();
 await admin.getByRole("tab", { name: "Layout" }).click();
 await admin.locator(".canvas .box").first().click();
 const n = await admin.locator(".pet-pick").count();
-await admin.locator(".pet-pick").nth(5).click(); // the professor, with glasses
+await admin.locator(".pet-pick").nth(6).click(); // the professor, with glasses
 await phone.locator(".face .face-frame").first().waitFor({ timeout: 5000 }).then(() => step(`picker shows ${n} faces and the phone follows`), () => fail("the phone did not follow the settings"));
 await admin.screenshot({ path: `${out}/deskbot-admin.png` });
 
