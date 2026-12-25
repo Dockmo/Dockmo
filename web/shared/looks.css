@@ -201,6 +201,66 @@
 :root[data-look="sunday"] .btn.primary { box-shadow: none; }
 :root[data-look="sunday"] .dot-btn.on span { background: var(--accent); }
 
+/* ============================= CHRISTMAS =============================
+   A quiet winter evening. Pine and candlelight, a few warm lights out of
+   focus, snow on the hills, on top of the cards and falling behind them
+   (shared/effects.ts). Never blurred: the snow would make blur costly. */
+:root[data-look="christmas"] {
+  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-num: "Fraunces", Georgia, "Times New Roman", serif;
+  --num-weight: 300; --clock-weight: 300; --clock-track: -0.01em;
+  --radius: 24px; --btn-r: 14px; --card-r: 24px;
+  --gauge-w: 8; --gauge-cap: round;
+  --bf: none !important;
+  --snowcap: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='12'%20viewBox='0%200%20180%2012'%20preserveAspectRatio='none'%3E%3Cpath%20fill='%23f4f8fa'%20d='M0%200H180V5C172%205%20170%209%20160%209S146%205%20137%205%20122%2011%20110%2011%2095%206%2086%206%2073%208%2064%208%2050%204%2041%204%2027%2010%2016%2010%206%205%200%205Z'/%3E%3C/svg%3E");
+}
+:root[data-look="christmas"][data-scheme="dark"] {
+  --bg: #0b1914; --fg: #f7f2e8; --muted: #a9b5a9; --card: #14281f; --line: #274236; --track: rgba(247,242,232,0.11);
+  --accent: #f0c267; --accent-fg: #2a1c02; --danger: #ff8574; --ok: #93d3a2; --warn: #f0a868; --berry: #e4604f;
+  --glass: rgba(24,50,39,0.70); --glass-hi: rgba(255,255,255,0.10); --glass-line: rgba(247,242,232,0.10);
+  --glass-shadow: 0 10px 28px rgba(0,0,0,0.28);
+  --aurora: radial-gradient(circle at 9% 12%, rgba(240,194,103,0.20) 0, rgba(240,194,103,0.13) 34px, transparent 46px),
+    radial-gradient(circle at 27% 4%, rgba(228,96,79,0.20) 0, rgba(228,96,79,0.13) 24px, transparent 34px),
+    radial-gradient(circle at 63% 9%, rgba(240,194,103,0.16) 0, rgba(240,194,103,0.10) 28px, transparent 40px),
+    radial-gradient(circle at 91% 17%, rgba(147,211,162,0.18) 0, rgba(147,211,162,0.11) 38px, transparent 52px),
+    radial-gradient(75% 15% at 16% 103%, rgba(233,241,240,0.24) 92%, transparent),
+    radial-gradient(95% 13% at 86% 104%, rgba(233,241,240,0.17) 92%, transparent),
+    linear-gradient(to bottom, transparent 45%, rgba(120,160,150,0.13));
+  color-scheme: dark;
+}
+:root[data-look="christmas"][data-scheme="black"] {
+  --bg: #000; --fg: #f4efe5; --muted: #9ca79c; --card: #0b1410; --line: #1c2c24; --track: rgba(247,242,232,0.10);
+  --accent: #f0c267; --accent-fg: #2a1c02; --danger: #ff8574; --ok: #93d3a2; --warn: #f0a868; --berry: #e4604f;
+  --glass: rgba(11,20,16,0.72); --glass-hi: rgba(255,255,255,0.06); --glass-line: rgba(247,242,232,0.09);
+  --glass-shadow: none; --aurora: none; color-scheme: dark;
+}
+:root[data-look="christmas"][data-scheme="light"] {
+  --bg: #d9e5e6; --fg: #17281f; --muted: #4a5c53; --card: #fbfaf6; --line: #c6d3d1; --track: rgba(23,40,31,0.10);
+  --accent: #a3271f; --accent-ink: #a3271f; --accent-fg: #fff; --danger: #b02a4a; --on-danger: #fff; --ok: #276a43; --warn: #7d5400; --berry: #b5342a;
+  --glass: rgba(251,250,246,0.78); --glass-hi: rgba(255,255,255,0.95); --glass-line: rgba(255,255,255,0.85);
+  --glass-shadow: 0 8px 24px rgba(40,70,70,0.13);
+  --aurora: radial-gradient(75% 15% at 16% 103%, rgba(255,255,255,0.95) 92%, transparent),
+    radial-gradient(95% 13% at 86% 104%, rgba(255,255,255,0.75) 92%, transparent),
+    radial-gradient(60% 60% at 80% 0%, rgba(255,244,222,0.75), transparent 75%);
+  --snowcap: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='12'%20viewBox='0%200%20180%2012'%20preserveAspectRatio='none'%3E%3Cpath%20fill='%23ffffff'%20d='M0%200H180V5C172%205%20170%209%20160%209S146%205%20137%205%20122%2011%20110%2011%2095%206%2086%206%2073%208%2064%208%2050%204%2041%204%2027%2010%2016%2010%206%205%200%205Z'/%3E%3C/svg%3E");
+  color-scheme: light;
+}
+/* a little snow settled on each card, thicker here and there */
+:root[data-look="christmas"] .cell { position: relative; }
+:root[data-look="christmas"] .cell::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 9px; z-index: 1; pointer-events: none;
+  background: var(--snowcap) 0 0 / 180px 9px repeat-x;
+}
+:root[data-look="christmas"] .cell:nth-child(3n + 1)::before { background-position-x: -64px; }
+:root[data-look="christmas"] .cell:nth-child(3n + 2)::before { background-position-x: -118px; }
+:root[data-look="christmas"].high-contrast .cell::before { display: none; }
+:root[data-look="christmas"] .gauge .fill:not(.warm) { stroke: var(--berry); }
+:root[data-look="christmas"] .shortcut:not([data-color]) svg { color: var(--accent); }
+:root[data-look="christmas"] .media-title { font-family: var(--font-num); font-weight: 500; letter-spacing: 0; }
+:root[data-look="christmas"] .btn.primary { box-shadow: none; }
+:root[data-look="christmas"] .dot-btn.on span { background: var(--accent); }
+:root[data-look="christmas"] .dot-btn:not(.on) span { background: var(--muted); }
+
 /* ===== accessibility overrides keep winning over every look ===== */
 :root[data-look].high-contrast { --muted: var(--fg); --line: var(--fg); --glass-line: var(--fg); --track: color-mix(in srgb, var(--fg) 10%, var(--bg)); }
 :root[data-look].lite { --aurora: none; }
@@ -219,3 +279,48 @@
 :root[data-look].high-contrast[data-scheme="light"] { --on-danger: #fff; }
 :root[data-look]:not([data-look="classic"]) .shortcut[data-color] .sc-label,
 :root[data-look]:not([data-look="classic"]) .shortcut[data-color] svg { color: var(--sc-fg, inherit); }
+
+/* ===== themes people made themselves (shared/theme.ts) =====
+   data-look is the style whose shapes they borrow; --t-* are their colours,
+   already checked for contrast. Comes after every look, and leaves the
+   high-contrast and no-blur rules above in charge. */
+:root[data-look][data-custom] {
+  --bg: var(--t-bg); --fg: var(--t-fg); --card: var(--t-card);
+  --accent: var(--t-accent); --accent-ink: var(--t-accent-ink); --accent-fg: var(--t-accent-fg); --berry: var(--t-accent);
+  --ok: var(--t-ok); --warn: var(--t-warn); --danger: var(--t-danger); --on-danger: var(--t-on-danger); --long: var(--t-long);
+  --glass: var(--t-glass);
+  --radius: var(--t-radius); --card-r: var(--t-radius); --btn-r: var(--t-btn-r);
+}
+:root[data-look][data-custom]:not(.high-contrast) {
+  --muted: var(--t-muted); --line: var(--t-line); --track: var(--t-track);
+  --glass-line: var(--t-glass-line); --glass-hi: var(--t-glass-hi) !important;
+}
+:root[data-look][data-custom].high-contrast { --accent: var(--t-accent-ink); --accent-fg: var(--t-accent-ink-fg); }
+:root[data-look][data-custom]:not(.high-contrast):not(.lite) { --aurora: var(--t-aurora); }
+:root[data-look][data-custom][data-font] {
+  --font: var(--t-font); --font-num: var(--t-font-num); --num-weight: var(--t-num-weight); --clock-weight: var(--t-num-weight);
+}
+:root[data-backdrop="dots"], :root[data-backdrop="dots"] body { background: var(--aurora), var(--bg); }
+:root[data-custom="glass"]:not(.high-contrast):not(.lite) { --fill: var(--glass) !important; }
+:root[data-custom="solid"] { --fill: var(--card) !important; --bf: none !important; }
+
+/* ===== the layer behind the page: picture and falling effect (shared/look.ts) ===== */
+.backdrop { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.backdrop > * { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.backdrop > [hidden] { display: none; }
+.backdrop > div { background: center / cover no-repeat; }
+.backdrop + #app { position: relative; z-index: 1; }
+/* something moves behind the cards: no blur (slow), more body instead */
+:root[data-fx] { --bf: none !important; }
+@supports (color: color-mix(in srgb, red, red)) {
+  :root[data-fx]:not([data-look="christmas"]):not([data-custom="solid"]) { --fill: color-mix(in srgb, var(--card) 78%, transparent) !important; }
+}
+:root.lite .backdrop, :root.high-contrast .backdrop { display: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .backdrop { display: none; }
+  :root[data-look][data-look] { --fill: var(--card) !important; --bf: none !important; --aurora: none; }
+}
+@media (prefers-contrast: more) {
+  .backdrop { display: none; }
+  :root[data-look][data-fx], :root[data-look][data-custom][data-custom] { --fill: var(--card) !important; --bf: none !important; }
+}

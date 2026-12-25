@@ -200,7 +200,7 @@ footer { margin-top: auto; text-align: center; }
 .clock-time { font-weight: 300; font-size: clamp(1.2rem, min(28cqmin, 15cqw), 7rem); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .clock-date { color: var(--muted); font-size: clamp(0.8rem, 8cqmin, 1.4rem); margin-top: 0.3em; }
 .analog { width: 92%; height: 92%; }
-.analog .face { fill: none; stroke: color-mix(in srgb, var(--fg) 50%, var(--card)); stroke-width: 2; }
+.analog .face { fill: none; stroke: color-mix(in srgb, var(--fg) 56%, var(--card)); stroke-width: 2; }
 .analog .tick { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 .analog .hand { stroke: var(--fg); stroke-linecap: round; }
 .analog .hour { stroke-width: 4; }
@@ -616,7 +616,7 @@ footer { margin-top: auto; text-align: center; }
 .prayer { width: 100%; padding: 8px 14px; display: flex; flex-direction: column; gap: 2px; }
 .prayer ul { list-style: none; margin: 0; padding: 0; }
 .prayer li { display: flex; justify-content: space-between; padding: 2px 0; font-variant-numeric: tabular-nums; }
-.prayer li.next { color: var(--accent); font-weight: 650; }
+.prayer li.next { color: var(--accent-ink); font-weight: 650; }
 .tiny { font-size: 0.7rem; }
 .quick-timer { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; padding: 8px; width: 100%; }
 .counter { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; width: 100%; }
@@ -651,7 +651,7 @@ footer { margin-top: auto; text-align: center; }
 .agenda h3 { margin: 6px 0 2px; font-size: 0.8rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .agenda ul { list-style: none; margin: 0; padding: 0; }
 .agenda li { display: grid; grid-template-columns: 4.6em 1fr; gap: 8px; padding: 3px 0; }
-.agenda-time { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.agenda-time { color: var(--accent-ink); font-variant-numeric: tabular-nums; font-size: 0.9rem; }
 .weather { width: 100%; padding: 8px 14px; display: flex; flex-direction: column; gap: 4px; }
 .weather-now { display: flex; align-items: baseline; gap: 12px; }
 .weather-now strong { font-size: clamp(1.6rem, 18cqmin, 3.6rem); font-weight: 300; }
@@ -683,7 +683,7 @@ footer { margin-top: auto; text-align: center; }
 .int-temps { display: flex; gap: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .int-stars { display: flex; flex-wrap: wrap; gap: 4px 12px; font-variant-numeric: tabular-nums; }
 .int-state { font-weight: 650; }
-.int-state.s-printing { color: var(--accent); }
+.int-state.s-printing { color: var(--accent-ink); }
 .int-state.s-paused { color: var(--warn); }
 .int-state.s-done { color: var(--ok); }
 .int-tile {
@@ -718,7 +718,7 @@ footer { margin-top: auto; text-align: center; }
 
 /* ---------- orientation: dock turned 90° when the phone is held the other way ---------- */
 html.rotated.docked, html.rotated.docked body { overflow: hidden; }
-html.rotated.docked #app {
+html.rotated.docked #app, html.rotated.docked .backdrop {
   position: fixed; top: 0; left: 0;
   width: 100vh; height: 100vw;
   width: 100dvh; height: 100dvw;

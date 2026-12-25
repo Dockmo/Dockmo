@@ -196,6 +196,21 @@ select, .page-bar input, .field input:not([type=checkbox]):not([type=color]):not
 .style-card[data-style="sunday"] .style-swatch i { border-radius: 14px; }
 .style-card[data-style="sunday"] .sw-clock { font-family: "Fraunces", Georgia, serif; }
 
+.style-card[data-style="christmas"] .style-swatch i { border-radius: 9px; }
+.style-card[data-style="christmas"] .style-swatch { position: relative; }
+.style-card[data-style="christmas"] .style-swatch::after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(circle at 12% 24%, var(--s-fg) 0 1.5px, transparent 2px), radial-gradient(circle at 45% 22%, var(--s-fg) 0 1px, transparent 1.6px), radial-gradient(circle at 70% 78%, var(--s-fg) 0 1.5px, transparent 2px), radial-gradient(circle at 91% 34%, var(--s-fg) 0 1px, transparent 1.6px), radial-gradient(circle at 27% 80%, var(--s-fg) 0 1.5px, transparent 2px); }
+.style-card[data-style="christmas"] .sw-clock { font-family: "Fraunces", Georgia, serif; }
+/* forms read better with less snow showing through than widgets do */
+@supports (color: color-mix(in srgb, red, red)) {
+  :root[data-fx] .card { background: color-mix(in srgb, var(--card) 92%, transparent); }
+}
+.theme-new { margin-top: 12px; }
+.theme-editor { border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+.theme-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px 16px; align-items: end; }
+.theme-fields .field { margin: 0; min-width: 0; }
+.theme-fields input[type=color] { width: 100%; height: 40px; }
+.theme-fields input[type=range] { width: 100%; }
+
 /* ---------- profiles ---------- */
 .welcome { border-color: var(--accent); }
 .profile-bar { padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; background: color-mix(in srgb, var(--card) 60%, transparent); }

@@ -13,7 +13,7 @@ import { wake } from "./wakelock.ts";
 import { Icon } from "../shared/icons.tsx";
 import { WIDGETS } from "./widgets.tsx";
 import { PromptBanner } from "./ai.tsx";
-import { applyLook } from "../shared/look.ts";
+import { applyLook, customTheme } from "../shared/look.ts";
 
 /** The old default accent; styles other than classic bring their own. */
 const CLASSIC_ACCENT = "#4fd1c5";
@@ -21,11 +21,12 @@ const CLASSIC_ACCENT = "#4fd1c5";
 function applySettings(l: Layout) {
   const s = l.settings;
   const root = document.documentElement;
-  applyLook(s.look, s.theme, true);
   root.classList.toggle("large-text", s.large_text);
   root.classList.toggle("high-contrast", s.high_contrast);
+  applyLook(s, true); // after the classes: high contrast has no backdrop
   const ownLook = !!s.look && s.look !== "classic";
-  const custom = /^#[0-9a-f]{6}$/i.test(s.accent) && !(ownLook && s.accent.toLowerCase() === CLASSIC_ACCENT);
+  // A theme someone made has its own accent.
+  const custom = !customTheme(s) && /^#[0-9a-f]{6}$/i.test(s.accent) && !(ownLook && s.accent.toLowerCase() === CLASSIC_ACCENT);
   if (custom) root.style.setProperty("--accent", s.accent);
   else root.style.removeProperty("--accent");
 }

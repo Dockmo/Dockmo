@@ -133,6 +133,16 @@ The **Look and feel** tab sets the theme, accent color, larger text, high
 contrast, night dimming (with times), returning to the first page after a
 while, and a slight pixel shift to protect OLED screens.
 
+**Make your own theme** (same tab) starts from a copy of the style you use now.
+Pick colors, a font, round or square corners, a backdrop (plain, glow, dots or
+your own picture) and a falling effect. If a color would make text hard to read,
+Dockmo shifts it a little and says so. **Save as a file** gives you a file to
+share; others add it with **Open a theme file**. The file holds the theme's
+picture too, so check it before you share it. The falling effects work with the
+built-in styles as well, stand still when the phone is set to reduce motion, and
+are off with high contrast. They redraw all the time, so pick **None** if the
+phone runs on battery.
+
 The **Control** template adds a mixer (per-app volume on Windows and Linux),
 microphone mute and hold-to-talk, output and input device switching with an
 emergency mute, and a process list. On Linux these need `pactl` (and `parec`

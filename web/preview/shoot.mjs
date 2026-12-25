@@ -51,7 +51,7 @@ for (const l of looks) {
     await phone.goto(`http://127.0.0.1:${pport}/?look=${l}&theme=${th}`);
     await phone.evaluate(() => document.fonts.ready);
     await phone.waitForTimeout(300);
-    await phone.screenshot({ path: `${out}/${l}-${th}-phone.png` });
+    await phone.screenshot({ path: `${out}/${l.replace(":", "-")}-${th}-phone.png` });
     await phone.close();
     if (process.env.PHONE_ONLY) continue;
     const pc = await browser.newPage({ viewport: { width: 1180, height: 860 }, deviceScaleFactor: 2, timezoneId: "America/Chicago", colorScheme: th === "light" ? "light" : "dark" });
@@ -61,16 +61,16 @@ for (const l of looks) {
     await pc.waitForFunction(() => document.documentElement.dataset.look);
     await pc.evaluate(() => document.fonts.ready);
     await pc.waitForTimeout(300);
-    await pc.screenshot({ path: `${out}/${l}-${th}-pc-phones.png` });
+    await pc.screenshot({ path: `${out}/${l.replace(":", "-")}-${th}-pc-phones.png` });
     await pc.getByRole("tab", { name: "Layout" }).click();
     await pc.waitForSelector(".canvas");
     await pc.locator(".box").first().click();
     await pc.waitForTimeout(300);
-    await pc.screenshot({ path: `${out}/${l}-${th}-pc-layout.png` });
+    await pc.screenshot({ path: `${out}/${l.replace(":", "-")}-${th}-pc-layout.png` });
     await pc.getByRole("tab", { name: "Look and feel" }).click();
     await pc.waitForSelector(".style-picker");
     await pc.waitForTimeout(300);
-    await pc.screenshot({ path: `${out}/${l}-${th}-pc-style.png` });
+    await pc.screenshot({ path: `${out}/${l.replace(":", "-")}-${th}-pc-style.png` });
     await pc.close();
   }
 }

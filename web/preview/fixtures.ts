@@ -1,7 +1,16 @@
 // Realistic sample data for design previews. Not shipped.
 import type { Layout } from "../shared/layout.ts";
+import type { CustomTheme } from "../shared/theme.ts";
 
 const sc = (id: string, x: number, y: number, label: string, icon: string) => ({ id, kind: "shortcut", x, y, w: 1, h: 1, config: { label, icon } });
+
+const base = { font: "", glass: true, image: "", dim: 40, amount: 2 };
+/** Made-up custom themes: two good ones and one with clashing colours on purpose. */
+export const sampleThemes: CustomTheme[] = [
+  { ...base, id: "forest", name: "Night train", base: "haze", bg: "#10141f", card: "#1d2436", fg: "#eef0f6", accent: "#f2a65a", radius: 18, backdrop: "glow", effect: "stars" },
+  { ...base, id: "blossom", name: "Blossom", base: "sunday", bg: "#f6e7ea", card: "#fff8f7", fg: "#3a2229", accent: "#b8405e", radius: 32, backdrop: "glow", effect: "petals" },
+  { ...base, id: "clash", name: "Clash", base: "instrument", bg: "#7a7a7a", card: "#ffff00", fg: "#808080", accent: "#7a7a00", radius: 0, backdrop: "dots", effect: "none", font: "mono" },
+];
 
 export function sampleLayout(look: string, theme: string): Layout {
   return {
@@ -34,6 +43,7 @@ export function sampleLayout(look: string, theme: string): Layout {
     settings: {
       theme: theme as Layout["settings"]["theme"],
       look,
+      themes: sampleThemes,
       idle_home_s: 0,
       night_dim: false,
       night_from: "22:00",
@@ -43,6 +53,8 @@ export function sampleLayout(look: string, theme: string): Layout {
       large_text: false,
       high_contrast: false,
       accent: "",
+      profile: "custom",
+      switch_countdown_s: 3,
     },
   };
 }
