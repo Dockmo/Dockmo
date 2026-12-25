@@ -81,6 +81,10 @@ pub fn request(id: &str) {
 pub fn listed_as() -> String {
     let term = std::env::var("TERM_PROGRAM").unwrap_or_default();
     if cfg!(target_os = "macos") {
+        let exe = std::env::current_exe().unwrap_or_default();
+        if term.is_empty() && app_bundle(&exe.to_string_lossy()).is_some() {
+            return "Dockmo".into();
+        }
         terminal_name(&term)
     } else {
         "dockmo".into()
@@ -162,14 +166,24 @@ fn mac_firewall(global: &str, app: &str, list: &str, exe: &str) -> (State, Optio
     }
 }
 
+/// The `.app` folder a program runs from, if any: macOS lists an installed
+/// app (Dockmo.app) by that folder, not by the program inside it.
+#[cfg_attr(not(any(target_os = "macos", test)), allow(dead_code))]
+fn app_bundle(exe: &str) -> Option<&str> {
+    let (dir, _) = exe.rsplit_once("/Contents/MacOS/")?;
+    dir.ends_with(".app").then_some(dir)
+}
+
 /// Whether `--listapps` has this program: lines like `1 :  /path/to/app`.
 #[cfg_attr(not(any(target_os = "macos", test)), allow(dead_code))]
 fn lists_app(list: &str, exe: &str) -> bool {
+    let bundle = app_bundle(exe);
     !exe.is_empty()
         && list
             .lines()
             .filter_map(|l| l.split_once(':'))
-            .any(|(_, path)| path.trim() == exe)
+            .map(|(_, path)| path.trim())
+            .any(|path| path == exe || Some(path) == bundle)
 }
 
 /// Is Dockmo allowed to press keys and move the pointer?
@@ -607,6 +621,12 @@ mod tests {
     #[test]
     fn names_and_ufw() {
         assert_eq!(terminal_name(""), "dockmo");
+        let app = "/Applications/Dockmo.app/Contents/MacOS/dockmo";
+        assert_eq!(app_bundle(app), Some("/Applications/Dockmo.app"));
+        assert_eq!(app_bundle("/Users/me/dockmo/dockmo"), None);
+        let listed = "1 : /Applications/Dockmo.app \n\t(Allow incoming connections)\n";
+        assert!(lists_app(listed, app));
+        assert!(!lists_app(listed, "/Users/me/dockmo/dockmo"));
         assert_eq!(terminal_name("Apple_Terminal"), "Terminal");
         assert_eq!(terminal_name("iTerm.app"), "iTerm");
         assert!(ufw_enabled("# x\nENABLED=yes\nLOGLEVEL=low\n"));
