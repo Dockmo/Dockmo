@@ -146,7 +146,7 @@ Read the [security model](docs/SECURITY.md), including its known limits, and the
 
 | | Status |
 |---|---|
-| **macOS** | Used on a real Apple silicon Mac, with an Android phone paired. The Intel build has only run under Rosetta. No per-app mixer |
+| **macOS** | Used on a real Apple silicon Mac, with an Android phone paired. The Intel build has only run under Rosetta. No per-app mixer. Now playing shows titles from Spotify and Music, not from browsers |
 | **Linux** | Automated tests on every change, not yet used day to day on a real desktop. On Wayland, trackpad and keyboard control only reach X11 apps |
 | **Windows** | Starts on a real x64 PC, with settings, widgets and the tray icon working. Pairing a phone hasn't been tried yet. The ARM build has never been run |
 | **Android 8 or newer** | Used on a real phone in Chrome |
@@ -162,7 +162,7 @@ Tried it on something else? [Tell us how it went](https://github.com/Dockmo/Dock
 **How do I update?** Dockmo can check for new versions once a day if you allow
 it. When there is one, click Update now on the settings page and it does the
 rest. Updates are signed, and it goes back to the old version if the new one
-doesn't start.
+doesn't start. Version 0.1.0 can't do this yet, so download the next one by hand.
 
 **Does it work without internet?** Yes. The phone and computer only need to be on the same network.
 

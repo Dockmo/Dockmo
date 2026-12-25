@@ -23,7 +23,7 @@ body:
     id: computer
     attributes:
       label: Computer and Dockmo version
-      placeholder: Windows 11 x64, Dockmo 0.1.0
+      placeholder: Windows 11 x64, Dockmo 0.1.1
     validations:
       required: true
   - type: input

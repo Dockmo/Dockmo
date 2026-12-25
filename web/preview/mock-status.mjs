@@ -3,7 +3,7 @@ export function status(NOW, qr) {
   const day = 86400_000;
   const ab = (id, label, risky) => ({ id, label, risky });
   return {
-    pc_name: "Studio PC", version: "0.1.0", boot: NOW - 3 * 3600_000, port: 7443,
+    pc_name: "Studio PC", version: "0.1.1", boot: NOW - 3 * 3600_000, port: 7443,
     urls: ["https://192.168.1.24:7443", "https://studio-pc.local:7443"],
     fingerprint: "7F3A-91C2", cert_sha256: "7f3a91c2 5be04d18 a6c2e9f1 30bd7a44 e18c6f02 9d55b7a1 c3e20f8b 64aa1d97",
     obs: { enabled: true, port: 4455, has_password: true, status: { state: "connected", streaming: false, recording: true, scene: "Main", scenes: ["Main", "Chat"] } },
