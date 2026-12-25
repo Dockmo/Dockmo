@@ -89,7 +89,7 @@ function Row(props: { p: Permissions; i: Item }) {
               setTimeout(() => setCopied(false), 1500);
             }}
           >
-            {copied ? t("admin.pair.copied") : t("admin.pair.copy")}
+            {copied ? t("admin.pair.copied") : t("admin.perms.copy")}
           </button>
         </div>
       ) : null}
@@ -129,7 +129,7 @@ export function PermissionNotice() {
   return (
     <section class="card attention" aria-labelledby="perm-first" data-permissions="first">
       <h2 id="perm-first">{t("admin.perms.first.title")}</h2>
-      <p>{t(open.length ? "admin.perms.first.body" : "admin.perms.first.allSet")}</p>
+      <p>{t(askable.length ? "admin.perms.first.body" : open.length ? "admin.perms.first.manual" : "admin.perms.first.allSet")}</p>
       <Rows p={p} />
       <div class="row">
         {askable.length ? (
