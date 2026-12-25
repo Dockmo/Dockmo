@@ -53,7 +53,9 @@ your phone right away.
 
 <img src="docs/images/editor.png" alt="The layout editor in the browser, with a page grid and settings for the selected clock widget">
 
-**Pick a look.** Haze, Instrument, Sunday or Classic, each in dark, black and light.
+**Pick a look.** Haze, Instrument, Sunday, Christmas (with falling snow) or
+Classic, each in dark, black and light. Or make your own theme: colors, font,
+corners, a picture behind your widgets, and snow, leaves, petals, rain or stars.
 
 <img src="docs/images/styles.png" alt="The same page in the Haze, Instrument and Sunday styles">
 
