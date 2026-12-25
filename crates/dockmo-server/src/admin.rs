@@ -44,6 +44,8 @@ impl Connected<IncomingStream<'_, tokio::net::TcpListener>> for LocalPeer {
 pub const HOOK_PATH: &str = "/hook/v1";
 /// A second `dockmo` start asks the running one to open its settings here.
 pub const OPEN_PATH: &str = "/hook/v1/open";
+/// `dockmo --install` and `--uninstall` ask the running copy to quit.
+pub const QUIT_PATH: &str = "/hook/v1/quit";
 pub const HOOK_HEADER: &str = "x-dockmo-hook";
 
 pub fn router(state: Shared) -> Router {
@@ -85,6 +87,8 @@ pub fn router(state: Shared) -> Router {
         .route("/api/integrations/test", post(int_test))
         .route(HOOK_PATH, post(hook))
         .route(OPEN_PATH, post(open_settings))
+        .route(QUIT_PATH, post(crate::setup::quit))
+        .route("/api/setup", post(crate::setup::api))
         .route("/api/automation", get(crate::automation::api_status))
         .route(
             "/api/automation/tokens",
@@ -144,7 +148,7 @@ async fn guard(State(st): State<Shared>, req: Request, next: Next) -> Response {
         return error(StatusCode::MISDIRECTED_REQUEST, "unknown_host");
     };
     let path = req.uri().path().to_string();
-    if path == HOOK_PATH || path == OPEN_PATH {
+    if [HOOK_PATH, OPEN_PATH, QUIT_PATH].contains(&path.as_str()) {
         // `dockmo` itself on this computer: no browser involved, so a request
         // with an Origin header is refused, and the per-run secret from the
         // private hook.json file is required.
@@ -318,6 +322,7 @@ fn status_json(st: &AppState) -> serde_json::Value {
     json!({
         "pc_name": st.pc_name,
         "version": crate::update::version(),
+        "setup": st.setup.view(),
         "update": st.update.view(g.config.update_check),
         "boot": st.boot,
         "port": lan_port,

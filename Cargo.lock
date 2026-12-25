@@ -675,6 +675,7 @@ name = "dockmo"
 version = "0.1.1"
 dependencies = [
  "dockmo-core",
+ "dockmo-platform",
  "dockmo-server",
  "qrcode",
  "serde_json",

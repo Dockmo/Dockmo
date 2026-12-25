@@ -14,6 +14,7 @@ import { Welcome } from "./profiles.tsx";
 import { PermissionNotice, PermissionSettings, PermissionWatch } from "./permissions.tsx";
 import { OpenOnPhone, openOnPhone } from "./phone.tsx";
 import { UpdateNotice, UpdateSettings } from "./updates.tsx";
+import { Goodbye, gone, InstallNotice, SetupSettings } from "./setup.tsx";
 import { signal } from "@preact/signals";
 import { applyLook, type LookSettings } from "../shared/look.ts";
 import { askToOpen, clockSkew, loggedOut, login, post, refresh, status, watch, type Device, type Status } from "./api.ts";
@@ -396,6 +397,7 @@ function showOnPhone() {
 
 function App() {
   const s = status.value;
+  if (gone.value) return <Goodbye />;
   if (loggedOut.value) {
     return <SignedOut />;
   }
@@ -430,6 +432,7 @@ function App() {
       <PermissionWatch />
       <PermissionNotice />
       <UpdateNotice s={s} />
+      <InstallNotice s={s} />
       <Welcome onDone={() => (tab.value = "layout")} />
       <nav class="tabs main-tabs" role="tablist">
         {(["phones", "layout", "look", "everyday", "ai", "integrations", "automation"] as const).map((k) => (
@@ -447,6 +450,7 @@ function App() {
           <Network s={s} />
           <Obs s={s} />
           <UpdateSettings s={s} />
+          <SetupSettings s={s} />
         </>
       ) : null}
       {tab.value === "layout" ? <Editor /> : null}

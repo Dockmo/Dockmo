@@ -5,9 +5,11 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod hook;
+mod setup;
 #[cfg(feature = "tray")]
 mod tray;
 
+use dockmo_server::setup::AFTER_INSTALL_ARG;
 use dockmo_server::state::Shared;
 use dockmo_server::update::{self, install};
 use std::time::Duration;
@@ -16,6 +18,15 @@ struct Args {
     no_tray: bool,
     no_open: bool,
     port: Option<u16>,
+    after_install: bool,
+}
+
+/// The options this run was started with, for a copy that takes over.
+pub fn own_args() -> Vec<String> {
+    std::env::args()
+        .skip(1)
+        .filter(|a| a != AFTER_INSTALL_ARG)
+        .collect()
 }
 
 const HELP: &str = "\
@@ -27,6 +38,9 @@ Usage: dockmo [options]
   --port <n>     LAN port for phones (default 8765, or config.toml)
   --no-tray      run without the tray / menu-bar icon
   --no-open      don't open the settings page on start
+  --install      add Dockmo to your apps and start it from there
+  --uninstall    remove Dockmo; keeps your settings, unless you add
+                 --delete-settings
   --version      print the version
   --help         this text
 
@@ -41,12 +55,14 @@ fn parse_args() -> Args {
         no_tray: false,
         no_open: false,
         port: None,
+        after_install: false,
     };
     let mut it = std::env::args().skip(1);
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--no-tray" => a.no_tray = true,
             "--no-open" => a.no_open = true,
+            AFTER_INSTALL_ARG => a.after_install = true,
             "--port" => {
                 a.port = it.next().and_then(|p| p.parse().ok());
                 if a.port.is_none() {
@@ -135,6 +151,8 @@ fn main() {
             Some("hook") => hook::run(&a.next().unwrap_or_default()),
             Some("statusline") => hook::statusline(&a.next().unwrap_or_default()),
             Some(install::WATCH_ARG) => install::watch(std::env::args_os().skip(2).collect()),
+            Some("--install") => setup::install(a.collect()),
+            Some("--uninstall") => setup::uninstall(a.collect()),
             _ => {}
         }
     }
@@ -155,8 +173,8 @@ fn main() {
     if std::env::var("DOCKMO_TEST_FAIL_START").as_deref() == Ok(update::version()) {
         std::process::exit(1);
     }
-    // Right after an update the old version may still hold the port briefly.
-    let after_update = std::env::var_os(install::AFTER_UPDATE_ENV).is_some();
+    // Right after an update or install the old copy may still hold the port.
+    let after_update = args.after_install || std::env::var_os(install::AFTER_UPDATE_ENV).is_some();
     std::env::remove_var(install::AFTER_UPDATE_ENV);
     if !after_update {
         hand_over_if_running(&args);
@@ -182,10 +200,13 @@ fn main() {
     };
     let st = running.state.clone();
     print_banner(&st);
+    if args.after_install {
+        dockmo_server::setup::after_install(&st);
+    }
     #[cfg(feature = "update-test")]
     let after_update = !test_link(&st) && after_update;
     if after_update {
-        // The settings page that started the update can't follow to the new
+        // The settings page that started this can't follow to the new
         // run (new port, new login), so open a fresh one with the outcome.
         open_url(&st.admin_link());
     } else if !args.no_open && st.lock().config.open_admin_on_start {
@@ -216,10 +237,14 @@ fn main() {
             tokio::select! {
                 _ = tokio::signal::ctrl_c() => true,
                 _ = st.update.restart_ready.notified() => false,
+                _ = st.setup.leave_ready.notified() => false,
             }
         });
         if quit {
             break;
+        }
+        if let Some(l) = st.setup.take_leave() {
+            dockmo_server::setup::finish(&st, l, &own_args());
         }
         if st.update.take_restart() {
             update::finish_restart(&st);

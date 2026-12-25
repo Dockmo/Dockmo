@@ -70,4 +70,18 @@ sizes.forEach((s, i) => {
   offset += imgs[i].length;
 });
 write("brand/dockmo.ico", Buffer.concat([head, ...imgs]));
+
+// Mac .icns: a list of (type, length, PNG).
+const parts = [];
+for (const [type, s] of [["ic11", 32], ["ic12", 64], ["ic07", 128], ["ic08", 256], ["ic09", 512], ["ic10", 1024]]) {
+  const data = (await render(s <= 48 ? "icon-small" : "icon-pc", s)).png;
+  const h = Buffer.alloc(8);
+  h.write(type, "latin1");
+  h.writeUInt32BE(data.length + 8, 4);
+  parts.push(h, data);
+}
+const icns = Buffer.alloc(8);
+icns.write("icns", "latin1");
+icns.writeUInt32BE(8 + parts.reduce((n, b) => n + b.length, 0), 4);
+write("packaging/macos/Dockmo.icns", Buffer.concat([icns, ...parts]));
 await browser.close();

@@ -55,7 +55,7 @@ fn xml(s: &str) -> String {
 
 /// Quote one argument for a .desktop Exec line (XDG Desktop Entry spec).
 #[allow(dead_code)]
-fn desktop_arg(s: &str) -> String {
+pub(crate) fn desktop_arg(s: &str) -> String {
     let mut out = String::from("\"");
     for c in s.chars() {
         match c {

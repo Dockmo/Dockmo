@@ -1,6 +1,6 @@
 //! Tray / menu-bar icon: open on phone, pair, settings, pause, lock all phones, quit.
 
-use crate::{open_url, shutdown};
+use crate::{open_url, own_args, shutdown};
 use dockmo_server::state::Shared;
 use dockmo_server::update;
 use std::time::{Duration, Instant};
@@ -75,6 +75,7 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
             tokio::select! {
                 _ = watched.changed.notified() => {}
                 _ = watched.update.restart_ready.notified() => {}
+                _ = watched.setup.leave_ready.notified() => {}
             }
             if wake.send_event(()).is_err() {
                 break;
@@ -99,6 +100,11 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
                 .build()
                 .map_err(|e| tracing::warn!("tray icon failed: {e}"))
                 .ok();
+        }
+        // macOS doesn't start an app twice: a second click on its icon lands here.
+        #[cfg(target_os = "macos")]
+        if let Event::Reopen { .. } = event {
+            open_url(&st.admin_link());
         }
         while let Ok(ev) = MenuEvent::receiver().try_recv() {
             if ev.id == pair.id() {
@@ -138,6 +144,10 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
                 let _ = t.set_tooltip(Some(tip));
             }
             offered = offer;
+        }
+        if let Some(l) = st.setup.take_leave() {
+            tray.take();
+            dockmo_server::setup::finish(&st, l, &own_args());
         }
         if st.update.take_restart() {
             update::finish_restart(&st);

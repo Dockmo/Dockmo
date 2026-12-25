@@ -21,6 +21,14 @@ pub enum Tool {
 }
 
 impl Tool {
+    pub const ALL: [Tool; 5] = [
+        Tool::Claude,
+        Tool::Codex,
+        Tool::Cursor,
+        Tool::Opencode,
+        Tool::Antigravity,
+    ];
+
     pub fn parse(s: &str) -> Option<Tool> {
         Some(match s {
             "claude" => Tool::Claude,

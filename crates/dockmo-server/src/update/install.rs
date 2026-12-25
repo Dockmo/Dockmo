@@ -119,16 +119,20 @@ pub struct Unpacked {
 
 const LICENSES: &str = "THIRD-PARTY-LICENSES.txt";
 
-/// Reads two files from the archive by exact name. Nothing is unpacked to
+/// Reads two files from the archive by exact name. `app`: take the program of
+/// the Mac app, whose signature fits the app it goes into. Nothing is unpacked to
 /// disk, so paths inside the archive don't matter.
-pub fn unpack(file: &str, data: &[u8]) -> Result<Unpacked, String> {
+pub fn unpack(file: &str, data: &[u8], app: bool) -> Result<Unpacked, String> {
     let limit = super::release::MAX_DOWNLOAD * 2;
-    let exe_name = format!("dockmo{EXT}");
+    let exe_name = if app {
+        "Dockmo.app/Contents/MacOS/dockmo".to_string()
+    } else {
+        format!("dockmo{EXT}")
+    };
     let mut exe = None;
     let mut licenses = None;
     let mut take = |name: &str, r: &mut dyn Read| -> std::io::Result<()> {
-        let mut parts = name.split('/');
-        let (Some(_top), Some(leaf), None) = (parts.next(), parts.next(), parts.next()) else {
+        let Some((_top, leaf)) = name.split_once('/') else {
             return Ok(());
         };
         let slot = if leaf == exe_name {
@@ -634,6 +638,10 @@ mod tests {
             (format!("{top}/docs/dockmo{EXT}"), "decoy"),
             (exe, "program"),
             (format!("{top}/{LICENSES}"), "texts"),
+            (
+                format!("{top}/Dockmo.app/Contents/MacOS/dockmo"),
+                "app program",
+            ),
         ];
         let mut t = tar::Builder::new(flate2::write::GzEncoder::new(
             Vec::new(),
@@ -652,10 +660,11 @@ mod tests {
         let tgz = t.into_inner().unwrap().finish().unwrap();
         let zipped = z.finish().unwrap().into_inner();
         for (name, data) in [("a.tar.gz", tgz), ("a.zip", zipped)] {
-            let u = unpack(name, &data).unwrap();
+            let u = unpack(name, &data, false).unwrap();
             assert_eq!(u.exe, b"program", "{name}");
             assert_eq!(u.licenses.as_deref(), Some(&b"texts"[..]));
-            assert!(unpack(name, b"junk").is_err());
+            assert_eq!(unpack(name, &data, true).unwrap().exe, b"app program");
+            assert!(unpack(name, b"junk", false).is_err());
         }
     }
 

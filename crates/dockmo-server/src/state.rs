@@ -147,6 +147,8 @@ pub struct AppState {
     pub ai_cli: crate::ai_cli::CliStatus,
     /// Looking for and installing new versions.
     pub update: crate::update::Updates,
+    /// Installing, removing and quitting this copy.
+    pub setup: crate::setup::Setup,
     /// Woken when anything the admin page shows changes.
     pub changed: Notify,
     /// Asks the main program to open the settings page in the browser.
@@ -208,6 +210,7 @@ impl AppState {
             integrations,
             ai_cli: crate::ai_cli::CliStatus::default(),
             update,
+            setup: crate::setup::Setup::load(),
             changed: Notify::new(),
             open_settings: Notify::new(),
         }))

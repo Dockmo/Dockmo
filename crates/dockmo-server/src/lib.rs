@@ -24,6 +24,7 @@ pub mod photos;
 mod phone;
 pub mod radio;
 mod same_user;
+pub mod setup;
 pub mod state;
 pub mod templates;
 pub mod update;
