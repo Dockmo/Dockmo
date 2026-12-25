@@ -43,10 +43,10 @@ function fitPage(page: Page, portrait: boolean): Page {
   };
 }
 
-/** A page that is only a Deskbot is all face: no margins. */
+/** A page that is only a Deskbot or one pet fills the screen: no margins. */
 const isBleed = (p: Page | undefined): boolean => {
   const w = p?.widgets[0];
-  return !!p && !!w && p.widgets.length === 1 && w.kind === "deskbot" && w.w === p.cols && w.h === p.rows;
+  return !!p && !!w && p.widgets.length === 1 && (w.kind === "deskbot" || w.kind === "pet") && w.w === p.cols && w.h === p.rows;
 };
 
 function PageView(props: { page: Page }) {

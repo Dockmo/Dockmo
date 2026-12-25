@@ -69,7 +69,8 @@
 
 /* A page with nothing but the face uses the whole screen. */
 .page.bleed { padding: 0; }
-html .page.bleed .cell.k-deskbot { border: 0; border-radius: 0; box-shadow: none; }
+html .page.bleed .cell:is(.k-deskbot, .k-pet) { border: 0; border-radius: 0; box-shadow: none; }
+.page.bleed .pet-ask { bottom: 26px; margin-right: 44px; }
 .dock-root.bleed .dots { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0.35; pointer-events: none; }
 .dock-root.bleed .dots button { pointer-events: auto; }
 .dock-root.bleed .menu-btn { opacity: 0.4; }
