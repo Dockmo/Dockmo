@@ -95,6 +95,21 @@ jobs:
           if [ -d docs/images ]; then cp -R docs/images out/docs/; fi
           cp licenses/dist-licenses.txt out/THIRD-PARTY-LICENSES.txt
           mkdir -p out/brand && cp brand/wordmark.svg brand/wordmark-on-dark.svg out/brand/
+      # The Mac app. With a signing certificate in the secrets, every version
+      # has the same identity, so macOS keeps its permissions after an update.
+      - name: Mac app
+        if: runner.os == 'macOS'
+        env:
+          P12: ${{ secrets.MACOS_SIGN_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
+        run: |
+          if [ -n "$P12" ]; then
+            printf %s "$P12" | base64 --decode > "$RUNNER_TEMP/sign.p12"
+            MACOS_SIGN_IDENTITY=$(packaging/macos/keychain.sh "$RUNNER_TEMP/sign.p12" "$P12_PASSWORD")
+            export MACOS_SIGN_IDENTITY
+            rm "$RUNNER_TEMP/sign.p12"
+          fi
+          packaging/macos/bundle.sh out/dockmo out/Dockmo.app
       - name: Package
         shell: bash
         run: |

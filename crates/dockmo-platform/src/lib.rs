@@ -13,6 +13,7 @@ pub mod media;
 pub mod monitor;
 pub mod ping;
 pub mod processes;
+pub mod setup;
 #[cfg(windows)]
 mod win;
 #[cfg(windows)]

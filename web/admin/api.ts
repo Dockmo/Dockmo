@@ -30,6 +30,7 @@ export interface Status {
   };
   pending: PendingPair[]; approvals: Approval[]; devices: Device[]; abilities: AbilityInfo[]; server_time: number;
   update?: UpdateStatus;
+  setup?: { kind: "installed" | "portable" | "bare" | "homebrew" | "scoop" | "winget" | "package_manager"; os: string };
 }
 
 export const status = signal<Status | null>(null);

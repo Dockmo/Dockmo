@@ -1,0 +1,65 @@
+# Installing and removing Dockmo for real on each system, the one-line install
+# scripts, and what macOS makes of the app's signature.
+name: Setup
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - crates/dockmo-platform/src/setup.rs
+      - crates/dockmo-platform/src/autostart.rs
+      - crates/dockmo-server/src/setup.rs
+      - crates/dockmo/src/**
+      - packaging/macos/**
+      - install.sh
+      - install.ps1
+      - web/e2e/setup.mjs
+      - .github/workflows/setup.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: setup-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      EXT: ${{ startsWith(matrix.os, 'windows') && '.exe' || '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libayatana-appindicator3-dev libxdo-dev
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - working-directory: web
+        run: npm ci && npm run build
+      - name: Build
+        shell: bash
+        run: |
+          mkdir -p e2e
+          cargo build --locked -p dockmo --features update-test
+          cp target/debug/dockmo$EXT e2e/dockmo$EXT
+      - name: Mac signature
+        if: runner.os == 'macOS'
+        run: |
+          DOCKMO_TEST_VERSION=9.9.9 cargo build --locked -p dockmo --features update-test
+          packaging/macos/test-signing.sh e2e/dockmo target/debug/dockmo
+          packaging/macos/bundle.sh e2e/dockmo e2e/Dockmo.app
+      - name: Install and remove
+        shell: bash
+        run: node web/e2e/setup.mjs e2e/dockmo$EXT ${{ runner.os == 'macOS' && 'e2e/Dockmo.app' || '' }}

@@ -40,6 +40,20 @@ function KeepAwakeTips() {
   );
 }
 
+/** How to get a one-tap icon. Not shown when opened from one. */
+function HomeScreenTip() {
+  if (matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone) return null;
+  const b = detectBrowser();
+  const how = b.startsWith("ios") ? "ios" : ["android-chrome", "samsung", "firefox"].includes(b) ? b : "other";
+  return (
+    <details class="tips">
+      <summary>{t("homescreen.title")}</summary>
+      <p>{t(`homescreen.${how}`)}</p>
+      <p>{t("homescreen.why")} {t("homescreen.remove")}</p>
+    </details>
+  );
+}
+
 function Message(props: { title: string; body: string; children?: preact.ComponentChildren }) {
   return (
     <main class="screen center" aria-live="polite">
@@ -65,6 +79,7 @@ function StartScreen() {
         {t("panel.start")}
       </button>
       <p class="muted">{t("panel.start.hint")}</p>
+      <HomeScreenTip />
       <KeepAwakeTips />
     </main>
   );

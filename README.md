@@ -66,7 +66,19 @@ a small local API, and add-ons can bring their own widgets. See the
 
 ## Install
 
-**[Download the latest release](https://github.com/Dockmo/Dockmo/releases/latest)**
+**The quick way** is one line, with nothing to unpack:
+
+| Your computer | Open | Paste this and press Enter |
+|---|---|---|
+| Windows | Terminal (right-click Start) | `irm https://raw.githubusercontent.com/Dockmo/Dockmo/main/install.ps1 \| iex` |
+| Mac or Linux | Terminal | `curl -fsSL https://raw.githubusercontent.com/Dockmo/Dockmo/main/install.sh \| sh` |
+
+It installs Dockmo for your user, without admin rights. After that, open it
+from the Start menu, Spotlight or your app menu. To remove it, click
+**Remove Dockmo** in its settings. You can read the scripts first:
+[install.ps1](install.ps1), [install.sh](install.sh).
+
+**Or download it.** **[Download the latest release](https://github.com/Dockmo/Dockmo/releases/latest)**
 and pick the file for your computer:
 
 | Your computer | File ending in |
@@ -78,12 +90,14 @@ and pick the file for your computer:
 | Linux PC | `linux-x64.tar.gz` |
 | Linux on 64-bit ARM | `linux-arm64.tar.gz` |
 
-Unpack it and run `dockmo` (`dockmo.exe` on Windows). There is no installer.
+Unpack it and open Dockmo (`dockmo.exe` on Windows, the Dockmo app on a Mac,
+`dockmo` on Linux). Then click **Install Dockmo** in its settings, or keep
+running it from that folder.
 
-**Your computer will warn you the first time**, because the downloads aren't code-signed yet:
+**Your computer will warn you the first time you open a download**, because it isn't code-signed yet:
 
 - **Windows:** if you see "Windows protected your PC", click **More info**, then **Run anyway**.
-- **macOS:** if you see "dockmo Not Opened", click **Done**. Then open System Settings > Privacy & Security, scroll down and click **Open Anyway**.
+- **macOS:** if you see "Dockmo Not Opened", click **Done**. Then open System Settings > Privacy & Security, scroll down and click **Open Anyway**.
 - **Linux:** the download needs GTK 3, which most desktops already have. The tray icon also needs `libayatana-appindicator3-1` (the Debian and Ubuntu package name).
 
 If your firewall asks, allow Dockmo on private networks so your phone can reach it.
@@ -164,9 +178,9 @@ it. When there is one, click Update now on the settings page and it does the
 rest. Updates are signed, and it goes back to the old version if the new one
 doesn't start. Version 0.1.0 can't do this yet, so download the next one by hand.
 
-**How do I uninstall it?** Turn off start at sign-in, quit Dockmo, and delete its
-folder and its settings folder. The [setup guide](docs/SETUP.md#uninstall) has
-the steps for Windows, Mac and Linux.
+**How do I uninstall it?** Click **Remove Dockmo** under Phones in its settings.
+On Windows you can also use Settings > Apps > Installed apps. The
+[setup guide](docs/SETUP.md#uninstall) has the details.
 
 **Does it work without internet?** Yes. The phone and computer only need to be on the same network.
 

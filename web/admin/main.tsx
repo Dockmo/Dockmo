@@ -12,6 +12,7 @@ import { Automation } from "./automation.tsx";
 import { EverydaySettings } from "./everyday.tsx";
 import { Welcome } from "./profiles.tsx";
 import { UpdateNotice, UpdateSettings } from "./updates.tsx";
+import { Goodbye, gone, InstallNotice, SetupSettings } from "./setup.tsx";
 import { signal } from "@preact/signals";
 import { applyLook } from "../shared/look.ts";
 import { askToOpen, clockSkew, loggedOut, login, post, refresh, status, watch, type Device, type Status } from "./api.ts";
@@ -389,6 +390,7 @@ function SignedOut() {
 
 function App() {
   const s = status.value;
+  if (gone.value) return <Goodbye />;
   if (loggedOut.value) {
     return <SignedOut />;
   }
@@ -416,6 +418,7 @@ function App() {
       <PendingPairs s={s} />
       <Approvals s={s} />
       <UpdateNotice s={s} />
+      <InstallNotice s={s} />
       <Welcome onDone={() => (tab.value = "layout")} />
       <nav class="tabs main-tabs" role="tablist">
         {(["phones", "layout", "look", "everyday", "ai", "integrations", "automation"] as const).map((k) => (
@@ -431,6 +434,7 @@ function App() {
           <Network s={s} />
           <Obs s={s} />
           <UpdateSettings s={s} />
+          <SetupSettings s={s} />
         </>
       ) : null}
       {tab.value === "layout" ? <Editor /> : null}

@@ -63,6 +63,40 @@ pub fn open_running() -> bool {
     .is_some()
 }
 
+/// Asks a running Dockmo to quit and waits until it is gone. `Err` if it
+/// stays (an older version doesn't know the question).
+pub fn quit_running() -> Result<(), ()> {
+    let up = || {
+        let dir = dockmo_core::config::data_dir();
+        std::fs::read_to_string(dir.join(dockmo_server::HOOK_INFO_FILE))
+            .ok()
+            .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+            .and_then(|v| v.get("port")?.as_u64())
+            .is_some_and(|p| {
+                let addr = SocketAddr::from(([127, 0, 0, 1], p as u16));
+                TcpStream::connect_timeout(&addr, Duration::from_millis(500)).is_ok()
+            })
+    };
+    // The port alone could belong to some other program by now.
+    let known = post(
+        dockmo_server::admin::QUIT_PATH,
+        "",
+        Duration::from_millis(500),
+        Duration::from_secs(3),
+    )
+    .is_some();
+    if !known {
+        return if open_running() { Err(()) } else { Ok(()) };
+    }
+    for _ in 0..50 {
+        if !up() {
+            return Ok(());
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    Err(())
+}
+
 fn send(body: &str, connect: Duration, read: Duration) -> Option<String> {
     post(dockmo_server::admin::HOOK_PATH, body, connect, read)
 }

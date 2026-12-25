@@ -18,6 +18,7 @@ update-test = ["dockmo-server/update-test"]
 [dependencies]
 dockmo-core.workspace = true
 dockmo-server.workspace = true
+dockmo-platform.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true

@@ -8,6 +8,30 @@ published automatically: each submission needs the maintainer's approval.
 - **Homebrew** (`homebrew/dockmo.rb`): goes into a `dockmo/homebrew-tap` repo (to be created).
 - **winget** (`winget/`): submitted as a pull request to microsoft/winget-pkgs.
 
+## Mac app
+
+`macos/bundle.sh` makes and signs `Dockmo.app`. macOS ties permissions such as
+Accessibility to the app's signature. Signed ad hoc, every version looks like a
+new app and people have to allow it again. Signed with the same certificate
+each time, even a self-made one, it stays the same app
+(`macos/test-signing.sh` checks this). The first change from ad hoc to a
+certificate asks once more. It does not remove the "Not Opened" warning; only a
+paid Apple account does.
+
+To use one, set the two repository secrets named in the "Mac app" step of
+`.github/workflows/build.yml`: the certificate with its key as a .p12 file in
+base64, and that file's password. Losing the key only means
+people allow Dockmo once more.
+
+Don't change `macos/Info.plist` or the icon lightly: updates replace only the
+program inside the app, and its signature covers those files.
+
+## Install scripts
+
+`install.sh` and `install.ps1` in the repository root fetch the newest
+published release, so merge changes to them only when a release that
+understands them is out. `--install` first shipped after 0.1.1.
+
 ## Releasing
 
 1. Raise the version, merge, and run the Build workflow with "release" set to

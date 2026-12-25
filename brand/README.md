@@ -11,6 +11,7 @@ the phone is the tail, and nothing sits between them.
 | `icon-small` | 48 px and below: browser tab, Windows and Linux tray |
 | `mono`, `tray-template` | One colour, for print and the macOS menu bar |
 | `dockmo.ico` | Windows icon, 16 to 256 px |
+| `../packaging/macos/Dockmo.icns` | Mac app icon |
 
 Colours: walnut `#4A2E22`, clay `#E8834A`, oat `#EADFCD`.
 

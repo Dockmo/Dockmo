@@ -1,17 +1,50 @@
 # Setting up Dockmo
 
-## 1. Start the helper
+## 1. Install and start Dockmo
 
-Run `dockmo` (or `dockmo --no-tray` on a computer without a desktop). The
-settings page opens in your browser. You can reopen it any time from the tray
-or menu-bar icon (Open settings), or by starting Dockmo again. The terminal also prints a one-time settings
-link (valid for 10 minutes).
+**With one line** (nothing to unpack, and normally no "unknown app" warning):
 
-Unsigned builds: until Dockmo is code-signed, Windows SmartScreen may say
-"Windows protected your PC" (click More info > Run anyway), and macOS may
-block the app with "dockmo Not Opened". On macOS: click Done, open System
-Settings > Privacy & Security, scroll down and click Open Anyway next to
-dockmo, then open it again and confirm.
+- **Windows:** right-click the Start button, choose Terminal, paste this and
+  press Enter:
+  `irm https://raw.githubusercontent.com/Dockmo/Dockmo/main/install.ps1 | iex`
+- **Mac and Linux:** open Terminal, paste this and press Enter:
+  `curl -fsSL https://raw.githubusercontent.com/Dockmo/Dockmo/main/install.sh | sh`
+
+The scripts download the newest release from GitHub, compare it with that
+release's checksum list, and install it for your user. They need no admin
+rights. You can read them first: [install.ps1](../install.ps1),
+[install.sh](../install.sh).
+
+**With a download:** unpack the file from the release page and open Dockmo
+(`dockmo.exe` on Windows, the Dockmo app on a Mac, `dockmo` on Linux). On the
+settings page, click **Install Dockmo**. After that you can delete the
+download. You can also skip installing and run it from where it is.
+
+Dockmo isn't signed by Microsoft or Apple, so the first start of a download
+needs an extra step. Windows may say "Windows protected your PC": click More
+info > Run anyway. macOS says "Dockmo Not Opened": click Done, open System
+Settings > Privacy & Security, scroll down and click Open Anyway, then open it
+again and confirm. A Windows 11 PC with Smart App Control on may refuse Dockmo
+either way.
+
+### Open Dockmo
+
+- **Windows:** Start menu, type Dockmo.
+- **Mac:** press Command and Space, type Dockmo.
+- **Linux:** find Dockmo in the app menu.
+
+The settings page opens in your browser. If Dockmo is already running, the
+same click opens its settings. The tray or menu-bar icon has Open settings too.
+On a computer without a desktop, run `dockmo --no-tray`; the terminal prints a
+one-time settings link (valid for 10 minutes).
+
+### Where the app goes
+
+- Windows: `%LOCALAPPDATA%\Programs\Dockmo\dockmo.exe`
+- Mac: `Applications/Dockmo.app` in your home folder. The program is
+  `Contents/MacOS/dockmo` inside it. Dragging the app to the main Applications
+  folder yourself works too.
+- Linux: `~/.local/bin/dockmo`
 
 Firewall: allow Dockmo on private networks when your OS asks. On macOS, allow
 incoming connections for Dockmo.
@@ -57,6 +90,19 @@ your network. It may appear again if the computer's address changes.
 
 Check that the 6-digit code on the phone matches the one on the computer, then
 click **Confirm** on the computer.
+
+### An icon on the phone
+
+Dockmo has no phone app to install: the dock is a page in the browser. For a
+one-tap icon, open the dock on the phone and add it to the home screen:
+
+- **Chrome on Android:** ⋮ > Add to Home screen (choose Create shortcut if it asks).
+- **Samsung Internet:** ☰ > Add page to > Home screen.
+- **Firefox on Android:** ⋮ > Add to Home screen.
+- **iPhone and iPad:** Share > Add to Home Screen. Not tested yet: if the icon
+  asks you to pair again, use a bookmark instead.
+
+To remove it, hold the icon and delete it.
 
 ### "No address phones can reach"
 
@@ -201,40 +247,36 @@ Set `DOCKMO_HOME` to use another folder. Deleting the folder resets Dockmo
 
 ## Uninstall
 
-There is no uninstaller, because Dockmo is one folder you unpacked plus a
-settings folder.
+**Settings > Phones > Remove Dockmo.** Dockmo quits, stops starting at
+sign-in, takes itself out of any AI tools you connected, and removes its app
+and menu entry. Your settings stay unless you tick the box to delete them too
+(layouts, paired phones, saved passwords and add-ons; this can't be undone).
 
-1. In Dockmo's settings, before you delete anything:
-   - **Phones** tab: untick "Start Dockmo when I sign in to this computer".
-   - **AI coding** tab, only if you used these: click "Turn off phone answers"
-     and "Stop real limits" for each tool. Otherwise those tools keep trying to
-     run Dockmo after it's gone.
-2. Quit Dockmo from its tray or menu-bar icon (Quit Dockmo). No icon? End
-   `dockmo` in Task Manager (Windows) or Activity Monitor (Mac), or run
-   `pkill -x dockmo` (Linux).
-3. Delete the folder you unpacked, with the `dockmo` program in it.
-4. Delete the settings folder. This also removes your layouts, paired phones
-   and saved passwords and tokens, and can't be undone.
-   - **Windows:** press Win+R, enter `%APPDATA%`, and delete `dockmo`.
-   - **Mac:** in Finder choose Go > Go to Folder, enter
-     `~/Library/Application Support`, and delete `dockmo`.
-   - **Linux:** delete `~/.config/dockmo`.
+Other ways to the same thing:
 
-Optional leftovers:
+- **Windows:** Settings > Apps > Installed apps > Dockmo > Uninstall.
+- **Linux:** right-click Dockmo in the app menu > Uninstall Dockmo.
+- **Any terminal:** `dockmo --uninstall`, or `dockmo --uninstall
+  --delete-settings`. If `dockmo` isn't found, use the full path from
+  [Where the app goes](#where-the-app-goes).
 
-- **Windows:** in Windows Security > Firewall & network protection > Allow an
-  app through firewall, remove `dockmo`.
-- **Mac:** in System Settings > Privacy & Security > Accessibility, select
-  Dockmo and click the minus button. If you use the Mac's firewall, remove
-  Dockmo under Network > Firewall > Options too.
-- **Linux:** if you opened a port for Dockmo in your firewall, close it.
-- **Phone:** delete the Dockmo bookmark or home screen icon, and clear the
-  site's data in the browser.
+Never installed it, only unpacked it? The same button works, and then tells
+you which program file is left for you to delete.
 
-Already deleted Dockmo without step 1? The start-up entry is harmless, but you
-can remove it: `~/Library/LaunchAgents/io.github.dockmo.plist` (Mac),
+What Dockmo can't remove itself:
+
+- **Phone:** hold the Dockmo icon and delete it, or delete the bookmark. To
+  clear the rest, delete the site's data in the browser's settings.
+- **Windows:** the entry in Windows Security > Firewall & network protection >
+  Allow an app through firewall. It does nothing without Dockmo.
+- **Mac:** if you use the Mac's firewall, the entry under System Settings >
+  Network > Firewall > Options.
+- **Linux:** a port you opened for Dockmo in your firewall.
+
+Already deleted Dockmo by hand? The start-up entry is harmless, but you can
+remove it: `~/Library/LaunchAgents/io.github.dockmo.plist` (Mac),
 `~/.config/autostart/dockmo.desktop` (Linux), or Dockmo under Task Manager >
-Startup apps (Windows, where you can turn it off).
+Startup apps (Windows). Settings are in the folders under [Files](#files).
 
 ## Trackpad, keyboard and dictation
 

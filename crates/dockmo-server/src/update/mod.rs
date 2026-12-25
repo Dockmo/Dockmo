@@ -252,7 +252,7 @@ impl Updates {
         })?;
         release::verify_asset(&data, a)?;
         self.step(st, "installing");
-        let files = install::unpack(&a.file, &data)?;
+        let files = install::unpack(&a.file, &data, exe.ends_with("Contents/MacOS/dockmo"))?;
         let new = install::stage(exe, &files.exe)?;
         if let Err(e) = install::self_test(&new, &m.version) {
             let _ = std::fs::remove_file(&new);
