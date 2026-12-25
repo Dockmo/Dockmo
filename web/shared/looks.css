@@ -247,6 +247,8 @@
 }
 /* a little snow settled on each card, thicker here and there */
 :root[data-look="christmas"] .cell { position: relative; }
+/* Keep widget content below the snow cap, so it never covers rings or labels. */
+:root[data-look="christmas"]:not(.high-contrast) .cell:not(.k-shortcut) { padding-top: 9px; }
 :root[data-look="christmas"] .cell::before {
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 9px; z-index: 1; pointer-events: none;
   background: var(--snowcap) 0 0 / 180px 9px repeat-x;
