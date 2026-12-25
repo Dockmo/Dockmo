@@ -127,6 +127,10 @@ jobs:
           T="$RUNNER_TEMP/smoke"; rm -rf "$T"; mkdir -p "$T/home"
           if [ "${{ runner.os }}" = Windows ]; then 7z x -o"$T" dockmo-*.zip >/dev/null; else tar xzf dockmo-*.tar.gz -C "$T"; fi
           BIN=$(ls "$T"/dockmo-*/dockmo${{ matrix.ext }})
+          if [ "${{ runner.os }}" = macOS ]; then
+            codesign --verify --strict "$T"/dockmo-*/Dockmo.app
+            "$T"/dockmo-*/Dockmo.app/Contents/MacOS/dockmo --version
+          fi
           DOCKMO_HOME="$T/home" "$BIN" --no-open --no-tray > "$T/log.txt" 2>&1 &
           PID=$!
           LINK=""
