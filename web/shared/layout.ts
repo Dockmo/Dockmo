@@ -1,6 +1,8 @@
 // Panel layout types (public copy the phone receives). Mirrors
 // crates/dockmo-core/src/layout.rs.
 
+import type { CustomTheme } from "./theme.ts";
+
 export interface Widget {
   id: string;
   kind: string;
@@ -21,8 +23,14 @@ export interface Page {
 
 export interface PanelSettings {
   theme: "auto" | "dark" | "black" | "light";
-  /** Visual style: classic | haze | instrument | sunday (shared/looks.css). */
+  /** Visual style: a built-in one (shared/look.ts) or "my:<theme id>". */
   look: string;
+  /** Themes made by the user. Phones only get the one in use. */
+  themes?: CustomTheme[];
+  /** Falling effect behind built-in styles; "" = the style's own. */
+  effect?: string;
+  /** 1 light, 2 normal, 3 heavy. */
+  effect_amount?: number;
   idle_home_s: number;
   night_dim: boolean;
   night_from: string;

@@ -63,8 +63,14 @@ pub struct Widget {
 pub struct PanelSettings {
     /// auto (follow phone), dark, black (AMOLED), light
     pub theme: String,
-    /// Visual style: classic, haze, instrument, sunday (web/shared/looks.css).
+    /// Visual style: one of LOOKS, or "my:<id>" for one of `themes`.
     pub look: String,
+    /// Themes made by the user (web/shared/theme.ts).
+    pub themes: Vec<CustomTheme>,
+    /// Falling effect behind built-in styles, "" for the style's own.
+    pub effect: String,
+    /// 1 light, 2 normal, 3 heavy.
+    pub effect_amount: u8,
     /// Return to the home page after this many seconds without touch; 0 = off.
     pub idle_home_s: u32,
     pub night_dim: bool,
@@ -92,6 +98,9 @@ impl Default for PanelSettings {
         Self {
             theme: "auto".into(),
             look: "haze".into(),
+            themes: Vec::new(),
+            effect: String::new(),
+            effect_amount: 2,
             idle_home_s: 0,
             night_dim: false,
             night_from: "22:00".into(),
@@ -108,7 +117,91 @@ impl Default for PanelSettings {
 }
 
 /// Visual styles the panel knows (web/shared/look.ts).
-pub const LOOKS: &[&str] = &["haze", "instrument", "sunday", "classic"];
+pub const LOOKS: &[&str] = &["haze", "instrument", "sunday", "christmas", "classic"];
+/// Falling effects the panel can draw (web/shared/effects.ts).
+pub const EFFECTS: &[&str] = &["none", "snow", "leaves", "petals", "rain", "stars"];
+pub const MAX_THEMES: usize = 12;
+
+/// A theme someone made. Its values end up in CSS on every paired phone, so
+/// each one is checked strictly: colours are #rrggbb, choices come from fixed
+/// lists, and the picture is plain base64 image data, never a link.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct CustomTheme {
+    pub id: String,
+    pub name: String,
+    /// Built-in style whose shapes it uses.
+    pub base: String,
+    pub bg: String,
+    pub card: String,
+    pub fg: String,
+    pub accent: String,
+    /// "" = the base style's own.
+    #[serde(default)]
+    pub font: String,
+    /// Corner radius in px, 0..=40.
+    pub radius: u8,
+    /// See-through cards.
+    pub glass: bool,
+    pub backdrop: String,
+    /// data:image/(png|jpeg|webp);base64,... for the picture backdrop.
+    #[serde(default)]
+    pub image: String,
+    /// 0..=90: how much of the background colour covers the picture.
+    #[serde(default)]
+    pub dim: u8,
+    pub effect: String,
+    /// 1 light, 2 normal, 3 heavy.
+    pub amount: u8,
+}
+
+fn hex_colour(s: &str) -> bool {
+    s.len() == 7 && s.starts_with('#') && s[1..].bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn base64_picture(s: &str) -> bool {
+    let data = ["png", "jpeg", "webp"]
+        .iter()
+        .find_map(|t| s.strip_prefix(&format!("data:image/{t};base64,")));
+    let Some(data) = data else { return false };
+    let body = data.trim_end_matches('=');
+    !body.is_empty()
+        && data.len() - body.len() <= 2
+        && data.len() <= MAX_IMAGE_BYTES * 4 / 3 + 4
+        && body
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'+' || b == b'/')
+}
+
+impl CustomTheme {
+    fn check(&self) -> Result<(), &'static str> {
+        if !valid_id(&self.id) {
+            return Err("bad theme id");
+        }
+        if self.name.chars().count() > 40 || self.name.chars().any(char::is_control) {
+            return Err("theme name must be up to 40 characters");
+        }
+        if ![&self.bg, &self.card, &self.fg, &self.accent]
+            .iter()
+            .all(|c| hex_colour(c))
+        {
+            return Err("theme colours must be #rrggbb");
+        }
+        let known = ["haze", "instrument", "sunday", "christmas"].contains(&self.base.as_str())
+            && ["", "inter", "plex", "mono", "dm", "serif"].contains(&self.font.as_str())
+            && ["plain", "glow", "dots", "picture"].contains(&self.backdrop.as_str())
+            && EFFECTS.contains(&self.effect.as_str());
+        if !known {
+            return Err("unknown theme option");
+        }
+        if self.radius > 40 || self.dim > 90 || !(1..=3).contains(&self.amount) {
+            return Err("theme number out of range");
+        }
+        if !self.image.is_empty() && !base64_picture(&self.image) {
+            return Err("theme picture must be a PNG, JPEG or WebP under 256 KB");
+        }
+        Ok(())
+    }
+}
 
 /// Widget kinds the panel knows. Anything else is refused on save.
 pub const KINDS: &[&str] = &[
@@ -318,8 +411,30 @@ impl Layout {
         if !["auto", "dark", "black", "light"].contains(&s.theme.as_str()) {
             return err("bad theme");
         }
-        if !LOOKS.contains(&s.look.as_str()) {
+        if s.themes.len() > MAX_THEMES {
+            return err(format!("too many themes (max {MAX_THEMES})"));
+        }
+        let mut theme_ids = std::collections::HashSet::new();
+        for t in &s.themes {
+            if let Err(e) = t.check() {
+                return err(e);
+            }
+            if !theme_ids.insert(t.id.as_str()) {
+                return err("two themes have the same id");
+            }
+        }
+        let known_look = match s.look.strip_prefix("my:") {
+            Some(id) => theme_ids.contains(id),
+            None => LOOKS.contains(&s.look.as_str()),
+        };
+        if !known_look {
             return err("bad style");
+        }
+        if !s.effect.is_empty() && !EFFECTS.contains(&s.effect.as_str()) {
+            return err("bad effect");
+        }
+        if !(1..=3).contains(&s.effect_amount) {
+            return err("effect amount must be 1..3");
         }
         if !s.profile.is_empty() && (s.profile.len() > 32 || !valid_id(&s.profile)) {
             return err("bad profile");
@@ -345,6 +460,11 @@ impl Layout {
     /// The copy sent to phones: only public config keys.
     pub fn public(&self) -> Layout {
         let mut l = self.clone();
+        // Only the theme in use: the others may hold large pictures.
+        let look = l.settings.look.clone();
+        l.settings
+            .themes
+            .retain(|t| look.strip_prefix("my:") == Some(t.id.as_str()));
         for p in &mut l.pages {
             for w in &mut p.widgets {
                 let keys = public_keys(&w.kind);
@@ -422,6 +542,82 @@ mod tests {
         assert!(l.validate().is_err());
         let mut l = sample();
         l.settings.look = "instrument".into();
+        assert!(l.validate().is_ok());
+    }
+
+    fn theme(id: &str) -> CustomTheme {
+        serde_json::from_value(json!({
+            "id": id, "name": "Mine", "base": "haze", "bg": "#101820", "card": "#1C2630",
+            "fg": "#f0f0f0", "accent": "#ffb070", "radius": 20, "glass": true,
+            "backdrop": "plain", "effect": "snow", "amount": 2
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn custom_themes() {
+        let mut l = sample();
+        l.settings.themes = vec![theme("a"), theme("b")];
+        l.settings.look = "my:b".into();
+        assert!(l.validate().is_ok());
+        // phones only get the theme in use
+        let p = l.public();
+        assert_eq!(p.settings.themes, vec![theme("b")]);
+        assert!(p.validate().is_ok());
+        l.settings.look = "haze".into();
+        assert!(l.public().settings.themes.is_empty());
+
+        l.settings.look = "my:gone".into();
+        assert!(l.validate().is_err());
+        l.settings.look = "christmas".into();
+        l.settings.effect = "none".into();
+        assert!(l.validate().is_ok());
+        l.settings.effect = "lasers".into();
+        assert!(l.validate().is_err());
+        l.settings.effect.clear();
+        l.settings.themes.push(theme("a"));
+        assert!(l.validate().is_err(), "duplicate id");
+        l.settings.themes = (0..=MAX_THEMES).map(|i| theme(&format!("t{i}"))).collect();
+        assert!(l.validate().is_err(), "too many");
+    }
+
+    #[test]
+    fn custom_themes_cannot_smuggle_css_or_links() {
+        let bad: &[fn(&mut CustomTheme)] = &[
+            |t| t.bg = "red;}*{".into(),
+            |t| t.accent = "#12345\u{e9}".into(),
+            |t| t.base = "classic\"]".into(),
+            |t| t.font = "Comic Sans".into(),
+            |t| t.backdrop = "url(x)".into(),
+            |t| t.effect = "".into(),
+            |t| t.radius = 41,
+            |t| t.dim = 91,
+            |t| t.amount = 0,
+            |t| t.id = "a b".into(),
+            |t| t.name = "x".repeat(41),
+            |t| t.image = "https://tracker.example/x.png".into(),
+            |t| t.image = "data:image/svg+xml;base64,AAAA".into(),
+            |t| t.image = "data:image/png;base64,AA\");x:url(//e".into(),
+            |t| t.image = "data:image/png;base64,".into(),
+            |t| {
+                t.image = format!(
+                    "data:image/png;base64,{}",
+                    "A".repeat(MAX_IMAGE_BYTES * 4 / 3 + 8)
+                )
+            },
+        ];
+        for (i, f) in bad.iter().enumerate() {
+            let mut l = sample();
+            let mut t = theme("a");
+            f(&mut t);
+            l.settings.themes = vec![t];
+            assert!(l.validate().is_err(), "case {i} was accepted");
+        }
+        let mut l = sample();
+        let mut t = theme("a");
+        t.image = "data:image/jpeg;base64,/9j/4AA=".into();
+        t.backdrop = "picture".into();
+        l.settings.themes = vec![t];
         assert!(l.validate().is_ok());
     }
 

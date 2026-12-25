@@ -13,6 +13,8 @@ import { signal } from "@preact/signals";
 import { useEffect, useRef } from "preact/hooks";
 import { t } from "../shared/i18n.ts";
 import { formatValue, parseSource, type Widget } from "../shared/layout.ts";
+import { customTheme } from "../shared/look.ts";
+import { derive } from "../shared/theme.ts";
 import { action, addExtraTopic, data, isDesk, layout } from "./connection.ts";
 import { Gauge } from "./widgets.tsx";
 
@@ -69,6 +71,12 @@ export function ValueWidget({ w }: Props) {
 
 function themeInfo() {
   const s = layout.value?.settings;
+  const mine = customTheme(s);
+  // A theme someone made: add-ons see its accent and the style it is based on.
+  if (mine) {
+    const d = derive(mine);
+    return { dark: d.scheme === "dark", accent: d.vars["--t-accent"], look: mine.base };
+  }
   const dark =
     s?.theme === "dark" || s?.theme === "black" || (s?.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
   return { dark, accent: s?.accent ?? "", look: s?.look ?? "" };

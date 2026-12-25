@@ -13,7 +13,7 @@ import { EverydaySettings } from "./everyday.tsx";
 import { Welcome } from "./profiles.tsx";
 import { UpdateNotice, UpdateSettings } from "./updates.tsx";
 import { signal } from "@preact/signals";
-import { applyLook } from "../shared/look.ts";
+import { applyLook, type LookSettings } from "../shared/look.ts";
 import { askToOpen, clockSkew, loggedOut, login, post, refresh, status, watch, type Device, type Status } from "./api.ts";
 
 function ago(ms: number): string {
@@ -445,7 +445,7 @@ function App() {
 }
 
 async function boot() {
-  applyLook(undefined, "auto"); // default style until the layout arrives
+  applyLook(undefined); // default style until the layout arrives
   render(<App />, document.getElementById("app")!);
   let goPair = false;
   let goDesk = false;
@@ -473,7 +473,7 @@ async function boot() {
   // The PC page wears the same style as the phones.
   void fetch("/api/layout", { credentials: "same-origin" })
     .then((r) => r.json())
-    .then((l: { settings?: { look?: string; theme?: string } }) => applyLook(l.settings?.look, l.settings?.theme))
+    .then((l: { settings?: LookSettings }) => applyLook(l.settings))
     .catch(() => {});
   if (goPair && !status.value?.offer) await post("/api/pair/start");
   if (goUpdate) {

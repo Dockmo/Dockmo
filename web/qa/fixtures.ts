@@ -1,6 +1,7 @@
 // Sample data and cell sizes for the theme check. Not shipped.
 // Every widget kind in panel/widgets.tsx needs an entry in CELLS: the check
 // fails for a kind without one, so new widgets get covered.
+import { sampleThemes } from "../preview/fixtures.ts";
 import type { Layout, Widget } from "../shared/layout.ts";
 import { sampleData } from "../preview/fixtures.ts";
 
@@ -166,7 +167,7 @@ export function galleryLayout(kinds: string[], look: string, theme: string, high
     version: 1, home: "g",
     pages: [{ id: "g", name: "Gallery", cols: COLS, rows, widgets }],
     settings: {
-      theme: theme as Layout["settings"]["theme"], look, idle_home_s: 0, night_dim: false, night_from: "22:00", night_to: "07:00",
+      theme: theme as Layout["settings"]["theme"], look, themes: sampleThemes, idle_home_s: 0, night_dim: false, night_from: "22:00", night_to: "07:00",
       night_level: 0.35, pixel_shift: false, large_text: false, high_contrast: highContrast, accent: "",
     },
   };

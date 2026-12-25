@@ -2,7 +2,7 @@
 // look x scheme (plus high contrast and the no-blur fallback), checks WCAG
 // contrast on what is on screen, and scans the CSS/TSX for hardcoded colours.
 //   cd web && npm run build && npm run qa:theme
-// Env: QA_OUT (default qa/out), LOOKS, SCHEMES to narrow a run, QA_SHOTS=0 to skip pictures.
+// Env: QA_OUT (default qa/out), QA_DIST (default qa/dist; set both to run several at once), LOOKS, SCHEMES to narrow a run, QA_SHOTS=0 to skip pictures.
 // Needs Playwright with Chromium (not a project dependency). Exit 1 on any problem.
 import { createServer } from "node:http";
 import { readFileSync, existsSync, mkdirSync, writeFileSync, cpSync, rmSync, readdirSync, statSync } from "node:fs";
@@ -22,7 +22,7 @@ const SHOTS = process.env.QA_SHOTS !== "0";
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
-const LOOKS = (process.env.LOOKS ?? "haze,instrument,sunday,classic").split(",");
+const LOOKS = (process.env.LOOKS ?? "haze,instrument,sunday,christmas,classic,my:forest,my:blossom,my:clash").split(",");
 // name, stored theme, high contrast, no blur
 const ALL_SCHEMES = [
   ["dark", "dark", false, false],
@@ -37,7 +37,7 @@ const want = process.env.SCHEMES?.split(",");
 const SCHEMES = ALL_SCHEMES.filter((s) => !want || want.includes(s[0]));
 
 // ---- build the gallery bundle next to the built panel ----
-const dist = "qa/dist";
+const dist = process.env.QA_DIST ?? "qa/dist";
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 await esbuild.build({
@@ -94,13 +94,15 @@ async function settle(pg) {
 }
 async function shot(pg, ctx, surface, full) {
   if (!SHOTS) return;
-  const f = `${out}/${ctx.look}-${ctx.scheme}-${surface}.png`;
+  const f = `${out}/${ctx.look.replace(":", "-")}-${ctx.scheme}-${surface}.png`;
   await pg.screenshot({ path: f, fullPage: !!full });
   shots.push({ look: ctx.look, scheme: ctx.scheme, surface, file: f });
 }
 
 for (const look of LOOKS) {
   for (const [scheme, theme, hc, lite] of SCHEMES) {
+    // a custom theme has one set of colours: only contrast and blur vary
+    if (look.startsWith("my:") && /amoled|light/.test(scheme)) continue;
     const base = { look, scheme };
     cur = { look, theme };
     const cs = theme === "light" ? "light" : "dark";

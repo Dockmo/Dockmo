@@ -4,7 +4,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../shared/i18n.ts";
 import { Icon, ICON_NAMES } from "../shared/icons.tsx";
-import { applyLook, DEFAULT_LOOK, LOOKS } from "../shared/look.ts";
+import { applyLook, customTheme, ownEffect } from "../shared/look.ts";
+import { EffectFields, StylePicker, ThemeEditor } from "./themes.tsx";
 import type { Layout, Page, PanelSettings, Widget } from "../shared/layout.ts";
 import { INT_DEFAULTS, INT_KINDS, IntWidgetForm } from "./int-widgets.tsx";
 import { ProfileBar } from "./profiles.tsx";
@@ -1048,57 +1049,10 @@ export function Editor() {
 
 // ---------- look and feel ----------
 
-/** Dark swatches per style: background, card, text, accent. Kept in step with shared/looks.css. */
-const SWATCHES: Record<string, string[]> = {
-  haze: ["#141518", "#2a2b30", "#f4f2ef", "#ffb070"],
-  instrument: ["#0f0f0f", "#191919", "#ecebe6", "#ff5f1f"],
-  sunday: ["#1a1714", "#2b2621", "#f2eadf", "#e8906a"],
-  classic: ["#0b0f13", "#151b21", "#e8eef2", "#4fd1c5"],
-};
-
 /** The accent the current style paints with, for the colour picker. */
 function styleAccent(): string {
   const v = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
   return /^#[0-9a-f]{6}$/i.test(v) ? v : "#ffb070";
-}
-
-function StylePicker(props: { value: string; onPick: (look: string) => void }) {
-  return (
-    <fieldset class="style-picker">
-      <legend>{t("look.style")}</legend>
-      <div class="style-grid" role="radiogroup" aria-label={t("look.style")}>
-        {LOOKS.map((o) => {
-          const [bg, card, fg, accent] = SWATCHES[o];
-          const on = props.value === o;
-          return (
-            <button
-              type="button"
-              role="radio"
-              aria-checked={on}
-              class={`style-card ${on ? "on" : ""}`}
-              data-style={o}
-              onClick={() => props.onPick(o)}
-            >
-              <span class="style-swatch" aria-hidden="true" ref={(el) => {
-                if (!el) return;
-                el.style.setProperty("--s-bg", bg);
-                el.style.setProperty("--s-card", card);
-                el.style.setProperty("--s-fg", fg);
-                el.style.setProperty("--s-accent", accent);
-              }}>
-                <i class="sw-clock">10:42</i>
-                <i class="sw-tile" />
-                <i class="sw-tile sw-accent" />
-                <i class="sw-tile" />
-              </span>
-              <strong>{t(`look.style.${o}`)}{o === DEFAULT_LOOK ? <span class="muted small"> · {t("look.style.default")}</span> : null}</strong>
-              <span class="muted small">{t(`look.style.${o}.about`)}</span>
-            </button>
-          );
-        })}
-      </div>
-    </fieldset>
-  );
 }
 
 export function LookAndFeel() {
@@ -1109,10 +1063,15 @@ export function LookAndFeel() {
   }, []);
   if (!layout) return null;
   const s = layout.settings;
-  const set = async (patch: Partial<PanelSettings>) => {
+  /** Shows a change on this page only. */
+  const preview = (patch: Partial<PanelSettings>) => {
     const l = { ...layout, settings: { ...s, ...patch } };
     setLayout(l);
-    applyLook(l.settings.look, l.settings.theme);
+    applyLook(l.settings);
+    return l;
+  };
+  const set = async (patch: Partial<PanelSettings>) => {
+    const l = preview(patch);
     const r = await fetch("/api/layout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(l) });
     setState(r.ok ? t("editor.saved") : t("editor.saveError", { error: r.status }));
   };
@@ -1122,13 +1081,18 @@ export function LookAndFeel() {
       <span>{label}</span>
     </label>
   );
+  const mine = customTheme(s);
   return (
     <section class="card stack">
       <div class="row spread">
         <h2>{t("look.title")}</h2>
         <span class="muted small" aria-live="polite">{state}</span>
       </div>
-      <StylePicker value={s.look || DEFAULT_LOOK} onPick={(look) => void set({ look })} />
+      <StylePicker s={s} save={(p) => void set(p)} />
+      {mine ? (
+        <ThemeEditor key={mine.id} s={s} theme={mine} save={(p) => void set(p)} preview={preview} />
+      ) : (
+      <>
       <Field label={t("look.theme")}>
         <select value={s.theme} onChange={(e) => void set({ theme: (e.target as HTMLSelectElement).value as PanelSettings["theme"] })}>
           {["auto", "dark", "black", "light"].map((o) => <option value={o}>{t(`look.theme.${o}`)}</option>)}
@@ -1140,6 +1104,14 @@ export function LookAndFeel() {
           {s.accent ? <button class="btn" onClick={() => void set({ accent: "" })}>{t("look.accent.reset")}</button> : <span class="muted small">{t("look.accent.style")}</span>}
         </div>
       </Field>
+      <EffectFields
+        effect={s.effect || ownEffect(s.look)}
+        amount={s.effect_amount ?? 2}
+        onEffect={(e) => void set({ effect: e === ownEffect(s.look) ? "" : e })}
+        onAmount={(effect_amount) => void set({ effect_amount })}
+      />
+      </>
+      )}
       <Field label={t("look.idle")}>
         <select value={s.idle_home_s} onChange={(e) => void set({ idle_home_s: Number((e.target as HTMLSelectElement).value) })}>
           {[0, 30, 60, 120, 300, 600].map((n) => <option value={n}>{n ? t("look.idle.after", { s: n }) : t("look.off")}</option>)}
