@@ -138,10 +138,11 @@ fn windows_verdict(rules: &[Rule], exe: &str, port: u16, active: &[(i32, bool)])
     }
 }
 
-/// Reads the two `socketfilterfw` answers: is the firewall on, and is this
-/// app let through.
+/// Reads the `socketfilterfw` answers: is the firewall on, is this app let
+/// through, and which apps it knows. Some Macs say "permitted" about any path,
+/// so that only counts for an app in the list.
 #[cfg_attr(not(any(target_os = "macos", test)), allow(dead_code))]
-fn mac_firewall(global: &str, app: &str) -> (State, Option<&'static str>) {
+fn mac_firewall(global: &str, app: &str, list: &str, exe: &str) -> (State, Option<&'static str>) {
     let global = global.to_lowercase();
     if global.contains("state = 0") || global.contains("disabled") {
         return (State::Granted, Some("off"));
@@ -154,11 +155,21 @@ fn mac_firewall(global: &str, app: &str) -> (State, Option<&'static str>) {
         (State::Ask, None)
     } else if app.contains("blocked") {
         (State::Missing, None)
-    } else if app.contains("permitted") {
+    } else if app.contains("permitted") && lists_app(list, exe) {
         (State::Granted, None)
     } else {
         (State::Unknown, None)
     }
+}
+
+/// Whether `--listapps` has this program: lines like `1 :  /path/to/app`.
+#[cfg_attr(not(any(target_os = "macos", test)), allow(dead_code))]
+fn lists_app(list: &str, exe: &str) -> bool {
+    !exe.is_empty()
+        && list
+            .lines()
+            .filter_map(|l| l.split_once(':'))
+            .any(|(_, path)| path.trim() == exe)
 }
 
 /// Is Dockmo allowed to press keys and move the pointer?
@@ -250,8 +261,10 @@ mod macos {
         const TOOL: &str = "/usr/libexec/ApplicationFirewall/socketfilterfw";
         let exe = std::env::current_exe().unwrap_or_default();
         let global = run(TOOL, &["--getglobalstate"]).unwrap_or_default();
-        let app = run(TOOL, &["--getappblocked", &exe.to_string_lossy()]).unwrap_or_default();
-        let (state, note) = mac_firewall(&global, &app);
+        let exe = exe.to_string_lossy();
+        let app = run(TOOL, &["--getappblocked", &exe]).unwrap_or_default();
+        let list = run(TOOL, &["--listapps"]).unwrap_or_default();
+        let (state, note) = mac_firewall(&global, &app, &list, &exe);
         Item {
             note,
             ..item(FIREWALL, state, true)
@@ -560,7 +573,9 @@ mod tests {
     #[test]
     fn mac_firewall_answers() {
         let on = "Firewall is enabled. (State = 1)";
-        let f = |g, a| mac_firewall(g, a).0;
+        let exe = "/Users/me/dockmo/dockmo";
+        let list = "Total number of apps = 1 \n\n1 : /Users/me/dockmo/dockmo \n\t(Allow incoming connections)\n";
+        let f = |g, a| mac_firewall(g, a, list, exe).0;
         assert_eq!(f("Firewall is disabled. (State = 0)", ""), State::Granted);
         assert_eq!(
             f(
@@ -582,6 +597,11 @@ mod tests {
             State::Ask
         );
         assert_eq!(f("", ""), State::Unknown);
+        // "Permitted" about an app the firewall doesn't list means nothing.
+        let permitted = "Incoming connection to the application is permitted";
+        for (l, e) in [("", exe), (list, "/Users/me/dockmo"), (list, "")] {
+            assert_eq!(mac_firewall(on, permitted, l, e).0, State::Unknown);
+        }
     }
 
     #[test]

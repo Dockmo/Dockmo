@@ -191,7 +191,7 @@ jobs:
               gh release delete-asset "$TAG" "$f" --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
             done
             gh release upload "$TAG" $FILES --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Dockmo ${TAG#v}" --notes-file "$NOTES"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Dockmo ${TAG#v}" --notes-file "$NOTES"
           else
             gh release create "$TAG" $FILES --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --title "Dockmo ${TAG#v}" --notes-file "$NOTES" --draft
