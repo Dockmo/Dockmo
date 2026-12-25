@@ -1,4 +1,4 @@
-//! Tray / menu-bar icon: pair, settings, pause, lock all phones, quit.
+//! Tray / menu-bar icon: open on phone, pair, settings, pause, lock all phones, quit.
 
 use crate::{open_url, shutdown};
 use dockmo_server::state::Shared;
@@ -40,6 +40,7 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
     }
 
     let pair = MenuItem::new("Pair a phone…", true, None);
+    let phone = MenuItem::new("Open on phone…", true, None);
     let settings = MenuItem::new("Open settings", true, None);
     let desk = MenuItem::new("Open Desk View", true, None);
     let paused_now = st.lock().config.paused;
@@ -51,6 +52,7 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
     let quit = MenuItem::new("Quit Dockmo", true, None);
     let menu = Menu::new();
     let _ = menu.append_items(&[
+        &phone,
         &pair,
         &desk,
         &settings,
@@ -61,7 +63,7 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
         &quit,
     ]);
     if st.update.configured() {
-        let _ = menu.insert(&updates, 3);
+        let _ = menu.insert(&updates, 4);
     }
 
     // The loop can sleep past its timer (seen on Linux), so wake it when
@@ -101,6 +103,8 @@ pub fn run(st: Shared, rt: tokio::runtime::Runtime) -> ! {
         while let Ok(ev) = MenuEvent::receiver().try_recv() {
             if ev.id == pair.id() {
                 open_url(&format!("{}&go=pair", st.admin_link()));
+            } else if ev.id == phone.id() {
+                open_url(&format!("{}&go=phone", st.admin_link()));
             } else if ev.id == desk.id() {
                 open_url(&format!("{}&go=desk", st.admin_link()));
             } else if ev.id == settings.id() {

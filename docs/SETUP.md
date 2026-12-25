@@ -58,6 +58,20 @@ your network. It may appear again if the computer's address changes.
 Check that the 6-digit code on the phone matches the one on the computer, then
 click **Confirm** on the computer.
 
+### Open it again later
+
+On the computer, click **Open on phone** at the top of the settings page (or in
+the tray or menu-bar menu), then scan the code. A phone that is already paired
+opens the dock right away. Or add Dockmo to the phone's Home screen from the
+browser menu and open it from there.
+
+Browsers don't let a computer open a page on a phone over Wi-Fi. On Android the
+button can open the dock without scanning when the phone is connected with USB
+debugging and Google's `adb` tool (Android SDK Platform-Tools) is installed on
+the computer. USB debugging gives that computer a lot of control over the
+phone, so only allow computers you trust. If `adb` is in an unusual folder, set
+`DOCKMO_ADB_PATH` to the file.
+
 ### "No address phones can reach"
 
 Some routers hand out addresses that aren't private home-network addresses

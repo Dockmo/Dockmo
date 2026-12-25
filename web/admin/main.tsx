@@ -11,6 +11,7 @@ import { AiSettings } from "./ai.tsx";
 import { Automation } from "./automation.tsx";
 import { EverydaySettings } from "./everyday.tsx";
 import { Welcome } from "./profiles.tsx";
+import { OpenOnPhone, openOnPhone } from "./phone.tsx";
 import { UpdateNotice, UpdateSettings } from "./updates.tsx";
 import { signal } from "@preact/signals";
 import { applyLook } from "../shared/look.ts";
@@ -387,6 +388,11 @@ function SignedOut() {
   );
 }
 
+function showOnPhone() {
+  tab.value = "phones";
+  void openOnPhone();
+}
+
 function App() {
   const s = status.value;
   if (loggedOut.value) {
@@ -402,6 +408,11 @@ function App() {
         </h1>
         <div class="row">
           {s.paused ? <span class="badge warn">{t("admin.paused")}</span> : null}
+          {s.devices.some((d) => d.user_agent !== "dockmo-desk-view") ? (
+            <button class="btn primary" title={t("admin.phone.hint")} onClick={showOnPhone}>
+              {t("admin.phone.open")}
+            </button>
+          ) : null}
           <a class="btn" href="/desk/" target="_blank" rel="noopener" title={t("admin.deskView.hint")}>
             {t("admin.deskView")}
           </a>
@@ -426,6 +437,7 @@ function App() {
       </nav>
       {tab.value === "phones" ? (
         <>
+          <OpenOnPhone />
           <Pairing s={s} />
           <Devices s={s} />
           <Network s={s} />
@@ -448,6 +460,7 @@ async function boot() {
   applyLook(undefined, "auto"); // default style until the layout arrives
   render(<App />, document.getElementById("app")!);
   let goPair = false;
+  let goPhone = false;
   let goDesk = false;
   let goUpdate = false;
   if (location.pathname === "/login") {
@@ -458,7 +471,9 @@ async function boot() {
     goUpdate = h.get("go") === "update";
     // Remove the token from the address bar and history right away.
     history.replaceState(null, "", "/");
-    if (token) await login(token);
+    // Only a real login link may start this, not a link on another site.
+    const ok = !!token && (await login(token));
+    goPhone = ok && h.get("go") === "phone";
   }
   await refresh();
   if (loggedOut.value) {
@@ -476,6 +491,11 @@ async function boot() {
     .then((l: { settings?: { look?: string; theme?: string } }) => applyLook(l.settings?.look, l.settings?.theme))
     .catch(() => {});
   if (goPair && !status.value?.offer) await post("/api/pair/start");
+  if (goPhone) {
+    // No phone yet: pairing is the way to open it.
+    if (status.value?.devices.some((d) => d.user_agent !== "dockmo-desk-view")) showOnPhone();
+    else if (!status.value?.offer) await post("/api/pair/start");
+  }
   if (goUpdate) {
     void post("/api/update", { action: "check" });
     requestAnimationFrame(() => document.getElementById("updates")?.scrollIntoView());
