@@ -2,10 +2,10 @@
 
 import { ownLines, PET_MOODS, PET_TALK, PET_TAPS } from "./pets.ts";
 
-export const FACE_EYES = ["round", "tall", "wide", "square", "one", "glow", "capsule", "pixel"] as const;
+export const FACE_EYES = ["round", "tall", "wide", "square", "one", "puppy", "glow", "capsule", "pixel"] as const;
 export const FACE_PUPILS = ["round", "slit", "star", "big"] as const;
 export const FACE_MOUTHS = ["smile", "cat", "fangs", "tiny", "none"] as const;
-export const FACE_EXTRAS = ["none", "lashes", "glasses", "whiskers", "freckles", "brows", "dog", "patch", "visor"] as const;
+export const FACE_EXTRAS = ["none", "lashes", "glasses", "whiskers", "freckles", "brows", "dog", "patch", "husky", "visor"] as const;
 
 export interface FaceLook {
   skin: string;
@@ -22,6 +22,7 @@ export const FACES: Record<string, FaceLook> = {
   kit: { skin: "#34323d", iris: "#e8c23e", eyes: "round", pupil: "slit", mouth: "cat", extra: "whiskers" },
   pup: { skin: "#d9a263", iris: "#5b3520", eyes: "tall", pupil: "big", mouth: "cat", extra: "dog" },
   patch: { skin: "#f3ede3", iris: "#4a2f20", eyes: "tall", pupil: "big", mouth: "cat", extra: "patch" },
+  frost: { skin: "#71829a", iris: "#4fa9e6", eyes: "puppy", pupil: "big", mouth: "cat", extra: "husky" },
   blinky: { skin: "#76b56a", iris: "#3f7fc0", eyes: "one", pupil: "round", mouth: "fangs", extra: "none" },
   rosie: { skin: "#f0a3b1", iris: "#4b93b8", eyes: "tall", pupil: "round", mouth: "tiny", extra: "lashes" },
   prof: { skin: "#ecd9b4", iris: "#5f8a62", eyes: "round", pupil: "round", mouth: "tiny", extra: "glasses" },
