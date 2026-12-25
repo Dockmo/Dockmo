@@ -58,6 +58,10 @@ const face = async (f, what) => {
 };
 const calm = () => phone.locator(".pet.f-happy").waitFor({ timeout: 8000 });
 await face("joy", "it greets you");
+const cell = await phone.locator(".cell.k-pet").boundingBox();
+if ((await phone.locator(".page").first().locator(".pet").count()) !== 1) fail("the page must show one pet");
+else if (cell.width < 853 || cell.height < 383) fail(`the pet's page does not fill the screen: ${JSON.stringify(cell)}`);
+else step("one pet fills the screen");
 await phone.locator(".pet-say.on").waitFor();
 await phone.getByRole("button", { name: /^Zuzu/ }).waitFor();
 await phone.screenshot({ path: `${out}/pet-hello.png` });
