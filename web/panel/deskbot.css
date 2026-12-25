@@ -1,6 +1,6 @@
 /* Deskbot (panel/deskbot.tsx): the phone as one big face. Colours come from
    script (the user's own); what is fixed is defined here. */
-:root { --face-white: #fffdf8; --face-black: #1d1413; --face-tongue: #ee7f7c; --face-heart: #e5486b; --face-sweat: #8fd0f0; --face-vein: #7a0f12; --face-metal: #35333a; --face-alarm: #ff5247; --face-warn: #ffb03a; }
+:root { --face-white: #fffdf8; --face-black: #1d1413; --face-tongue: #ee7f7c; --face-heart: #e5486b; --face-sweat: #8fd0f0; --face-vein: #7a0f12; --face-metal: #35333a; --face-alarm: #ff5247; --face-warn: #ffb03a; --face-ear-pink: #f4a9a4; }
 .cell.k-deskbot { align-items: stretch; justify-content: stretch; }
 .face { position: relative; width: 100%; height: 100%; overflow: hidden; background-color: var(--skin); transition: background-color 1.5s; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .face.m-annoyed { background-color: var(--skin-warm); }
@@ -42,6 +42,13 @@
 
 /* Dogs. */
 .face-ear { fill: var(--skin-ear); }
+.face-ear-in { fill: var(--face-ear-pink); }
+.face-gleam { fill: var(--iris); opacity: 0.55; }
+.face-mask { fill: var(--face-white); }
+/* A husky's eyes sit straight on its white mask. */
+.husky .face-socket { opacity: 0; }
+.face .husky .face-lid path:first-child { fill: var(--face-white); }
+.husky .face-crease { stroke: var(--skin-ear); }
 .face-flop { transition: transform 0.4s ease-out; }
 .face-flop.l { transform-origin: 110px 0; }
 .face-flop.r { transform-origin: 690px 0; }
@@ -78,6 +85,9 @@
 .face-say.on { opacity: 1; transform: scale(1); }
 .face-chips { position: absolute; left: 3%; bottom: 5%; display: flex; gap: 8px; max-width: 34%; }
 .face .face-chips .btn { background: var(--face-white); color: var(--face-black); border-color: transparent; box-shadow: none; backdrop-filter: none; }
+/* Small enough to stay clear of the cheek. */
+.face .face-chips .icon { width: 44px; height: 44px; padding: 0; border-radius: 50%; justify-content: center; }
+.face-chips .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .face-card { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: min(92%, 30em); background: var(--card); color: var(--fg); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; text-align: center; }
 .face-card p { margin: 0 0 10px; }
 @container (max-aspect-ratio: 5/4) {

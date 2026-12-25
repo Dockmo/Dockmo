@@ -40,7 +40,10 @@ if ((await save(base)).status !== 200) fail("layout refused");
 await admin.getByRole("button", { name: "Pair a phone" }).click();
 await admin.locator("img.qr").waitFor();
 const link = (await api("/api/status")).body.offer.links[0].url.replace(/https:\/\/[^/]+/, `https://127.0.0.1:${lanPort}`);
-const phone = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 854, height: 384 }, hasTouch: which !== "firefox" })).newPage();
+// It is always past midnight for this phone: it must still start awake.
+const zone = (new Date().getUTCHours() - 1 + 24) % 24; // hours to go back to 1 am
+const timezoneId = zone <= 12 ? `Etc/GMT+${zone}` : `Etc/GMT-${24 - zone}`;
+const phone = await (await browser.newContext({ timezoneId, ignoreHTTPSErrors: true, viewport: { width: 854, height: 384 }, hasTouch: which !== "firefox" })).newPage();
 phone.setDefaultTimeout(10000);
 const errors = [];
 const feeds = { pointer: 0, sitting: 0 };
@@ -55,12 +58,12 @@ await admin.getByRole("button", { name: "Confirm" }).click();
 await phone.getByRole("button", { name: "Start dock" }).click({ timeout: 15000 });
 
 const mood = (m, what) => phone.locator(`.face.m-${m}`).waitFor({ timeout: 4000 }).then(() => step(what), async () => fail(`${what}: expected ${m}, got ${await phone.locator(".face").getAttribute("class")}`));
-const rest = () => phone.locator(".face:is(.m-calm, .m-sleepy)").waitFor({ timeout: 8000 });
+const rest = () => phone.locator(".face.m-calm").waitFor({ timeout: 8000 });
 await mood("joy", "it greets you");
 const b = await phone.locator(".face").boundingBox();
 if (b.x > 1 || b.y > 1 || b.width < 853 || b.height < 383) fail(`the face does not fill the screen: ${JSON.stringify(b)}`);
 else step("the face fills the screen");
-await rest();
+await rest().then(() => step("it starts awake, even at night"), () => fail("it did not start awake"));
 await phone.screenshot({ path: `${out}/deskbot.png` });
 
 const eyes = () => phone.locator(".face").evaluate((e) => [Number(e.style.getPropertyValue("--lx")), Number(e.style.getPropertyValue("--ly"))]);
@@ -116,7 +119,7 @@ await admin.reload();
 await admin.getByRole("tab", { name: "Layout" }).click();
 await admin.locator(".canvas .box").first().click();
 const n = await admin.locator(".pet-pick").count();
-await admin.locator(".pet-pick").nth(6).click(); // the professor, with glasses
+await admin.locator(".pet-pick").nth(7).click(); // the professor, with glasses
 await phone.locator(".face .face-frame").first().waitFor({ timeout: 5000 }).then(() => step(`picker shows ${n} faces and the phone follows`), () => fail("the phone did not follow the settings"));
 await admin.screenshot({ path: `${out}/deskbot-admin.png` });
 

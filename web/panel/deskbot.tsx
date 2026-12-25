@@ -49,6 +49,7 @@ const EYES: Record<FaceLook["eyes"], { rx: number; ry: number; r: number; at: nu
   wide: { rx: 158, ry: 116, r: 112, at: [222, 578], iris: 72 },
   square: { rx: 134, ry: 128, r: 42, at: [240, 560], iris: 76 },
   one: { rx: 172, ry: 150, r: 150, at: [400], iris: 98 },
+  puppy: { rx: 132, ry: 132, r: 132, at: [248, 552], iris: 108 },
   // Robot eyes: lit shapes that move as a whole. `iris` sizes hearts and swirls.
   glow: { rx: 98, ry: 104, r: 46, at: [248, 552], iris: 80, light: true },
   capsule: { rx: 64, ry: 98, r: 64, at: [268, 532], iris: 76, light: true },
@@ -100,7 +101,8 @@ function BigEye({ l, x, id, mood, shut }: { l: FaceLook; x: number; id: string; 
                   <circle class="face-black" r={e.iris * (l.pupil === "big" ? 0.76 : 0.6)} />
                 )}
               </g>
-              <circle class="face-shine" cx={-e.iris * 0.32} cy={-e.iris * 0.38} r={e.iris * 0.24} />
+              {l.eyes === "puppy" ? <ellipse class="face-gleam" cy={e.iris * 0.46} rx={e.iris * 0.44} ry={e.iris * 0.2} /> : null}
+              <circle class="face-shine" cx={-e.iris * 0.32} cy={-e.iris * 0.38} r={e.iris * (l.eyes === "puppy" ? 0.3 : 0.24)} />
               <circle class="face-shine" cx={e.iris * 0.34} cy={e.iris * 0.36} r={e.iris * 0.11} />
             </>
           )}
@@ -109,7 +111,7 @@ function BigEye({ l, x, id, mood, shut }: { l: FaceLook; x: number; id: string; 
         <g class="face-lid" ref={lid("low")}><path d={`M${-W / 2} ${e.ry + 60}Q0 ${e.ry - 60} ${W / 2} ${e.ry + 60}V${e.ry + 400}H${-W / 2}Z`} /></g>
         <g class="face-lid top" ref={lid("top")}>
           <path d={`M${-W / 2} ${-e.ry - 22}Q0 ${-e.ry + 6} ${W / 2} ${-e.ry - 22}V${-e.ry - 400}H${-W / 2}Z`} />
-          <path class="face-crease" d={`M${-W / 2} ${-e.ry - 22}Q0 ${-e.ry + 6} ${W / 2} ${-e.ry - 22}`} />
+          {m.top < 0.1 && !shut ? null : <path class="face-crease" d={`M${-W / 2} ${-e.ry - 22}Q0 ${-e.ry + 6} ${W / 2} ${-e.ry - 22}`} />}
         </g>
         <g class="face-lid blinker"><path d={`M${-W / 2} ${-e.ry - 400}H${W / 2}V${-e.ry - 8}H${-W / 2}Z`} /></g>
       </g>
@@ -230,9 +232,10 @@ export function FaceArt({ l, mood, id, shut }: { l: FaceLook; mood: Mood; id: st
   const e = EYES[l.eyes];
   const one = l.eyes === "one";
   const Eye = e.light ? LightEye : BigEye;
-  const dog = l.extra === "dog" || l.extra === "patch";
+  const husky = l.extra === "husky";
+  const dog = l.extra === "dog" || l.extra === "patch" || husky;
   return (
-    <g class={e.light ? "bot" : undefined}>
+    <g class={e.light ? "bot" : husky ? "husky" : undefined}>
       {l.extra === "visor" ? (
         <>
           <rect class="face-screen" x="40" y="4" width="720" height="392" rx="96" />
@@ -240,7 +243,16 @@ export function FaceArt({ l, mood, id, shut }: { l: FaceLook; mood: Mood; id: st
         </>
       ) : null}
       {l.extra === "patch" ? <ellipse class="face-ear" cx={e.at[e.at.length - 1] + 6} cy={EYE_Y - 4} rx={e.rx + 34} ry={e.ry + 30} /> : null}
-      {dog ? [-1, 1].map((s) => (
+      {husky ? <path class="face-mask" d="M400 150C388 66 346 30 262 32C150 34 92 108 98 210C99 232 84 250 62 262C84 268 90 276 88 292C86 310 72 324 52 334C80 338 92 348 94 366C97 392 90 410 80 440H720C710 410 703 392 706 366C708 348 720 338 748 334C728 324 714 310 712 292C710 276 716 268 738 262C716 250 701 232 702 210C708 108 650 34 538 32C454 30 412 66 400 150Z" /> : null}
+      {husky ? [-1, 1].map((s) => (
+        <g class={`face-flop ${s < 0 ? "l" : "r"}`}>
+          <g transform={`translate(400 0) scale(${s} 1)`}>
+            <path class="face-ear" d="M222 16Q300 -26 372 -20Q410 -16 408 24Q404 118 352 196Q312 74 222 16Z" />
+            <path class="face-ear-in" d="M282 16Q330 -4 362 0Q382 4 380 30Q376 88 352 138Q326 62 282 16Z" />
+            <ellipse class="face-mask" transform="rotate(14 150 14)" cx="150" cy="12" rx="30" ry="9" />
+          </g>
+        </g>
+      )) : dog ? [-1, 1].map((s) => (
         <g class={`face-flop ${s < 0 ? "l" : "r"}`}>
           <path class="face-ear" transform={`translate(400 0) scale(${s} 1)`} d="M262 -30C330 -40 420 -10 424 110C428 214 400 292 350 286C300 280 308 190 306 130C304 70 282 30 262 -30Z" />
         </g>
@@ -257,8 +269,10 @@ export function FaceArt({ l, mood, id, shut }: { l: FaceLook; mood: Mood; id: st
       {dog ? (
         <>
           <path class="face-line" d="M400 310V338" />
-          <path class="face-black" d="M352 288Q352 268 400 268T448 288Q446 318 400 322Q354 318 352 288Z" />
-          <ellipse class="face-white" cx="382" cy="282" rx="13" ry="6" opacity="0.5" />
+          <g transform={husky ? "translate(400 304) scale(.74) translate(-400 -294)" : undefined}>
+            <path class="face-black" d="M352 288Q352 268 400 268T448 288Q446 318 400 322Q354 318 352 288Z" />
+            <ellipse class="face-white" cx="382" cy="282" rx="13" ry="6" opacity="0.5" />
+          </g>
         </>
       ) : null}
       {mood === "sweat" ? <path class="face-sweat" d="M735 60C750 88 760 100 760 116A25 25 0 0 1 710 116C710 100 720 88 735 60Z" /> : null}
@@ -280,9 +294,9 @@ export function faceVars(l: FaceLook): Record<string, string> {
     "--skin": l.skin,
     "--skin-lid": mix(l.skin, dark ? "#ffffff" : "#000000", dark ? 0.1 : 0.08),
     "--skin-dark": mix(l.skin, "#000000", 0.28),
-    "--skin-line": light ? mix(l.iris, "#ffffff", 0.15) : dark ? mix(l.skin, "#ffffff", 0.75) : mix(l.skin, "#1a0d08", 0.82),
-    "--skin-cheek": mix(light ? screen : l.skin, "#ff5a5f", 0.38),
-    "--skin-ear": mix(l.skin, "#6a3410", 0.62),
+    "--skin-line": l.extra === "husky" ? mix(l.skin, "#1a0d08", 0.82) : light ? mix(l.iris, "#ffffff", 0.15) : dark ? mix(l.skin, "#ffffff", 0.75) : mix(l.skin, "#1a0d08", 0.82),
+    "--skin-cheek": mix(light ? screen : l.extra === "husky" ? "#ffffff" : l.skin, "#ff5a5f", 0.38),
+    "--skin-ear": l.extra === "husky" ? mix(l.skin, "#1d2430", 0.45) : mix(l.skin, "#6a3410", 0.62),
     "--skin-hot": red(l.skin, hot),
     "--skin-hot-dark": mix(red(l.skin, hot), "#000000", 0.35),
     "--skin-warm": red(l.skin, warm),
@@ -297,6 +311,8 @@ const isDark = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   return r * 0.3 + g * 0.59 + b * 0.11 < 110;
 };
+
+const DROWSY_MS = 5 * 60_000;
 
 type Event = "hello" | "pat" | "pats" | "cheek" | "poke" | "pet" | "shake" | "circles" | "whoosh" | "wake" | "back" | "idle" | "synced" | "snoozed";
 const REACT: Record<Event, [Mood, number]> = {
@@ -320,7 +336,8 @@ export function Deskbot({ w, page }: { w: Widget; page: string }) {
   const [syncing, setSyncing] = useState(false);
   const [hasMouse, setHasMouse] = useState(false);
   const hour = useNow(60_000).getHours();
-  const me = useRef({ until: 0, moved: 0, finger: 0, pats: [] as number[], greeted: false, lx: 0.5, ly: 0.5, lt: 0 });
+  const [drowsy, setDrowsy] = useState(false);
+  const me = useRef({ until: 0, moved: 0, finger: 0, pats: [] as number[], greeted: false, opened: Date.now(), lx: 0.5, ly: 0.5, lt: 0 });
   const timers = useRef({ mood: 0, say: 0, shut: 0 });
 
   const act = useRef<(e: Event) => void>(() => undefined);
@@ -334,7 +351,7 @@ export function Deskbot({ w, page }: { w: Widget; page: string }) {
     : work.cross ? (["annoyed", "angry", "furious"] as const)[work.cross - 1]
     : busy ? "sweat"
     : music ? "groove"
-    : c.mood === "sleepy" || hour >= 23 || hour < 5 ? "sleepy"
+    : c.mood === "sleepy" || (drowsy && (hour >= 23 || hour < 5)) ? "sleepy"
     : c.mood === "grumpy" ? "grumpy"
     : "calm";
   const shown = mood ?? rest;
@@ -423,6 +440,8 @@ export function Deskbot({ w, page }: { w: Widget; page: string }) {
       const now = Date.now();
       const s = me.current;
       const still = now - Math.max(s.moved, s.finger);
+      // At night it nods off, but only once nothing has happened for a while.
+      setDrowsy(now - Math.max(s.moved, s.finger, s.opened) > DROWSY_MS);
       if (still > 3500) {
         // Mostly at you, with a glance to the side now and then.
         glance = !glance && Math.random() < 0.3;
@@ -550,9 +569,17 @@ export function Deskbot({ w, page }: { w: Widget; page: string }) {
         </div>
       ) : (
         <div class="face-chips">
-          {work.cross ? <button class="btn sm" onClick={() => (snooze(), react("snoozed"))}>{t("face.snooze", { min: SNOOZE_MIN })}</button> : null}
-          {!work.cross && brk.follow && hasMouse && !home.value ? <button class="btn sm" onClick={startSync}>{t("face.sync")}</button> : null}
-          {!work.cross && askMotion && !(brk.follow && hasMouse && !home.value) ? <button class="btn sm" onClick={() => void askMotion().then((ok) => speak(t(ok ? "pet.taps.ready" : "pet.taps.denied"), 4000))}>{t("pet.taps.ask")}</button> : null}
+          {work.cross ? <button class="btn sm" aria-label={t("face.snooze", { min: SNOOZE_MIN })} onClick={() => (snooze(), react("snoozed"))}>{t("face.snooze.short", { min: SNOOZE_MIN })}</button> : null}
+          {!work.cross && brk.follow && hasMouse && !home.value ? (
+            <button class="btn sm icon" aria-label={t("face.sync")} onClick={startSync}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V19L11.400 16L14 21L16.500 19.800L14 15H18.500ZM3 7H1M8 2V0M4 3L2.500 1.500" /></svg>
+            </button>
+          ) : null}
+          {!work.cross && askMotion && !(brk.follow && hasMouse && !home.value) ? (
+            <button class="btn sm icon" aria-label={t("pet.taps.ask")} onClick={() => void askMotion().then((ok) => speak(t(ok ? "pet.taps.ready" : "pet.taps.denied"), 4000))}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H16V20H8ZM4 9Q2.500 12 4 15M20 9Q21.500 12 20 15" /></svg>
+            </button>
+          ) : null}
         </div>
       )}
     </div>
