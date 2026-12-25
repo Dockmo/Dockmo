@@ -43,12 +43,16 @@ const MOODS: Record<Mood, { top: number; low: number; tilt: number; pupil: numbe
 type Mouth = "smile" | "grin" | "small" | "o" | "wobble" | "snore" | "flat" | "frown" | "teeth";
 
 /** Eye half-width, half-height and corner radius, and where the eyes are. */
-const EYES: Record<FaceLook["eyes"], { rx: number; ry: number; r: number; at: number[]; iris: number }> = {
+const EYES: Record<FaceLook["eyes"], { rx: number; ry: number; r: number; at: number[]; iris: number; light?: true }> = {
   round: { rx: 138, ry: 138, r: 138, at: [240, 560], iris: 80 },
   tall: { rx: 112, ry: 144, r: 112, at: [258, 542], iris: 76 },
   wide: { rx: 158, ry: 116, r: 112, at: [222, 578], iris: 72 },
   square: { rx: 134, ry: 128, r: 42, at: [240, 560], iris: 76 },
   one: { rx: 172, ry: 150, r: 150, at: [400], iris: 98 },
+  // Robot eyes: lit shapes that move as a whole. `iris` sizes hearts and swirls.
+  glow: { rx: 98, ry: 104, r: 46, at: [248, 552], iris: 80, light: true },
+  capsule: { rx: 64, ry: 98, r: 64, at: [268, 532], iris: 76, light: true },
+  pixel: { rx: 105, ry: 105, r: 0, at: [240, 560], iris: 80, light: true },
 };
 const EYE_Y = 164;
 
@@ -123,6 +127,61 @@ function BigEye({ l, x, id, mood, shut }: { l: FaceLook; x: number; id: string; 
   );
 }
 
+/** Lit squares of a round 7 x 7 pixel eye. */
+const PIXELS = [0, 1, 2, 3, 4, 5, 6].flatMap((y) => [0, 1, 2, 3, 4, 5, 6].filter((x) => Math.hypot(x - 3, y - 3) < 3.7).map((x) => [x * 30 - 103, y * 30 - 103]));
+/** Room for the glow around a lit eye. */
+const HALO = 32;
+
+/** A robot's eye: the lids are screen-coloured and cut the lit shape. */
+function LightEye({ l, x, id, mood, shut }: { l: FaceLook; x: number; id: string; mood: Mood; shut: boolean }) {
+  const e = EYES[l.eyes];
+  const m = MOODS[mood];
+  const side = x < 400 ? 1 : -1;
+  const [w, h] = [e.rx + HALO, e.ry + HALO];
+  const closed = shut || m.top === 1;
+  const lid = (part: "top" | "low") => (el: SVGGElement | null) => {
+    const y = part === "top" ? m.top < 0.1 ? 0 : m.top * e.ry * 2 + HALO : -m.low * e.ry * 2.2 - (m.low > 0.1 ? HALO : 0);
+    el?.style.setProperty("transform", `translateY(${y.toFixed(1)}px) rotate(${part === "top" ? side * m.tilt : 0}deg)`);
+  };
+  const shape = (grow: number, cls: string) => <rect class={cls} x={-e.rx - grow} y={-e.ry - grow} width={(e.rx + grow) * 2} height={(e.ry + grow) * 2} rx={e.r + grow} />;
+  const special = mood === "love" || mood === "dizzy";
+  return (
+    <g transform={`translate(${x} ${EYE_Y})`}>
+      <clipPath id={id}><rect x={-w} y={-h} width={w * 2} height={h * 2} /></clipPath>
+      <g class="face-look" ref={(el) => {
+        el?.style.setProperty("--rx", "50px");
+        el?.style.setProperty("--ry", "28px");
+      }}>
+        {mood === "love" ? (
+          <path class="face-heart" transform="translate(0 34) scale(8.5)" d={HEART} />
+        ) : mood === "dizzy" ? (
+          <path class="face-spiral" transform="scale(1.5)" d="M4 2C14 -12 -18 -18 -22 4C-26 32 22 36 32 6C40 -28 4 -50 -28 -36C-62 -20 -58 40 -14 56" />
+        ) : closed ? (
+          <path class="face-line" d={`M${-e.rx * 0.8} 10Q0 ${e.ry * 0.6} ${e.rx * 0.8} 10`} />
+        ) : null}
+        {special || closed ? null : (
+          <g clip-path={`url(#${id})`}>
+            <g class="face-pupil" ref={(el) => el?.style.setProperty("transform", `scale(${1 + (m.pupil - 1) * 0.5})`)}>
+              {l.eyes === "pixel" ? (
+                PIXELS.map(([px, py]) => <rect class="face-light" x={px} y={py} width="26" height="26" rx="5" />)
+              ) : (
+                <>
+                  {shape(22, "face-light halo")}
+                  {shape(10, "face-light halo")}
+                  {shape(0, "face-light")}
+                </>
+              )}
+            </g>
+            <g class="face-lid" ref={lid("low")}><path d={`M${-w - 60} ${h + 60}Q0 ${h - 60} ${w + 60} ${h + 60}V${h + 400}H${-w - 60}Z`} /></g>
+            <g class="face-lid top" ref={lid("top")}><path d={`M${-w - 60} ${-h}H${w + 60}V${-h - 400}H${-w - 60}Z`} /></g>
+            <g class="face-lid blinker"><path d={`M${-w} ${-h - 400}H${w}V${-h}H${-w}Z`} /></g>
+          </g>
+        )}
+      </g>
+    </g>
+  );
+}
+
 function BigMouth({ l, mood }: { l: FaceLook; mood: Mood }) {
   const kind = MOODS[mood].mouth;
   if (l.mouth === "none") return null;
@@ -170,34 +229,66 @@ function BigMouth({ l, mood }: { l: FaceLook; mood: Mood }) {
 export function FaceArt({ l, mood, id, shut }: { l: FaceLook; mood: Mood; id: string; shut?: "left" | "right" }) {
   const e = EYES[l.eyes];
   const one = l.eyes === "one";
+  const Eye = e.light ? LightEye : BigEye;
+  const dog = l.extra === "dog" || l.extra === "patch";
   return (
-    <>
+    <g class={e.light ? "bot" : undefined}>
+      {l.extra === "visor" ? (
+        <>
+          <rect class="face-screen" x="40" y="4" width="720" height="392" rx="96" />
+          {[8, 778].map((x) => <rect class="face-light" x={x} y="150" width="14" height="96" rx="7" />)}
+        </>
+      ) : null}
+      {l.extra === "patch" ? <ellipse class="face-ear" cx={e.at[e.at.length - 1] + 6} cy={EYE_Y - 4} rx={e.rx + 34} ry={e.ry + 30} /> : null}
+      {dog ? [-1, 1].map((s) => (
+        <g class={`face-flop ${s < 0 ? "l" : "r"}`}>
+          <path class="face-ear" transform={`translate(400 0) scale(${s} 1)`} d="M262 -30C330 -40 420 -10 424 110C428 214 400 292 350 286C300 280 308 190 306 130C304 70 282 30 262 -30Z" />
+        </g>
+      )) : null}
       {[-1, 1].map((s) => <ellipse class="face-cheek" cx={400 + s * 262} cy="336" rx="46" ry="28" />)}
       {l.extra === "freckles" ? [-1, 1].map((s) => [[222, 322], [252, 340], [284, 322]].map(([x, y]) => <circle class="face-freckle" cx={400 + s * x} cy={y} r="6" />)) : null}
       {l.extra === "whiskers" ? [-1, 1].map((s) => <path class="face-line thin" transform={`translate(400 0) scale(${s} 1)`} d="M190 330L372 306M190 348L378 352" />) : null}
       {l.extra === "glasses" && !one ? <path class="face-frame" d={`M${e.at[0] + e.rx + 10} ${EYE_Y}Q400 ${EYE_Y - 34} ${e.at[1] - e.rx - 10} ${EYE_Y}`} /> : null}
       {e.at.map((x, i) => (
-        <BigEye l={l} x={x} id={`${id}-${i}`} mood={mood} shut={(mood === "wink" && (one || i === 1)) || shut === (i ? "right" : "left")} />
+        <Eye l={l} x={x} id={`${id}-${i}`} mood={mood} shut={(mood === "wink" && (one || i === 1)) || shut === (i ? "right" : "left")} />
       ))}
+      {dog && ["smile", "grin"].includes(MOODS[mood].mouth) ? <path class="face-tongue" d="M378 362H422V384Q422 408 400 408T378 384Z" /> : null}
       <BigMouth l={l} mood={mood} />
+      {dog ? (
+        <>
+          <path class="face-line" d="M400 310V338" />
+          <path class="face-black" d="M352 288Q352 268 400 268T448 288Q446 318 400 322Q354 318 352 288Z" />
+          <ellipse class="face-white" cx="382" cy="282" rx="13" ry="6" opacity="0.5" />
+        </>
+      ) : null}
       {mood === "sweat" ? <path class="face-sweat" d="M735 60C750 88 760 100 760 116A25 25 0 0 1 710 116C710 100 720 88 735 60Z" /> : null}
       {mood === "furious" ? <path class="face-vein" d="M694 34Q716 40 714 14M734 12Q732 38 756 34M756 56Q732 54 734 78M714 78Q716 54 694 56" /> : null}
-    </>
+    </g>
   );
 }
 
 /** Colours a face needs, as CSS custom properties. */
 export function faceVars(l: FaceLook): Record<string, string> {
   const dark = isDark(l.skin);
+  // A robot's screen stays dark when it is cross; its lights change instead.
+  const light = EYES[l.eyes].light;
+  const visor = l.extra === "visor";
+  const screen = visor ? "#12161c" : l.skin;
+  const [warm, hot] = light && !visor ? [0.07, 0.2] : [0.36, 0.72];
+  const red = (c: string, k: number) => mix(c, "#d3261c", k);
   return {
     "--skin": l.skin,
     "--skin-lid": mix(l.skin, dark ? "#ffffff" : "#000000", dark ? 0.1 : 0.08),
     "--skin-dark": mix(l.skin, "#000000", 0.28),
-    "--skin-line": dark ? mix(l.skin, "#ffffff", 0.75) : mix(l.skin, "#1a0d08", 0.82),
-    "--skin-cheek": mix(l.skin, "#ff5a5f", 0.38),
-    "--skin-hot": mix(l.skin, "#d3261c", 0.72),
-    "--skin-hot-dark": mix(mix(l.skin, "#d3261c", 0.72), "#000000", 0.35),
-    "--skin-warm": mix(l.skin, "#d3261c", 0.36),
+    "--skin-line": light ? mix(l.iris, "#ffffff", 0.15) : dark ? mix(l.skin, "#ffffff", 0.75) : mix(l.skin, "#1a0d08", 0.82),
+    "--skin-cheek": mix(light ? screen : l.skin, "#ff5a5f", 0.38),
+    "--skin-ear": mix(l.skin, "#6a3410", 0.62),
+    "--skin-hot": red(l.skin, hot),
+    "--skin-hot-dark": mix(red(l.skin, hot), "#000000", 0.35),
+    "--skin-warm": red(l.skin, warm),
+    "--screen": screen,
+    "--screen-warm": visor ? screen : red(screen, warm),
+    "--screen-hot": visor ? screen : red(screen, hot),
     "--iris": l.iris,
     "--iris-rim": mix(l.iris, "#000000", 0.35),
   };
