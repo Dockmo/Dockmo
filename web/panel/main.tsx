@@ -1,7 +1,7 @@
 // Phone panel shell: pairing, connection screens, wake lock and the start
 // screen. The dock itself (pages and widgets) lives in dock.tsx.
 
-import { lock } from "./orientation.ts";
+import { goFullscreen } from "./fullscreen.ts";
 import { render } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { signal } from "@preact/signals";
@@ -59,14 +59,7 @@ function StartScreen() {
         onClick={async () => {
           started.value = true;
           await enableWake();
-          const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
-          try {
-            if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
-            else el.webkitRequestFullscreen?.();
-            await lock();
-          } catch {
-            /* iPhone Safari has no full screen for pages */
-          }
+          await goFullscreen();
         }}
       >
         {t("panel.start")}

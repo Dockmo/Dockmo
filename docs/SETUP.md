@@ -90,6 +90,7 @@ Portrait or Auto (Auto follows how you hold the phone).
 
 - **Android (Chrome, Samsung Internet):** after you tap Start dock, the
   screen locks to the chosen orientation while the dock is full screen.
+  If you switch apps and come back, tap **Full screen** in the corner of the dock.
 - **iPhone/iPad and Firefox:** web pages aren't allowed to lock the screen,
   so if you hold the phone the other way, Dockmo turns the dock on screen
   instead. Turn on the phone's own rotation lock to stop it switching back and

@@ -8,10 +8,14 @@ import { computed, signal } from "@preact/signals";
 export type Orientation = "landscape" | "portrait" | "auto";
 
 export const wanted = signal<Orientation>("landscape");
-const heldPortrait = signal(matchMedia("(orientation: portrait)").matches);
-matchMedia("(orientation: portrait)").addEventListener?.("change", (e) => {
-  heldPortrait.value = e.matches;
-});
+const portrait = matchMedia("(orientation: portrait)");
+const heldPortrait = signal(portrait.matches);
+/** Reads how the phone is held again (a turn can be missed in the background). */
+export function readHeld() {
+  heldPortrait.value = portrait.matches;
+}
+portrait.addEventListener?.("change", readHeld);
+window.addEventListener("resize", readHeld);
 
 /** True when the dock is drawn turned 90° to match the wanted orientation. */
 export const rotated = computed(

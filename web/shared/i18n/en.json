@@ -16,6 +16,7 @@
   "panel.revoked.body": "It can't control {pc} any more. Pair again from the computer if you want to.",
   "panel.start": "Start dock",
   "panel.start.hint": "Tap to keep the screen on and go full screen.",
+  "panel.fullscreen": "Full screen",
   "panel.connected": "Connected to {pc}",
   "panel.ping": "{ms} ms",
   "panel.approval.waiting": "Waiting for approval on your computer…",

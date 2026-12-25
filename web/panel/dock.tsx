@@ -8,6 +8,7 @@ import { dockPortrait } from "./orientation.ts";
 import { action, data, dismissNote, gotoReq, isDesk, isPreview, previewPage, layout, notes, pcName, pingMs, subscribe, unpair } from "./connection.ts";
 import { addonEmpty } from "./addon.tsx";
 import { HoldButton } from "./hold.tsx";
+import { goFullscreen, lostFullscreen } from "./fullscreen.ts";
 import { wake } from "./wakelock.ts";
 import { Icon } from "../shared/icons.tsx";
 import { WIDGETS } from "./widgets.tsx";
@@ -316,6 +317,11 @@ export function Dock() {
             </button>
           ))}
         </nav>
+      ) : null}
+      {lostFullscreen.value ? (
+        <button class="full-btn" onClick={() => void goFullscreen()}>
+          {t("panel.fullscreen")}
+        </button>
       ) : null}
       <button class="menu-btn" aria-label={t("panel.menu")} onClick={() => setMenu(true)}>
         <Icon name="app" size={18} />

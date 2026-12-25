@@ -78,6 +78,20 @@ await phone.locator(".k-disk .disks").waitFor({ timeout: 10000 });
 await phone.waitForTimeout(600);
 await phone.screenshot({ path: `${out}/phone-system.png` });
 step("page switch works");
+// Leaving full screen (as phones do when you switch apps) offers a way back.
+if (which === "chromium") {
+  const full = () => phone.evaluate(() => !!document.fullscreenElement);
+  const back = phone.getByRole("button", { name: "Full screen" });
+  if (!(await full())) fail("Start dock did not go full screen");
+  if (await back.count()) fail("Full screen button shown while full screen");
+  await phone.evaluate(() => document.exitFullscreen());
+  await back.waitFor({ timeout: 5000 });
+  await phone.screenshot({ path: `${out}/phone-left-fullscreen.png` });
+  await back.click();
+  await back.waitFor({ state: "detached", timeout: 5000 });
+  if (!(await full())) fail("Full screen button did not go full screen");
+  step("full screen comes back after leaving it");
+}
 
 await phone.getByRole("button", { name: "Dock menu" }).click();
 await phone.getByText("Connection test").click();
