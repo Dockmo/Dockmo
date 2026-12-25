@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../shared/i18n.ts";
 import { formatBytes, formatDuration, formatRate, splitValue, type Widget } from "../shared/layout.ts";
-import { action, data } from "./connection.ts";
+import { action, data, showNote } from "./connection.ts";
 import { Icon } from "../shared/icons.tsx";
 import { dayKey } from "../shared/everyday.ts";
 import { beep, cfg, useNow } from "./util.ts";
@@ -388,6 +388,13 @@ function System(_: Props) {
 
 interface NowPlaying { title: string; artist: string; album: string; app: string; playing: boolean; position_s: number | null; duration_s: number | null }
 
+/** What the user can do about a failed press, if we know. */
+function fixHint(r: { data?: unknown }): string | undefined {
+  const detail = String((r.data as { detail?: string } | undefined)?.detail ?? "");
+  if (detail === "nothing is playing") return t("w.media.startFirst");
+  if (detail.includes("permission to simulate input")) return t("w.input.macPermission");
+}
+
 function Media({ w }: Props) {
   const np = data.value.media as NowPlaying | null | undefined;
   const got = useRef(Date.now());
@@ -399,10 +406,15 @@ function Media({ w }: Props) {
   useNow(1000);
   const pos = np?.position_s != null ? np.position_s + (np.playing ? (Date.now() - got.current) / 1000 : 0) : null;
   const [err, setErr] = useState("");
+  // The cause may be fixed on the computer meanwhile, so don't leave it up.
+  useEffect(() => {
+    if (!err) return;
+    const id = setTimeout(() => setErr(""), 12_000);
+    return () => clearTimeout(id);
+  }, [err]);
   const run = async (id: string) => {
     const r = await action(id);
-    const detail = String((r.data as { detail?: string } | undefined)?.detail ?? "");
-    setErr(r.ok ? "" : detail === "nothing is playing" ? t("w.media.startFirst") : detail.includes("ermission") ? t("w.input.macPermission") : t("w.input.failed"));
+    setErr(r.ok ? "" : (fixHint(r) ?? t("w.input.failed")));
   };
   const btn = (id: string, icon: string, label: string) => (
     <button class="btn round" onClick={() => void run(id)} aria-label={label}>
@@ -482,6 +494,8 @@ function Shortcut({ w, page }: Props) {
     const r = await action("deck.press", { args: { page, widget: w.id }, heldMs, onWaiting: () => setState("wait") });
     setState(r.ok ? "ok" : "err");
     setTimeout(() => setState(""), 700);
+    const hint = r.ok ? undefined : fixHint(r);
+    if (hint) showNote(cfg(w, "label", "") || t("w.input.failed"), hint, "error");
   };
   const body = (
     <>

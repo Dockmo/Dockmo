@@ -52,6 +52,13 @@ let noteId = 0;
 export function dismissNote(id: number) {
   notes.value = notes.value.filter((n) => n.id !== id);
 }
+/** Shows a message on the dock for a few seconds. */
+export function showNote(title: string, body: string, level: NoteLevel) {
+  if (notes.value.some((o) => o.title === title && o.body === body)) return;
+  const n: Note = { id: ++noteId, title, body, level };
+  notes.value = [...notes.value, n].slice(-3);
+  setTimeout(() => dismissNote(n.id), level === "error" ? 12_000 : 6_000);
+}
 export const fireError = signal<{ error: string; detail?: string; at: number } | null>(null);
 let pageTopics: string[] = [];
 let wantTopics: string[] = [];
