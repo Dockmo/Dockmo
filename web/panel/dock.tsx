@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../shared/i18n.ts";
-import { inWindow, isEmpty, layoutTopics, type Layout, type Page } from "../shared/layout.ts";
+import { inWindow, isEmpty, layoutTopics, type Layout, type Page, type Widget } from "../shared/layout.ts";
 import { dockPortrait } from "./orientation.ts";
 import { action, data, dismissNote, gotoReq, isDesk, isPreview, previewPage, layout, notes, pcName, pingMs, subscribe, unpair } from "./connection.ts";
 import { addonEmpty } from "./addon.tsx";
@@ -14,6 +14,7 @@ import { Icon } from "../shared/icons.tsx";
 import { WIDGETS } from "./widgets.tsx";
 import { PromptBanner } from "./ai.tsx";
 import { applyLook, customTheme } from "../shared/look.ts";
+import { fullPhoto, PhotoFrame } from "./photo.tsx";
 
 /** The old default accent; styles other than classic bring their own. */
 const CLASSIC_ACCENT = "#4fd1c5";
@@ -45,10 +46,14 @@ function fitPage(page: Page, portrait: boolean): Page {
   };
 }
 
+/** A photo frame set to fill its page, behind the other widgets. */
+const fills = (w: Widget) => w.kind === "photo_frame" && w.config.area === "page";
+const pageFills = (p: Page | undefined) => !!p?.widgets.some(fills);
+
 function PageView(props: { page: Page }) {
   const page = fitPage(props.page, dockPortrait.value);
   return (
-    <section class="page" aria-label={page.name}>
+    <section class={`page ${pageFills(page) ? "has-fill" : ""}`} aria-label={page.name}>
       <div
         class="grid-page"
         ref={(el) => {
@@ -65,7 +70,7 @@ function PageView(props: { page: Page }) {
           return (
             <div
               key={w.id}
-              class={`cell k-${w.kind}${hide ? " empty-hidden" : ""}`}
+              class={`cell k-${w.kind}${hide ? " empty-hidden" : ""}${fills(w) ? " fill-page" : ""}`}
               aria-hidden={hide ? "true" : undefined}
               ref={(el) => {
                 if (!el) return;
@@ -296,7 +301,7 @@ export function Dock() {
   if (!l) return <main class="screen center"><p>{t("panel.loading")}</p></main>;
 
   return (
-    <div class="dock-root" ref={shiftRef}>
+    <div class={`dock-root ${l.pages.some(pageFills) ? "any-fill" : ""} ${l.pages.length > 1 ? "many" : ""} ${pageFills(l.pages[index]) ? "on-fill" : ""}`} ref={shiftRef}>
       <div
         class="pages"
         ref={scroller}
@@ -327,6 +332,11 @@ export function Dock() {
       <button class="menu-btn" aria-label={t("panel.menu")} onClick={() => setMenu(true)}>
         <Icon name="app" size={18} />
       </button>
+      {fullPhoto.value ? (
+        <div class="ph-overlay" role="dialog" aria-label={t("kind.photo_frame")}>
+          <PhotoFrame w={fullPhoto.value} page="" full />
+        </div>
+      ) : null}
       <PromptBanner hidden={!!l.pages[index]?.widgets.some((w) => w.kind === "ai_prompts")} />
       {menu ? <Menu onClose={() => setMenu(false)} /> : null}
       <Toasts />

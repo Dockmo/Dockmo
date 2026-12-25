@@ -1,15 +1,16 @@
-// Everyday widget settings: calendar and photo folders, and the optional
+// Everyday widget settings: calendar folder, photo albums, and the optional
 // internet widgets (all off until switched on here).
 
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../shared/i18n.ts";
+import { PhotoAlbums, type Album } from "./photos.tsx";
 
 interface Online {
   weather: boolean; air: boolean; radio: boolean; radio_stations: { name: string; url: string }[]; weather_lat: number; weather_lon: number; weather_fahrenheit: boolean;
-  news: boolean; rates: boolean; rates_base: string; rates_symbols: string[];
+  photos: boolean; news: boolean; rates: boolean; rates_base: string; rates_symbols: string[];
 }
-interface Settings { ics_dir: string; photo_dir: string; online: Online }
-interface Status { settings: Settings; hosts: { weather: string; air: string; news: string; rates: string } }
+interface Settings { ics_dir: string; photo_albums: Album[]; online: Online }
+interface Status { settings: Settings; has_drive_key: boolean; hosts: { weather: string; air: string; news: string; rates: string } }
 
 async function call(body?: Settings): Promise<{ ok: boolean; data?: Status; message?: string }> {
   const r = await fetch("/api/everyday", body
@@ -23,12 +24,15 @@ export function EverydaySettings() {
   const [s, setS] = useState<Settings | null>(null);
   const [hosts, setHosts] = useState<Status["hosts"] | null>(null);
   const [msg, setMsg] = useState("");
+  const [hasKey, setHasKey] = useState(false);
+  const [saved, setSaved] = useState(0);
   const [stations, setStations] = useState("");
   useEffect(() => {
     void call().then((r) => {
       if (r.data) {
         setS(r.data.settings);
         setHosts(r.data.hosts);
+        setHasKey(r.data.has_drive_key);
         setStations(r.data.settings.online.radio_stations.map((x) => `${x.name} | ${x.url}`).join("\n"));
       }
     });
@@ -42,13 +46,15 @@ export function EverydaySettings() {
       const [name, ...rest] = l.split("|");
       return { name: (name ?? "").trim(), url: rest.join("|").trim() };
     });
-    const next = { ...base, online: { ...base.online, radio_stations: list } };
+    const albums = base.photo_albums.map((a) => ({ ...a, name: a.name.trim() || t("photos.album"), sources: a.sources.map((x) => x.trim()).filter(Boolean) }));
+    const next = { ...base, photo_albums: albums, online: { ...base.online, radio_stations: list } };
     setS(next);
     const r = await call(next);
     if (r.data) {
       setS(r.data.settings);
+      setSaved((n) => n + 1);
       setMsg(t("admin.ed.saved"));
-    } else setMsg(t("admin.ed.error", { msg: r.message === "not_a_folder" ? t("admin.ed.notFolder") : r.message === "bad_station" ? t("admin.ed.badStation") : (r.message ?? "") }));
+    } else setMsg(t("admin.ed.error", { msg: r.message === "not_a_folder" ? t("admin.ed.notFolder") : r.message === "bad_album" ? t("photos.bad") : r.message === "bad_station" ? t("admin.ed.badStation") : (r.message ?? "") }));
   };
   const toggle = (key: "weather" | "air" | "news" | "rates" | "radio", label: string, help: string) => (
     <label class="toggle">
@@ -66,12 +72,15 @@ export function EverydaySettings() {
           <input id="ed-ics" type="text" value={s.ics_dir} onInput={(e) => setS({ ...s, ics_dir: (e.target as HTMLInputElement).value })} />
           <small class="muted">{t("admin.ed.ics.help")}</small>
         </div>
-        <div class="field">
-          <label for="ed-photos">{t("admin.ed.photos")}</label>
-          <input id="ed-photos" type="text" value={s.photo_dir} onInput={(e) => setS({ ...s, photo_dir: (e.target as HTMLInputElement).value })} />
-          <small class="muted">{t("admin.ed.photos.help")}</small>
-        </div>
       </section>
+      <PhotoAlbums
+        albums={s.photo_albums}
+        online={o.photos}
+        hasDriveKey={hasKey}
+        saved={saved}
+        set={(photo_albums) => setS({ ...s, photo_albums })}
+        setOnline={(photos) => void save({ ...s, online: { ...o, photos } })}
+      />
       <section class="card" aria-labelledby="ed-online-h">
         <h2 id="ed-online-h">{t("admin.ed.online.title")}</h2>
         <p class="muted">{t("admin.ed.online.intro")}</p>

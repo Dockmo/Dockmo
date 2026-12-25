@@ -22,6 +22,7 @@ Pressing "Check now" or "Check for updates" also contacts GitHub, that once.
 | Weather | `api.open-meteo.com` | Current weather and a 5-day forecast. Sends the latitude and longitude you typed in Settings > Everyday, nothing else. | Everyday > Weather | Off |
 | Air quality | `air-quality-api.open-meteo.com` | Current air quality index and particles. Sends the same latitude and longitude as the weather. | Everyday > Air quality | Off |
 | Internet radio | Only the station addresses you type | Your computer connects to each station you list and passes its audio to the phone, only while a phone is playing it. The phone never contacts the station. Nothing is sent but the request. `http://` stations are not encrypted. | Everyday > Internet radio | Off |
+| Photo albums from links | Only the links you add. Google Photos links also load from `*.googleusercontent.com`, iCloud links from `*.icloud.com` and `*.icloud-content.com`, Drive links from `www.googleapis.com`, and web pages from wherever their pictures are | Your computer opens each link in an album and loads its pictures one at a time, only while a phone shows that album (or when you save it in settings). The phone never contacts the site. Pictures are kept in memory for up to 10 minutes, not saved. Your Google Drive API key, if you add one, goes only to Google. | Everyday > Load photos from links | Off |
 | Headlines | `hn.algolia.com` | The Hacker News front page (titles and points). Sends nothing but the request. | Everyday > Headlines | Off |
 | Exchange rates | `api.frankfurter.dev` | Rates for the currency codes you typed. Sends only those codes. | Everyday > Exchange rates | Off |
 | Refresh AI limits with the tools' CLIs | Whatever `codex` and `agy` contact (OpenAI, Google). Dockmo itself connects to nothing | Runs `codex app-server` (rate-limit read) and `agy usage --json` with your own sign-in, no prompt sent, only while a usage widget is on screen, every 5 min by default | Settings > AI coding > Refresh limits through the CLIs | Off |
@@ -45,8 +46,10 @@ The service sees your computer's IP address like any website would.
   kinds of keys there, with size limits.
 - **Agenda** reads the `.ics` files in the folder you choose and sends the
   next 31 days of events (title, time, place) to paired phones. Nothing is
-  uploaded. **Photo frame** sends pictures from the folder you choose to
-  paired phones, one at a time.
+  uploaded. **Photo frame** sends pictures from the albums you set up to
+  paired phones, one at a time. Phones see album names and picture numbers,
+  never folder paths, file names or links. A web page you add can't make
+  Dockmo open addresses on your home network, except on the same server.
 - **Sun and moon** times and the moon phase are computed on the phone from the latitude and longitude typed into the widget.
 - **Prayer times, clocks, countdowns, time progress, timers, breathing and
   quotes** are computed on the phone. Prayer times use only the latitude and

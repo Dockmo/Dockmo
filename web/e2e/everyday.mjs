@@ -97,7 +97,7 @@ await phone.locator(".k-notes").getByRole("button", { name: "Save" }).click();
 await phone.locator(".k-notes .notes-text", { hasText: "Call Sam" }).waitFor();
 step("note saved");
 
-await phone.locator(".k-photo_frame img.photo").waitFor({ timeout: 10000 });
+await phone.locator(".k-photo_frame img.ph-img").waitFor({ timeout: 10000 });
 step("photo frame shows the picture");
 
 await phone.locator(".k-prayer_times li", { hasText: "Fajr" }).waitFor();

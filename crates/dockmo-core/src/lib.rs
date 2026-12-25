@@ -13,6 +13,7 @@ pub mod layout;
 pub mod netpolicy;
 pub mod pairing;
 pub mod permissions;
+pub mod photos;
 pub mod protocol;
 pub mod ratelimit;
 

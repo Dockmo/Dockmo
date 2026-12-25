@@ -70,6 +70,8 @@ pub fn router(state: Shared) -> Router {
         .route("/api/layout", get(get_layout).post(set_layout))
         .route("/api/templates", get(templates))
         .route("/api/everyday", get(everyday_get).post(everyday_set))
+        .route("/api/photos/check", post(photos_check))
+        .route("/api/photos/drive_key", post(photos_drive_key))
         .route("/api/profiles", get(profiles))
         .route("/api/ai", get(ai_status))
         .route("/api/ai/settings", post(ai_settings))
@@ -929,6 +931,7 @@ fn everyday_json(st: &AppState) -> serde_json::Value {
     let c = st.lock().config.everyday.clone();
     json!({
         "settings": c,
+        "has_drive_key": st.integrations.has_secret(crate::photos::DRIVE_SECRET),
         "hosts": {
             "weather": crate::online::WEATHER_HOST,
             "air": crate::online::AIR_HOST,
@@ -945,7 +948,7 @@ async fn everyday_get(State(st): State<Shared>) -> Json<serde_json::Value> {
 /// Replaces the everyday settings. Folders must exist; coordinates must make sense.
 async fn everyday_set(
     State(st): State<Shared>,
-    Json(c): Json<dockmo_core::config::EverydayConfig>,
+    Json(mut c): Json<dockmo_core::config::EverydayConfig>,
 ) -> Response {
     for dir in [&c.ics_dir, &c.photo_dir] {
         if !dir.is_empty() && !std::path::Path::new(dir).is_dir() {
@@ -964,6 +967,14 @@ async fn everyday_set(
     if c.ics_dir.len() > 1024 || c.photo_dir.len() > 1024 || o.rates_symbols.len() > 12 {
         return error(StatusCode::BAD_REQUEST, "too_long");
     }
+    c.normalize();
+    let ids: std::collections::HashSet<_> = c.photo_albums.iter().map(|a| &a.id).collect();
+    if ids.len() != c.photo_albums.len()
+        || c.photo_albums.len() > dockmo_core::photos::MAX_ALBUMS
+        || !c.photo_albums.iter().all(|a| a.valid())
+    {
+        return error(StatusCode::BAD_REQUEST, "bad_album");
+    }
     {
         let mut g = st.lock();
         g.config.everyday = c;
@@ -971,6 +982,37 @@ async fn everyday_set(
         // Let the phones see the change (e.g. a switch turned off) right away.
         g.last_data.retain(|k, _| !k.starts_with("ed_"));
     }
+    st.ed.photos.reset();
+    Json(everyday_json(&st)).into_response()
+}
+
+#[derive(Deserialize)]
+struct PhotosCheckReq {
+    id: String,
+}
+
+/// Loads one album and says what each folder or link gave.
+async fn photos_check(
+    State(st): State<Shared>,
+    Json(b): Json<PhotosCheckReq>,
+) -> Json<serde_json::Value> {
+    Json(crate::photos::check(st, b.id).await)
+}
+
+#[derive(Deserialize)]
+struct DriveKeyReq {
+    key: String,
+}
+
+/// Saves the owner's own Google Drive API key; "" removes it.
+async fn photos_drive_key(State(st): State<Shared>, Json(b): Json<DriveKeyReq>) -> Response {
+    let key = b.key.trim();
+    if key.len() > 200 || !key.bytes().all(|c| c.is_ascii_graphic()) {
+        return error(StatusCode::BAD_REQUEST, "bad_key");
+    }
+    st.integrations.set_secret(crate::photos::DRIVE_SECRET, key);
+    crate::integrations::save_secrets(&st);
+    st.ed.photos.reset();
     Json(everyday_json(&st)).into_response()
 }
 

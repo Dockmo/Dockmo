@@ -11,6 +11,7 @@ pub static TEMPLATES: &[(&str, &str)] = &[
         "shortcuts",
         include_str!("../../../web/templates/shortcuts.json"),
     ),
+    ("photos", include_str!("../../../web/templates/photos.json")),
     ("music", include_str!("../../../web/templates/music.json")),
     (
         "control",

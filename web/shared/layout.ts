@@ -2,6 +2,7 @@
 // crates/dockmo-core/src/layout.rs.
 
 import type { CustomTheme } from "./theme.ts";
+import type { Frame } from "./frames.ts";
 
 export interface Widget {
   id: string;
@@ -44,6 +45,8 @@ export interface PanelSettings {
   /** Starter profile id (web/templates/profiles.json); "" = not picked yet. */
   profile: string;
   switch_countdown_s: number;
+  /** Picture frames the user designed (shared/frames.ts). */
+  frames?: Frame[];
 }
 
 export interface Layout {

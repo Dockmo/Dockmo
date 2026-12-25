@@ -1,6 +1,7 @@
 //! Settings, stored as TOML in the user's config folder.
 
 use crate::netpolicy::{NetPolicy, Subnet};
+use crate::photos::PhotoAlbum;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -65,9 +66,40 @@ pub struct Config {
 pub struct EverydayConfig {
     /// Folder with `.ics` calendar files for the agenda widget ("" = none).
     pub ics_dir: String,
-    /// Folder with pictures for the photo frame widget ("" = none).
+    /// The one picture folder of v0.1; `normalize` turns it into an album.
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub photo_dir: String,
+    /// Albums for the photo frame widget: folders and links.
+    pub photo_albums: Vec<PhotoAlbum>,
     pub online: OnlineConfig,
+}
+
+/// The album made from the v0.1 photo folder.
+pub const FIRST_ALBUM: &str = "main";
+
+impl EverydayConfig {
+    /// Moves the v0.1 photo folder into the album list.
+    pub fn normalize(&mut self) {
+        let dir = std::mem::take(&mut self.photo_dir);
+        if dir.trim().is_empty() {
+            return;
+        }
+        if let Some(a) = self.photo_albums.iter_mut().find(|a| a.id == FIRST_ALBUM) {
+            if !a.sources.contains(&dir) {
+                a.sources.push(dir);
+            }
+            return;
+        }
+        self.photo_albums.insert(
+            0,
+            PhotoAlbum {
+                id: FIRST_ALBUM.into(),
+                name: "Photos".into(),
+                sources: vec![dir],
+                subfolders: false,
+            },
+        );
+    }
 }
 
 /// Internet widgets. Every switch is off by default. When one is on, this
@@ -92,6 +124,9 @@ pub struct OnlineConfig {
     /// station). Off by default.
     pub radio: bool,
     pub radio_stations: Vec<RadioStation>,
+    /// Load pictures from the links in the photo albums. Folders on this PC
+    /// work without it.
+    pub photos: bool,
 }
 
 /// A radio station the owner typed: a name and a direct http(s) stream URL
@@ -131,6 +166,7 @@ impl Default for OnlineConfig {
             rates_symbols: vec!["EUR".into(), "GBP".into(), "JPY".into()],
             radio: false,
             radio_stations: Vec::new(),
+            photos: false,
         }
     }
 }
@@ -185,7 +221,9 @@ impl Default for Config {
 
 impl Config {
     pub fn parse(s: &str) -> Result<Self, toml::de::Error> {
-        toml::from_str(s)
+        let mut c: Self = toml::from_str(s)?;
+        c.everyday.normalize();
+        Ok(c)
     }
 
     pub fn to_toml(&self) -> String {
@@ -243,6 +281,15 @@ mod tests {
         c2.allow_vpn = true;
         c2.update_check = Some(true);
         assert_eq!(Config::parse(&c2.to_toml()).unwrap(), c2);
+    }
+
+    #[test]
+    fn old_photo_folder_becomes_an_album() {
+        let c = Config::parse("[everyday]\nphoto_dir = \"/pics\"\n").unwrap();
+        assert_eq!(c.everyday.photo_albums[0].id, FIRST_ALBUM);
+        assert_eq!(c.everyday.photo_albums[0].sources, ["/pics"]);
+        assert!(!c.everyday.online.photos);
+        assert_eq!(Config::parse(&c.to_toml()).unwrap(), c);
     }
 
     #[test]

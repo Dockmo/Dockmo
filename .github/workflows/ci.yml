@@ -79,6 +79,15 @@ jobs:
           LINK=$(grep -o 'http://127.0.0.1:[0-9]*/login#t=[^ ]*' /tmp/dk.log) || { cat /tmp/dk.log; exit 1; }
           node web/e2e/themes.mjs "$LINK"
           kill $PID; wait $PID || true
+      - name: End-to-end photo albums and frames (Chromium)
+        run: |
+          rm -rf /tmp/dk && mkdir /tmp/dk
+          DOCKMO_HOME=/tmp/dk ./target/debug/dockmo --no-open --no-tray --port 18765 > /tmp/dk.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 30); do grep -q 'login#t=' /tmp/dk.log && break; sleep 0.5; done
+          LINK=$(grep -o 'http://127.0.0.1:[0-9]*/login#t=[^ ]*' /tmp/dk.log) || { cat /tmp/dk.log; exit 1; }
+          node web/e2e/photos.mjs "$LINK" 18765 chromium
+          kill $PID; wait $PID || true
       - name: End-to-end automation and add-on sandbox (Chromium)
         run: |
           rm -rf /tmp/dk && mkdir /tmp/dk

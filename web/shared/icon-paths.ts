@@ -17,6 +17,7 @@ export const ICON_PATHS: Record<string, string> = {
   search: "M10.5 4a6.5 6.5 0 110 13 6.5 6.5 0 010-13zM15.5 15.5L20 20",
   plus: "M12 5v14M5 12h14",
   close: "M6 6l12 12M18 6L6 18",
+  expand: "M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5",
   left: "M15 5l-7 7 7 7",
   right: "M9 5l7 7-7 7",
   refresh: "M19 12a7 7 0 11-2-5M19 4v4h-4",

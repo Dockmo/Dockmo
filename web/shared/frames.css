@@ -1,0 +1,31 @@
+/* Picture frames (shared/frame-view.tsx). The --fr-* sizes and colours are
+   set from script per frame. */
+.fr {
+  --fr-dark: rgba(0, 0, 0, 0.22);
+  --fr-deep: rgba(0, 0, 0, 0.5);
+  --fr-light: rgba(255, 255, 255, 0.35);
+  position: relative; width: 100%; height: 100%; overflow: hidden; box-sizing: border-box;
+  padding: var(--fr-w) var(--fr-w) calc(var(--fr-w) + var(--fr-b));
+  border-radius: var(--fr-r); background-color: var(--fr-c1);
+}
+.fr-mat { width: 100%; height: 100%; box-sizing: border-box; padding: var(--fr-m); background: var(--fr-mc); border-radius: calc(var(--fr-r) * 0.6); }
+.fr-in { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--fr-r) * 0.5); }
+.fr-shadow { box-shadow: inset 0 0 0 1px var(--fr-dark), inset 0 1px 0 var(--fr-light); }
+.fr-shadow > .fr-mat { box-shadow: 0 0 0 1px var(--fr-dark), inset 0 1px 6px var(--fr-dark); }
+.fr-shadow .fr-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 1px 5px var(--fr-deep); }
+.fr-gradient { background-image: linear-gradient(135deg, var(--fr-c1), var(--fr-c2) 50%, var(--fr-c1)); }
+.fr-metal { background-image: linear-gradient(115deg, var(--fr-c2), var(--fr-c1) 18%, var(--fr-light) 26%, var(--fr-c1) 36%, var(--fr-c2) 55%, var(--fr-c1) 72%, var(--fr-light) 80%, var(--fr-c2)); }
+.fr-wood { background-image: repeating-linear-gradient(91deg, transparent 0 5px, var(--fr-c2) 6px 7px, transparent 9px 17px), repeating-linear-gradient(88deg, transparent 0 11px, var(--fr-dark) 12px, transparent 14px 23px); }
+.fr-double::before { content: ""; position: absolute; inset: calc(var(--fr-w) * 0.35); border: calc(var(--fr-w) * 0.2) solid var(--fr-c2); border-radius: calc(var(--fr-r) * 0.8); pointer-events: none; }
+.fr-stripes { background-image: repeating-linear-gradient(45deg, var(--fr-c1) 0 var(--fr-s), var(--fr-c2) var(--fr-s) calc(var(--fr-s) * 2)); }
+.fr-dots { background-image: radial-gradient(circle, var(--fr-c2) 30%, transparent 34%); background-size: var(--fr-s) var(--fr-s); }
+.fr-film::before, .fr-film::after { content: ""; position: absolute; left: 0; right: 0; height: calc(var(--fr-w) * 0.46); background-image: repeating-linear-gradient(90deg, transparent 0 calc(var(--fr-w) * 0.3), var(--fr-c2) calc(var(--fr-w) * 0.3) calc(var(--fr-w) * 0.8)); }
+.fr-film::before { top: calc(var(--fr-w) * 0.27); }
+.fr-film::after { bottom: calc(var(--fr-w) * 0.27); }
+.fr-film { padding-left: 0; padding-right: 0; }
+.fr-corner { position: absolute; line-height: 1; font-size: max(12px, calc(var(--fr-w) * 1.5)); pointer-events: none; white-space: nowrap; }
+.fr-tl { top: 2px; left: 2px; }
+.fr-tr { top: 2px; right: 2px; }
+.fr-bl { bottom: 2px; left: 2px; }
+.fr-br { bottom: 2px; right: 2px; }
+.fr-over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

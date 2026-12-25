@@ -1,5 +1,5 @@
 //! Everyday widgets that need the PC: notes, checklists and counters that
-//! every phone shares, the agenda from local `.ics` files, the photo frame,
+//! every phone shares, the agenda from local `.ics` files,
 //! and the optional internet widgets (see `online`).
 //!
 //! The store is one small JSON file in the data folder. Phones can only touch
@@ -8,11 +8,10 @@
 
 use crate::files::write_private;
 use crate::state::AppState;
-use base64::Engine;
 use dockmo_core::ics;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::Mutex;
 
 pub const TOPIC_STORE: &str = "ed_store";
@@ -32,7 +31,6 @@ const MAX_KEY: usize = 80;
 const KEEP_FOCUS_DAYS: usize = 400;
 const MAX_ICS_FILES: usize = 50;
 const MAX_ICS_BYTES: u64 = 2 * 1024 * 1024;
-const MAX_PHOTO_BYTES: u64 = 6 * 1024 * 1024;
 const AGENDA_DAYS: i64 = 31;
 
 const TEXT_PREFIXES: &[&str] = &["notes.", "list."];
@@ -42,6 +40,7 @@ const NUMBER_PREFIXES: &[&str] = &["count.", "focus."];
 pub struct Everyday {
     store: Mutex<BTreeMap<String, Value>>,
     pub online: crate::online::Online,
+    pub photos: crate::photos::Photos,
 }
 
 fn valid_key(k: &str, prefixes: &[&str]) -> bool {
@@ -200,58 +199,6 @@ pub fn agenda_value(dir: &str) -> Value {
     json!({ "configured": true, "files": files.min(MAX_ICS_FILES), "events": events })
 }
 
-// ---------------- photos ----------------
-
-fn photo_files(dir: &str) -> Vec<PathBuf> {
-    if dir.trim().is_empty() {
-        return Vec::new();
-    }
-    let mut v: Vec<PathBuf> = std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| {
-            let p = e.path();
-            mime_of(&p).is_some()
-                && std::fs::symlink_metadata(&p)
-                    .is_ok_and(|m| m.is_file() && m.len() <= MAX_PHOTO_BYTES)
-        })
-        .map(|e| e.path())
-        .collect();
-    v.sort();
-    v.truncate(500);
-    v
-}
-
-fn mime_of(p: &Path) -> Option<&'static str> {
-    match p.extension()?.to_str()?.to_ascii_lowercase().as_str() {
-        "jpg" | "jpeg" => Some("image/jpeg"),
-        "png" => Some("image/png"),
-        "webp" => Some("image/webp"),
-        "gif" => Some("image/gif"),
-        _ => None,
-    }
-}
-
-pub fn photos_value(dir: &str) -> Value {
-    json!({ "configured": !dir.trim().is_empty(), "count": photo_files(dir).len() })
-}
-
-/// One picture by its position in the folder's sorted list. The phone never
-/// names a path, so it cannot read anything outside the folder.
-pub fn photo_get(st: &AppState, a: &Value) -> Result<Value, String> {
-    let dir = st.lock().config.everyday.photo_dir.clone();
-    let i = a.get("i").and_then(Value::as_u64).ok_or("i missing")? as usize;
-    let files = photo_files(&dir);
-    let p = files.get(i).ok_or("no such photo")?;
-    let bytes = std::fs::read(p).map_err(|_| "unreadable")?;
-    Ok(json!({
-        "count": files.len(),
-        "mime": mime_of(p).unwrap_or("image/jpeg"),
-        "b64": base64::engine::general_purpose::STANDARD.encode(bytes),
-    }))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -300,7 +247,7 @@ mod tests {
     }
 
     #[test]
-    fn agenda_and_photos_from_folders() {
+    fn agenda_from_folder() {
         let d = tempfile::tempdir().unwrap();
         assert_eq!(agenda_value("")["configured"], false);
         assert_eq!(agenda_value("/definitely/not/here")["error"], "folder");
@@ -313,8 +260,5 @@ mod tests {
         std::fs::write(d.path().join("notes.txt"), "x").unwrap();
         let v = agenda_value(d.path().to_str().unwrap());
         assert_eq!(v["events"][0]["title"], "Soon");
-        std::fs::write(d.path().join("p.JPG"), [1, 2, 3]).unwrap();
-        std::fs::write(d.path().join("q.png"), [1]).unwrap();
-        assert_eq!(photos_value(d.path().to_str().unwrap())["count"], 2);
     }
 }
