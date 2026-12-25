@@ -67,6 +67,16 @@ computer are refused too, because they could read the link from the process list
 - "See AI coding sessions and usage" (`ai_sessions`) is a view ability and also
   covers seeing waiting prompts.
 
+## Open on phone
+
+The button shows the dock's address as a QR code. The code holds no pairing
+secret, so a phone that isn't paired only gets the "not paired" page. If `adb`
+is installed, pressing the button also runs it to open that address on Android
+phones that have allowed this computer to debug them. Dockmo never downloads
+adb, runs it only on that press, and only passes it one of its own addresses.
+adb's own background server keeps running afterwards, as it does whenever adb
+is used. Paired phones and other sites can't press the button.
+
 ## Integrations
 
 Integrations (v0.4) are off by default. See PRIVACY.md for who they contact.

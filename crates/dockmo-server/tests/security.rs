@@ -1017,6 +1017,34 @@ async fn ai_hook_prompt_answered_from_phone() {
 }
 
 #[tokio::test]
+async fn open_on_phone_needs_login_and_only_takes_own_addresses() {
+    let e = Env::new().await;
+    let anon = reqwest::Client::new();
+    let r = anon.get(e.adm("/api/phone/links")).send().await.unwrap();
+    assert_eq!(r.status(), 401);
+    let r = anon
+        .post(e.adm("/api/phone/open"))
+        .header("Origin", e.adm_origin())
+        .json(&json!({ "url": "https://testpc.local/" }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 401);
+    let r = e.admin.get(e.adm("/api/phone/links")).send().await.unwrap();
+    let links: Value = r.json().await.unwrap();
+    let links = links["links"].as_array().unwrap();
+    assert!(!links.is_empty());
+    // No pairing code or other secret in the QR code.
+    assert!(links
+        .iter()
+        .all(|l| !l["url"].as_str().unwrap().contains('#')));
+    let r = e
+        .admin_post("/api/phone/open", json!({ "url": "https://example.com/" }))
+        .await;
+    assert_eq!(r.status(), 400);
+}
+
+#[tokio::test]
 async fn desk_view_needs_settings_login_and_acts_as_a_device() {
     let e = Env::new().await;
     // Panel files are public; the API and socket need the settings login.

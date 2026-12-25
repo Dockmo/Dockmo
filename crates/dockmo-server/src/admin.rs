@@ -55,6 +55,8 @@ pub fn router(state: Shared) -> Router {
         .route("/api/pair/start", post(pair_start))
         .route("/api/pair/cancel", post(pair_cancel))
         .route("/api/pair/decide", post(pair_decide))
+        .route("/api/phone/links", get(crate::phone::links))
+        .route("/api/phone/open", post(crate::phone::open))
         .route("/api/devices/revoke", post(revoke))
         .route("/api/devices/rename", post(rename))
         .route("/api/devices/grant", post(grant))
@@ -352,7 +354,7 @@ fn status_json(st: &AppState) -> serde_json::Value {
     })
 }
 
-fn qr_svg(text: &str) -> String {
+pub(crate) fn qr_svg(text: &str) -> String {
     match qrcode::QrCode::with_error_correction_level(text.as_bytes(), qrcode::EcLevel::M) {
         Ok(code) => code
             .render::<qrcode::render::svg::Color<'_>>()

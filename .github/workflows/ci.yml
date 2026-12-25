@@ -61,6 +61,8 @@ jobs:
             node web/e2e/e2e.mjs "$LINK" 18765 $b
             kill $PID; wait $PID || true
           done
+      - name: End-to-end open on phone (Chromium, fake adb)
+        run: node web/e2e/open-phone.mjs target/debug/dockmo
       - name: End-to-end starter profiles (Chromium)
         run: |
           rm -rf /tmp/dk && mkdir /tmp/dk
