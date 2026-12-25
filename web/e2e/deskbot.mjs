@@ -52,6 +52,16 @@ phone.on("console", (m) => m.type() === "error" && /Content Security|Refused/.te
 phone.on("websocket", (ws) => ws.on("framereceived", ({ payload }) => {
   for (const k of Object.keys(feeds)) if (String(payload).includes(`"${k}"`)) feeds[k]++;
 }));
+// Keep the dock's socket at hand, to pretend nobody is at the PC.
+await phone.addInitScript(() => {
+  const Real = WebSocket;
+  window.WebSocket = class extends Real {
+    constructor(...args) {
+      super(...args);
+      window.__ws = this;
+    }
+  };
+});
 await phone.goto(link);
 await phone.getByRole("button", { name: "Pair" }).click();
 await admin.getByRole("button", { name: "Confirm" }).click();
@@ -86,6 +96,27 @@ await phone.mouse.down();
 await phone.getByRole("dialog").waitFor().then(() => step("holding it opens its menu"), () => fail("no menu on a long press"));
 await phone.mouse.up();
 await phone.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+
+// Asleep while nobody is at the PC, but a touch wakes it for a while.
+await phone.evaluate(() => {
+  const say = () => window.__ws.dispatchEvent(new MessageEvent("message", { data: JSON.stringify({ t: "data", topic: "sitting", value: { sit_s: 0, idle_s: 9999 } }) }));
+  say();
+  window.__idle = setInterval(say, 200);
+});
+await mood("asleep", "it sleeps while the PC is idle");
+await phone.mouse.click(427, 330);
+await mood("surprised", "a tap wakes it");
+await rest().then(() => phone.waitForTimeout(1500));
+if (await phone.locator(".face.m-asleep").count()) fail("it fell asleep again right away");
+else step("and it stays awake");
+await phone.mouse.click(427, 330);
+await mood("joy", "awake, a tap makes it laugh again");
+await phone.evaluate(() => {
+  clearInterval(window.__idle);
+  window.__ws.dispatchEvent(new MessageEvent("message", { data: JSON.stringify({ t: "data", topic: "sitting", value: { sit_s: 5, idle_s: 0 } }) }));
+});
+await mood("surprised", "it wakes when the PC is used again");
+await rest();
 
 if (moveMouse) {
   const move = async (x, y) => {

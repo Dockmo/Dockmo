@@ -313,6 +313,8 @@ const isDark = (hex: string) => {
 };
 
 const DROWSY_MS = 5 * 60_000;
+/** How long a touch keeps it up while the PC is idle. */
+const AWAKE_MS = 5 * 60_000;
 
 type Event = "hello" | "pat" | "pats" | "cheek" | "poke" | "pet" | "shake" | "circles" | "whoosh" | "wake" | "back" | "idle" | "synced" | "snoozed";
 const REACT: Record<Event, [Mood, number]> = {
@@ -320,6 +322,7 @@ const REACT: Record<Event, [Mood, number]> = {
   shake: ["dizzy", 3200], circles: ["dizzy", 3500], whoosh: ["surprised", 900], wake: ["surprised", 1200], back: ["love", 3200],
   idle: ["wink", 1500], synced: ["joy", 2400], snoozed: ["grumpy", 2600],
 };
+const TOUCHES: Event[] = ["pat", "pats", "cheek", "poke", "pet", "shake", "synced", "snoozed"];
 
 export function Deskbot({ w, page }: { w: Widget; page: string }) {
   const raw = JSON.stringify(w.config);
@@ -337,8 +340,10 @@ export function Deskbot({ w, page }: { w: Widget; page: string }) {
   const [hasMouse, setHasMouse] = useState(false);
   const hour = useNow(60_000).getHours();
   const [drowsy, setDrowsy] = useState(false);
+  /** Woken by a touch while nobody is at the PC. */
+  const [woken, setWoken] = useState(false);
   const me = useRef({ until: 0, moved: 0, finger: 0, pats: [] as number[], greeted: false, opened: Date.now(), lx: 0.5, ly: 0.5, lt: 0 });
-  const timers = useRef({ mood: 0, say: 0, shut: 0 });
+  const timers = useRef({ mood: 0, say: 0, shut: 0, woken: 0 });
 
   const act = useRef<(e: Event) => void>(() => undefined);
   const work = useWork(brk, (rested) => visible && act.current(rested ? "back" : "wake"));
@@ -347,7 +352,7 @@ export function Deskbot({ w, page }: { w: Widget; page: string }) {
   const music = c.pc_moods && (data.value.media as { playing?: boolean } | null | undefined)?.playing === true;
   const busy = c.pc_moods && ((data.value.cpu as { usage?: number } | undefined)?.usage ?? 0) > 88;
   const rest: Mood = syncing ? "sync"
-    : work.away ? "asleep"
+    : work.away && !woken ? "asleep"
     : work.cross ? (["annoyed", "angry", "furious"] as const)[work.cross - 1]
     : busy ? "sweat"
     : music ? "groove"
@@ -370,6 +375,15 @@ export function Deskbot({ w, page }: { w: Widget; page: string }) {
   };
 
   const react = (e: Event) => {
+    if (TOUCHES.includes(e)) {
+      if (rest === "asleep" && e !== "shake") e = "wake";
+      me.current.opened = Date.now(); // not drowsy either
+      if (work.away) {
+        setWoken(true);
+        clearTimeout(timers.current.woken);
+        timers.current.woken = window.setTimeout(() => setWoken(false), AWAKE_MS);
+      }
+    }
     const [m, ms] = REACT[e];
     const shy = c.mood === "shy" && e === "pat";
     const cranky = e === "pat" && rest !== "calm" && work.cross > 0;
