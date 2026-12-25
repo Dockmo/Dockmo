@@ -62,6 +62,10 @@ pub fn router(state: Shared) -> Router {
         .route("/api/approvals/answer", post(answer))
         .route("/api/settings", post(settings))
         .route("/api/lock_all", post(lock_all))
+        .route(
+            "/api/permissions",
+            get(crate::consent::get).post(crate::consent::post),
+        )
         .route("/api/update", post(crate::update::api))
         .route("/api/layout", get(get_layout).post(set_layout))
         .route("/api/templates", get(templates))

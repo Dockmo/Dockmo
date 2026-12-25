@@ -7,7 +7,7 @@ import { readFileSync, existsSync, mkdirSync } from "node:fs";
 import { extname, join } from "node:path";
 import { createRequire } from "node:module";
 import { sampleLayout } from "./fixtures.ts";
-import { status as mockStatus } from "./mock-status.mjs";
+import { permissions, status as mockStatus } from "./mock-status.mjs";
 
 // Playwright may be installed globally (NODE_PATH), which ESM imports ignore.
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -24,6 +24,7 @@ function serve(root, api) {
   return createServer((req, res) => {
     const path = req.url.split("?")[0];
     if (api && path === "/api/status") return json(res, mockStatus(NOW, readFileSync(join(dist, "qr.svg"), "utf8")));
+    if (api && path === "/api/permissions") return json(res, permissions());
     if (api && path === "/api/layout") return json(res, sampleLayout(look, theme));
     if (api && path === "/api/templates") return json(res, []);
     if (api && path === "/api/wait") return; // long poll: never answers

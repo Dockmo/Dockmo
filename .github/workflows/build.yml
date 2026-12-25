@@ -95,6 +95,11 @@ jobs:
           if [ -d docs/images ]; then cp -R docs/images out/docs/; fi
           cp licenses/dist-licenses.txt out/THIRD-PARTY-LICENSES.txt
           mkdir -p out/brand && cp brand/wordmark.svg brand/wordmark-on-dark.svg out/brand/
+      # Reads the real permission state of each system (CI only covers Linux).
+      - name: Test the system permission checks
+        if: matrix.name != 'windows-arm64' && matrix.name != 'macos-x64'
+        shell: bash
+        run: cargo test --release --locked -p dockmo-platform --target ${{ matrix.target }} consent -- --nocapture
       - name: Package
         shell: bash
         run: |

@@ -11,6 +11,7 @@ import { AiSettings } from "./ai.tsx";
 import { Automation } from "./automation.tsx";
 import { EverydaySettings } from "./everyday.tsx";
 import { Welcome } from "./profiles.tsx";
+import { PermissionNotice, PermissionSettings, PermissionWatch } from "./permissions.tsx";
 import { UpdateNotice, UpdateSettings } from "./updates.tsx";
 import { signal } from "@preact/signals";
 import { applyLook } from "../shared/look.ts";
@@ -415,6 +416,8 @@ function App() {
       </header>
       <PendingPairs s={s} />
       <Approvals s={s} />
+      <PermissionWatch />
+      <PermissionNotice />
       <UpdateNotice s={s} />
       <Welcome onDone={() => (tab.value = "layout")} />
       <nav class="tabs main-tabs" role="tablist">
@@ -427,6 +430,7 @@ function App() {
       {tab.value === "phones" ? (
         <>
           <Pairing s={s} />
+          <PermissionSettings />
           <Devices s={s} />
           <Network s={s} />
           <Obs s={s} />

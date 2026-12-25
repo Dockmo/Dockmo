@@ -4,6 +4,7 @@
 pub mod active;
 pub mod audio;
 pub mod autostart;
+pub mod consent;
 pub mod gpu;
 pub mod input;
 pub mod launch;

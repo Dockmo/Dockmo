@@ -12,7 +12,22 @@ use std::sync::Mutex;
 
 static ENIGO: Mutex<Option<Enigo>> = Mutex::new(None);
 
+/// Makes macOS ask for the Accessibility permission, which also adds Dockmo to
+/// the list there. An error means it isn't allowed yet.
+#[cfg(target_os = "macos")]
+pub(crate) fn ask_permission() -> Result<()> {
+    Enigo::new(&Settings::default())
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 fn with_enigo<T>(f: impl FnOnce(&mut Enigo) -> Result<T>) -> Result<T> {
+    // Without the permission macOS drops the keys silently, also when it was
+    // taken away after the first key.
+    #[cfg(target_os = "macos")]
+    if !crate::consent::input_trusted() {
+        *ENIGO.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    }
     let mut g = ENIGO.lock().unwrap_or_else(|e| e.into_inner());
     if g.is_none() {
         *g = Some(

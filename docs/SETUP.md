@@ -13,6 +13,20 @@ block the app with "dockmo Not Opened". On macOS: click Done, open System
 Settings > Privacy & Security, scroll down and click Open Anyway next to
 dockmo, then open it again and confirm.
 
+The first time, the settings page shows **Let Dockmo do its job**: a list of
+what your computer has to allow before everything works. Click **Allow
+everything**, then answer the questions or flip the switches your computer
+shows. No app can flip them for you. You can skip any of them.
+Whatever is off stays listed under Phones > Permissions, with what doesn't work
+because of it. The list shows the real state and updates by itself.
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Phones can connect | Windows Firewall | Firewall, if it's on | Firewall, if you use one; Dockmo shows the command |
+| Trackpad, keyboard, shortcuts | nothing to allow | Accessibility (also for YouTube play/pause) | nothing to allow; limited on Wayland |
+| Spotify and Music titles | nothing to allow | Automation | nothing to allow |
+| Ping, printers, Home Assistant | nothing to allow | Local Network (macOS 15 or newer) | nothing to allow |
+
 Firewall: allow Dockmo on private networks when your OS asks. On macOS, allow
 incoming connections for Dockmo.
 

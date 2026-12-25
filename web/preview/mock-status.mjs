@@ -20,3 +20,14 @@ export function status(NOW, qr) {
     server_time: NOW,
   };
 }
+
+/** Fake permissions of a Mac where the user skipped one and one is unasked. */
+export const permissions = (seen = true) => ({
+  os: "macos", listed_as: "dockmo", seen, lost: [],
+  items: [
+    { id: "input", state: "missing", can_open: true },
+    { id: "music", state: "ask", can_open: true },
+    { id: "firewall", state: "granted", note: "off", can_open: true },
+    { id: "local_network", state: "unknown", can_open: true },
+  ],
+});

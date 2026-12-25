@@ -52,6 +52,11 @@ pub struct Config {
     /// not been asked yet, which counts as off.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub update_check: Option<bool>,
+    /// The user has been through the permissions step on the settings page.
+    pub permissions_seen: bool,
+    /// System permissions that were on at the last look, to notice when one
+    /// is lost (macOS drops them when the program file changes).
+    pub permissions_had: Vec<String>,
 }
 
 /// Settings for the everyday widgets (v0.4).
@@ -172,6 +177,8 @@ impl Default for Config {
             ai_cli_refresh: false,
             ai_cli_refresh_min: 5,
             update_check: None,
+            permissions_seen: false,
+            permissions_had: Vec::new(),
         }
     }
 }

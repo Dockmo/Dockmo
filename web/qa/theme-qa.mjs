@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import * as esbuild from "esbuild";
 import { sampleLayout } from "../preview/fixtures.ts";
-import { status as mockStatus } from "../preview/mock-status.mjs";
+import { permissions, status as mockStatus } from "../preview/mock-status.mjs";
 import { QA_DATA, CELLS, NOW } from "./fixtures.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -57,6 +57,7 @@ const json = (res, v) => { res.writeHead(200, { "content-type": "application/jso
 const serve = (rootDir, api) => createServer((req, res) => {
   const p = req.url.split("?")[0];
   if (api && p === "/api/status") return json(res, mockStatus(NOW, readFileSync(`${dist}/qr.svg`, "utf8")));
+  if (api && p === "/api/permissions") return json(res, permissions());
   if (api && p === "/api/layout") return json(res, sampleLayout(cur.look, cur.theme));
   if (api && p === "/api/templates") return json(res, []);
   if (api && p === "/api/ai") return json(res, { settings: { read_logs: true, hook_wait_s: 60, reply_at_turn_end: true, claude_limit_tokens: 1000000 }, tools: [

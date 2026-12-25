@@ -665,6 +665,35 @@ async fn lock_all_phones() {
 }
 
 #[tokio::test]
+async fn permissions_need_login_and_remember_the_first_run() {
+    let e = Env::new().await;
+    let anyone = reqwest::Client::new();
+    let r = anyone.get(e.adm("/api/permissions")).send().await.unwrap();
+    assert_eq!(r.status(), 401);
+    // Unknown ids and actions do nothing.
+    let r = e
+        .admin_post(
+            "/api/permissions",
+            json!({"action": "request", "ids": ["x"]}),
+        )
+        .await;
+    assert_eq!(r.status(), 200);
+    let r = e
+        .admin_post("/api/permissions", json!({"action": "run"}))
+        .await;
+    assert_eq!(r.status(), 422);
+    let v: Value = e
+        .admin_post("/api/permissions", json!({"action": "seen"}))
+        .await
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(v["seen"], true);
+    assert_eq!(v["lost"], json!([]));
+    assert!(v["items"].as_array().unwrap().len() >= 2, "{v}");
+}
+
+#[tokio::test]
 async fn pairing_brute_force_and_single_use() {
     let e = Env::new().await;
     let (code, _) = e.offer().await;

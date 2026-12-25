@@ -8,6 +8,7 @@ pub mod ai_hooks;
 mod assets;
 pub mod automation;
 pub mod cert;
+pub mod consent;
 pub mod control;
 pub mod desk;
 pub mod everyday;

@@ -22,6 +22,50 @@ await admin.getByText("Dockmo settings").first().waitFor();
 if (admin.url().includes("#t=")) fail("token left in the address bar");
 step("admin logged in");
 
+// Permissions: a first-run step, then a section that stays. First with a fake
+// Mac answer (every state, whatever this computer is), then the real one.
+{
+  const item = (id, state) => ({ id, state, can_open: true });
+  const mac = { os: "macos", listed_as: "Terminal", seen: false, lost: [], items: [item("firewall", "granted"), item("music", "ask"), item("input", "missing"), item("local_network", "unknown")] };
+  const asked = [];
+  await admin.route("**/api/permissions", (r) => {
+    const body = r.request().postDataJSON();
+    if (body) asked.push(body);
+    if (body?.action === "seen") mac.seen = true;
+    return r.fulfill({ json: body?.action === "request" ? { ok: true } : mac });
+  });
+  await admin.reload();
+  const first = admin.locator('[data-permissions="first"]');
+  await first.waitFor();
+  if ((await first.locator("[data-perm]").first().getAttribute("data-perm")) !== "input") fail("the missing permission is not on top");
+  if (!(await first.innerText()).includes("Turn on Terminal under")) fail("the Mac list name is not shown");
+  if (/admin\.perms/.test(await first.innerText())) fail("a permission text is missing");
+  if (asked.length) fail("asked for a permission before a click");
+  await admin.screenshot({ path: `${out}/admin-permissions-first.png`, fullPage: true });
+  await first.getByRole("button", { name: "Allow everything" }).click();
+  await admin.waitForTimeout(200);
+  if (JSON.stringify(asked[0]?.ids) !== '["music","input","local_network"]') fail(`asked for ${JSON.stringify(asked)}`);
+  mac.items[2].state = "granted"; // switched on in System Settings
+  await first.locator('[data-perm="input"][data-state="granted"]').waitFor({ timeout: 8000 });
+  mac.items[2].state = "missing";
+  await first.getByRole("button", { name: "Continue without the rest" }).click();
+  await admin.locator('#permissions [data-perm="input"][data-state="missing"]').waitFor();
+  if (await first.count()) fail("the first-run step came back");
+  mac.lost = ["input"];
+  const lost = admin.locator('[data-permissions="lost"]');
+  await lost.waitFor({ timeout: 8000 });
+  if ((await lost.locator("[data-perm]").count()) !== 1) fail("the notice shows more than the lost permission");
+  await admin.screenshot({ path: `${out}/admin-permissions-lost.png`, fullPage: true });
+  await admin.unroute("**/api/permissions");
+  await admin.reload();
+  await first.getByRole("button", { name: /^Continue/ }).click();
+  await admin.locator("#permissions").waitFor();
+  await admin.reload();
+  await admin.locator("#permissions").waitFor();
+  if (await first.count()) fail("the first-run step shows twice");
+  step("permissions step and section");
+}
+
 await admin.getByRole("button", { name: "Pair a phone" }).click();
 await admin.locator("img.qr").waitFor();
 await admin.screenshot({ path: `${out}/admin-pairing.png` });
