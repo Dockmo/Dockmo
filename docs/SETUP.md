@@ -213,6 +213,43 @@ Settings, the TLS key, and paired devices are stored in:
 Set `DOCKMO_HOME` to use another folder. Deleting the folder resets Dockmo
 (all phones must pair again).
 
+## Uninstall
+
+There is no uninstaller, because Dockmo is one folder you unpacked plus a
+settings folder.
+
+1. In Dockmo's settings, before you delete anything:
+   - **Phones** tab: untick "Start Dockmo when I sign in to this computer".
+   - **AI coding** tab, only if you used these: click "Turn off phone answers"
+     and "Stop real limits" for each tool. Otherwise those tools keep trying to
+     run Dockmo after it's gone.
+2. Quit Dockmo from its tray or menu-bar icon (Quit Dockmo). No icon? End
+   `dockmo` in Task Manager (Windows) or Activity Monitor (Mac), or run
+   `pkill -x dockmo` (Linux).
+3. Delete the folder you unpacked, with the `dockmo` program in it.
+4. Delete the settings folder. This also removes your layouts, paired phones
+   and saved passwords and tokens, and can't be undone.
+   - **Windows:** press Win+R, enter `%APPDATA%`, and delete `dockmo`.
+   - **Mac:** in Finder choose Go > Go to Folder, enter
+     `~/Library/Application Support`, and delete `dockmo`.
+   - **Linux:** delete `~/.config/dockmo`.
+
+Optional leftovers:
+
+- **Windows:** in Windows Security > Firewall & network protection > Allow an
+  app through firewall, remove `dockmo`.
+- **Mac:** in System Settings > Privacy & Security > Accessibility, select
+  Dockmo and click the minus button. If you use the Mac's firewall, remove
+  Dockmo under Network > Firewall > Options too.
+- **Linux:** if you opened a port for Dockmo in your firewall, close it.
+- **Phone:** delete the Dockmo bookmark or home screen icon, and clear the
+  site's data in the browser.
+
+Already deleted Dockmo without step 1? The start-up entry is harmless, but you
+can remove it: `~/Library/LaunchAgents/io.github.dockmo.plist` (Mac),
+`~/.config/autostart/dockmo.desktop` (Linux), or Dockmo under Task Manager >
+Startup apps (Windows, where you can turn it off).
+
 ## Trackpad, keyboard and dictation
 
 - First use asks for approval on the PC. "Allow once" lasts until the phone disconnects.

@@ -164,6 +164,10 @@ it. When there is one, click Update now on the settings page and it does the
 rest. Updates are signed, and it goes back to the old version if the new one
 doesn't start. Version 0.1.0 can't do this yet, so download the next one by hand.
 
+**How do I uninstall it?** Turn off start at sign-in, quit Dockmo, and delete its
+folder and its settings folder. The [setup guide](docs/SETUP.md#uninstall) has
+the steps for Windows, Mac and Linux.
+
 **Does it work without internet?** Yes. The phone and computer only need to be on the same network.
 
 **Why does my phone say the connection isn't private?** Browsers only trust
