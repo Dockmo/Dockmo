@@ -180,9 +180,10 @@ If the new version doesn't start, Dockmo goes back to the old one by itself.
 
 You can change your answer or press Check now under Phones > Updates.
 
-- On macOS you may have to allow Dockmo again under System Settings > Privacy
-  & Security (Accessibility, for the trackpad and keyboard), because the
-  program file is new.
+- On macOS, allow Dockmo again after an update under System Settings > Privacy
+  & Security > Accessibility (for the trackpad, keyboard and play/pause).
+  macOS treats the new version as a different app, so if Dockmo is already on
+  in that list, turn it off and on.
 - If you installed Dockmo with Homebrew, Scoop or winget, update it there.
 - If Dockmo is in a folder only an administrator can change, it tells you
   about new versions but can't install them.
