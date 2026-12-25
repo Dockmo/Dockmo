@@ -117,6 +117,10 @@ export function widgetTopics(w: Widget): string[] {
     const a = w.config.addon;
     return typeof a === "string" && ID.test(a) ? ["addons", `ext.${a}`] : ["addons"];
   }
+  if (w.kind === "deskbot" || w.kind === "pet") {
+    const on = (k: string) => w.config[k] !== false;
+    return [...(on("follow") ? ["pointer"] : []), ...(on("breaks") ? ["sitting"] : []), ...(w.kind === "deskbot" && on("pc_moods") ? ["cpu", "media"] : [])];
+  }
   return WIDGET_TOPICS[w.kind] ?? [];
 }
 

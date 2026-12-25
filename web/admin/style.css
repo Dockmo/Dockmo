@@ -1,3 +1,5 @@
+@import "../panel/pet.css";
+@import "../panel/deskbot.css";
 :root {
   --bg: #0d1115;
   --fg: #e8eef2;
@@ -283,3 +285,15 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
 .update-notes { white-space: pre-line; max-height: 14em; overflow: auto; }
 progress { width: 100%; accent-color: var(--accent); }
 .update-notes + p a { color: var(--accent); }
+
+/* pet form */
+.pet-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 330px; overflow: auto; padding: 2px; }
+.pet-pick { font: inherit; font-size: 0.8rem; color: var(--fg); background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 6px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.pet-pick svg { width: 100%; }
+.pet-pick * { animation: none !important; }
+.pet-pick.on { border-color: var(--accent); }
+.pet-pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pet-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.pet-color { display: flex; align-items: center; gap: 8px; }
+.pet-picker.faces { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.face-thumb { background: var(--skin); border-radius: 10px; }

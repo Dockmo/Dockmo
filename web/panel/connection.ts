@@ -4,6 +4,7 @@
 // silence and this side only gives up when its own ping goes unanswered for
 // 10 s while the page is visible.
 
+import { parseMouse, type Mouse } from "../shared/gaze.ts";
 import { signal } from "@preact/signals";
 import { backoffDelay } from "../shared/backoff.ts";
 import { setWanted } from "./orientation.ts";
@@ -37,6 +38,9 @@ export const pcName = signal<string>("");
 export const layout = signal<Layout | null>(null);
 /** Latest value per data topic. */
 export const data = signal<Record<string, unknown>>({});
+/** The PC's mouse. Kept out of `data`, because it changes 20 times a second
+ * and would redraw every widget. */
+export const mouse = signal<Mouse | null>(null);
 /** Last failure of a streamed (fire-and-forget) input event. */
 /** Latest automatic page switch request from the PC (rules, push API). */
 export const gotoReq = signal<{ page: string; back: boolean; countdown_s: number; reason: string; at: number } | null>(null);
@@ -193,6 +197,10 @@ function onMessage(m: ServerMsg) {
       layout.value = m.layout;
       break;
     case "data":
+      if (m.topic === "pointer") {
+        mouse.value = parseMouse(m.value);
+        break;
+      }
       data.value = { ...data.value, [m.topic]: m.value };
       break;
     case "pong":

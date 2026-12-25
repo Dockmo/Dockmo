@@ -124,6 +124,8 @@ export const CELLS: Record<string, Cell[]> = {
   quick_timer: [c(2, 1)],
   counter: [c(2, 2, { label: "Water", goal: 8 })],
   breathing: [c(2, 2)],
+  deskbot: [c(3, 2), c(2, 2, { face: "kit" })],
+  pet: [c(3, 2), c(2, 2, { topper: "santa", wear: "scarf", scene: "night" })],
   quotes: [c(2, 1)],
   notes: [c(2, 2, { label: "Notes" })],
   checklist: [c(2, 2, { label: "Today" })],

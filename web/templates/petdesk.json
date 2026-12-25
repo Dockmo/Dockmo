@@ -1,0 +1,17 @@
+{
+ "id": "petdesk",
+ "name": "Petdesk",
+ "cols": 6,
+ "rows": 4,
+ "widgets": [
+  {
+   "id": "petdesk",
+   "kind": "pet",
+   "x": 0,
+   "y": 0,
+   "w": 6,
+   "h": 4,
+   "config": {}
+  }
+ ]
+}

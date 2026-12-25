@@ -43,10 +43,16 @@ function fitPage(page: Page, portrait: boolean): Page {
   };
 }
 
+/** A page that is only a Deskbot is all face: no margins. */
+const isBleed = (p: Page | undefined): boolean => {
+  const w = p?.widgets[0];
+  return !!p && !!w && p.widgets.length === 1 && w.kind === "deskbot" && w.w === p.cols && w.h === p.rows;
+};
+
 function PageView(props: { page: Page }) {
   const page = fitPage(props.page, dockPortrait.value);
   return (
-    <section class="page" aria-label={page.name}>
+    <section class={`page${isBleed(page) ? " bleed" : ""}`} aria-label={page.name}>
       <div
         class="grid-page"
         ref={(el) => {
@@ -294,7 +300,7 @@ export function Dock() {
   if (!l) return <main class="screen center"><p>{t("panel.loading")}</p></main>;
 
   return (
-    <div class="dock-root" ref={shiftRef}>
+    <div class={`dock-root${isBleed(l.pages[index]) ? " bleed" : ""}`} ref={shiftRef}>
       <div
         class="pages"
         ref={scroller}
